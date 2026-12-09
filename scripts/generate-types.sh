@@ -69,7 +69,7 @@ perl -i -pe '
 
 echo ""
 echo "Formatting generated types with Biome..."
-./node_modules/.bin/biome check --write --no-errors-on-unmatched "$SHARED_GEN" "$WEB_GEN"
+./node_modules/.bin/biome check --config-path "$ROOT_DIR/scripts/ci/biome.generated.json" --write "$SHARED_GEN" "$WEB_GEN"
 
 echo ""
 echo "=== Shared types (packages/shared/src/types/generated/) ==="

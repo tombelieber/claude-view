@@ -6,8 +6,8 @@ import {
   normalizePlanApproval,
 } from '../../../../lib/interaction-normalizers'
 import { AskUserQuestionCard } from './AskUserQuestionCard'
-import { CompactInteractionPreview } from './CompactInteractionPreview'
 import type { PendingInteractionMeta } from './CompactInteractionPreview'
+import { CompactInteractionPreview } from './CompactInteractionPreview'
 import { ElicitationCard } from './ElicitationCard'
 import { InteractionError } from './InteractionError'
 import { PermissionCard } from './PermissionCard'

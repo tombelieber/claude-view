@@ -494,12 +494,11 @@ fn function_args(name: &str, payload: &Value) -> Value {
         }
         break;
     }
-    if name == "apply_patch" {
-        if let Value::String(s) = &args {
-            if s.contains("*** Begin Patch") {
-                return serde_json::json!({ "patch": s });
-            }
-        }
+    if name == "apply_patch"
+        && let Value::String(s) = &args
+        && s.contains("*** Begin Patch")
+    {
+        return serde_json::json!({ "patch": s });
     }
     args
 }

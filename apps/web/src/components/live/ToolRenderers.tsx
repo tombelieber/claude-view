@@ -66,15 +66,15 @@ function generateInlineDiff(oldStr: string, newStr: string): string {
   return diff.trimEnd()
 }
 
-// ---------------------------------------------------------------------------
-// Helpers: Chip
-// ---------------------------------------------------------------------------
-
 export function Chip({
   label,
   value,
   className,
-}: { label: string; value: string | number; className?: string }) {
+}: {
+  label: string
+  value: string | number
+  className?: string
+}) {
   return (
     <span
       className={cn(

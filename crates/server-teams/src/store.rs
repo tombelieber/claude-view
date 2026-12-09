@@ -202,10 +202,9 @@ impl TeamsStore {
 
                 // Estimate duration from first to last message timestamp.
                 let duration = inbox.filter(|i| !i.is_empty()).and_then(|i| {
-                    let first = chrono::DateTime::parse_from_rfc3339(&i[0].timestamp).ok()?;
-                    let last =
-                        chrono::DateTime::parse_from_rfc3339(&i[i.len() - 1].timestamp).ok()?;
-                    Some((last - first).num_seconds().max(0) as u32)
+                    let first = i[0].timestamp.parse::<jiff::Timestamp>().ok()?;
+                    let last = i[i.len() - 1].timestamp.parse::<jiff::Timestamp>().ok()?;
+                    Some(last.duration_since(first).as_secs().max(0) as u32)
                 });
 
                 TeamSummary {
@@ -233,13 +232,14 @@ impl TeamsStore {
                 models.dedup();
 
                 let duration = if inbox.len() >= 2 {
-                    let first = chrono::DateTime::parse_from_rfc3339(&inbox[0].timestamp).ok();
-                    let last =
-                        chrono::DateTime::parse_from_rfc3339(&inbox[inbox.len() - 1].timestamp)
-                            .ok();
+                    let first = inbox[0].timestamp.parse::<jiff::Timestamp>().ok();
+                    let last = inbox[inbox.len() - 1]
+                        .timestamp
+                        .parse::<jiff::Timestamp>()
+                        .ok();
                     first
                         .zip(last)
-                        .map(|(f, l)| (l - f).num_seconds().max(0) as u32)
+                        .map(|(f, l)| l.duration_since(f).as_secs().max(0) as u32)
                 } else {
                     None
                 };
@@ -257,7 +257,7 @@ impl TeamsStore {
             }
         }
 
-        summaries.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+        summaries.sort_by_key(|row| std::cmp::Reverse(row.created_at));
         summaries
     }
 

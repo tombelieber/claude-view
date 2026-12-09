@@ -29,27 +29,24 @@ import { useThreadHighlight } from '../contexts/ThreadHighlightContext'
 import { highlightText } from '../lib/highlight-text'
 import type { Message } from '../types/message'
 import { cn } from '../utils/cn'
-import { ThinkingBlock } from './ThinkingBlock'
-import { XmlCard, extractXmlBlocks } from './XmlCard'
-
-import { ApiErrorCard } from './ApiErrorCard'
-import { CompactBoundaryCard } from './CompactBoundaryCard'
-import { HookSummaryCard } from './HookSummaryCard'
-import { LocalCommandEventCard } from './LocalCommandEventCard'
-// System event cards
-import { TurnDurationCard } from './TurnDurationCard'
-
 // Progress event cards
 import { AgentProgressCard } from './AgentProgressCard'
+import { ApiErrorCard } from './ApiErrorCard'
 import { BashProgressCard } from './BashProgressCard'
+import { CompactBoundaryCard } from './CompactBoundaryCard'
+import { FileSnapshotCard } from './FileSnapshotCard'
 import { HookEventRow } from './HookEventRow'
 import { HookProgressCard } from './HookProgressCard'
+import { HookSummaryCard } from './HookSummaryCard'
+import { LocalCommandEventCard } from './LocalCommandEventCard'
 import { McpProgressCard } from './McpProgressCard'
-import { TaskQueueCard } from './TaskQueueCard'
-
-import { FileSnapshotCard } from './FileSnapshotCard'
 // Track 4: Queue, Snapshot, Summary cards
 import { MessageQueueEventCard } from './MessageQueueEventCard'
+import { TaskQueueCard } from './TaskQueueCard'
+import { ThinkingBlock } from './ThinkingBlock'
+// System event cards
+import { TurnDurationCard } from './TurnDurationCard'
+import { extractXmlBlocks, XmlCard } from './XmlCard'
 
 /** Maximum nesting depth for thread indentation */
 const MAX_INDENT_LEVEL = 5
@@ -196,7 +193,10 @@ function processContent(content: string): Array<{
 function SystemMetadataCard({
   metadata,
   type,
-}: { metadata?: Record<string, any>; type: 'system' | 'progress' }) {
+}: {
+  metadata?: Record<string, any>
+  type: 'system' | 'progress'
+}) {
   if (!metadata || Object.keys(metadata).length === 0) return null
 
   return (
@@ -647,4 +647,4 @@ export function MessageTyped({
   )
 }
 
-export { TYPE_CONFIG, MAX_INDENT_LEVEL, INDENT_PX }
+export { INDENT_PX, MAX_INDENT_LEVEL, TYPE_CONFIG }

@@ -47,12 +47,11 @@ impl LiveSessionManager {
         }
 
         // Track last cache hit time
-        if line.cache_read_tokens.map(|v| v > 0).unwrap_or(false)
-            || line.cache_creation_tokens.map(|v| v > 0).unwrap_or(false)
+        if (line.cache_read_tokens.map(|v| v > 0).unwrap_or(false)
+            || line.cache_creation_tokens.map(|v| v > 0).unwrap_or(false))
+            && let Some(ref ts) = line.timestamp
         {
-            if let Some(ref ts) = line.timestamp {
-                acc.last_cache_hit_at = parse_timestamp_to_unix(ts);
-            }
+            acc.last_cache_hit_at = parse_timestamp_to_unix(ts);
         }
 
         // Accumulate tool counts
@@ -93,15 +92,15 @@ impl LiveSessionManager {
         if let Some(ref cwd) = line.cwd {
             acc.latest_cwd = Some(cwd.clone());
         }
-        if acc.slug.is_none() {
-            if let Some(ref s) = line.slug {
-                acc.slug = Some(s.clone());
-            }
+        if acc.slug.is_none()
+            && let Some(ref s) = line.slug
+        {
+            acc.slug = Some(s.clone());
         }
-        if acc.entrypoint.is_none() {
-            if let Some(ref ep) = line.entrypoint {
-                acc.entrypoint = Some(ep.clone());
-            }
+        if acc.entrypoint.is_none()
+            && let Some(ref ep) = line.entrypoint
+        {
+            acc.entrypoint = Some(ep.clone());
         }
 
         // Track AI-generated title
@@ -124,10 +123,10 @@ impl LiveSessionManager {
                 }
                 acc.last_user_message = line.content_preview.clone();
             }
-            if let Some(ref ide_file) = line.ide_file {
-                if acc.at_files.len() < 10 {
-                    acc.at_files.insert(ide_file.clone());
-                }
+            if let Some(ref ide_file) = line.ide_file
+                && acc.at_files.len() < 10
+            {
+                acc.at_files.insert(ide_file.clone());
             }
             for file in &line.at_files {
                 if acc.at_files.len() < 10 {
@@ -146,24 +145,23 @@ impl LiveSessionManager {
             && !line.is_meta
             && !line.is_tool_result_continuation
             && !line.has_system_prefix
+            && let Some(ref ts) = line.timestamp
         {
-            if let Some(ref ts) = line.timestamp {
-                acc.current_turn_started_at = parse_timestamp_to_unix(ts);
-            }
+            acc.current_turn_started_at = parse_timestamp_to_unix(ts);
         }
 
         // Track session start time
-        if acc.started_at.is_none() {
-            if let Some(ref ts) = line.timestamp {
-                acc.started_at = parse_timestamp_to_unix(ts);
-            }
+        if acc.started_at.is_none()
+            && let Some(ref ts) = line.timestamp
+        {
+            acc.started_at = parse_timestamp_to_unix(ts);
         }
 
         // Team name tracking
-        if acc.team_name.is_none() {
-            if let Some(ref tn) = line.team_name {
-                acc.team_name = Some(tn.clone());
-            }
+        if acc.team_name.is_none()
+            && let Some(ref tn) = line.team_name
+        {
+            acc.team_name = Some(tn.clone());
         }
 
         // Sub-agent tracking
@@ -171,11 +169,11 @@ impl LiveSessionManager {
 
         // Tool integration tracking (MCP servers + skills)
         for tool_name in &line.tool_names {
-            if let Some(rest) = tool_name.strip_prefix("mcp__") {
-                if let Some(idx) = rest.find("__") {
-                    let server = &rest[..idx];
-                    acc.mcp_servers.insert(server.to_string());
-                }
+            if let Some(rest) = tool_name.strip_prefix("mcp__")
+                && let Some(idx) = rest.find("__")
+            {
+                let server = &rest[..idx];
+                acc.mcp_servers.insert(server.to_string());
             }
         }
         for skill_name in &line.skill_names {

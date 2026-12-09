@@ -36,10 +36,10 @@ import { buildSessionUrl } from '../lib/url-utils'
 import { cn } from '../lib/utils'
 import { useAppStore } from '../store/app-store'
 import {
-  type ProjectTreeNode,
   buildFlatList,
   buildProjectTree,
   collectGroupNames,
+  type ProjectTreeNode,
 } from '../utils/build-project-tree'
 import { getSessionTitle } from '../utils/get-session-title'
 import { ArchivedProjectsSection } from './sidebar/ArchivedProjectsSection'
@@ -354,88 +354,81 @@ export function Sidebar({ projects, collapsed = false }: SidebarProps) {
             </div>
           </div>
         )
-      } else {
-        // Project node
-        const isSelected = selectedProjectId === node.name
-        const isExpanded = expandedProjects.has(node.name)
-        const paddingLeft = node.depth * 12 + 8
+      }
+      // Project node
+      const isSelected = selectedProjectId === node.name
+      const isExpanded = expandedProjects.has(node.name)
+      const paddingLeft = node.depth * 12 + 8
 
-        return (
-          <div key={`project-${node.name}`}>
-            <div
-              ref={(el) => {
-                itemRefs.current[index] = el
-              }}
-              role="treeitem"
-              aria-selected={isSelected}
-              aria-expanded={isExpanded}
-              aria-current={isSelected ? 'page' : undefined}
-              tabIndex={focusedIndex === index ? 0 : -1}
-              onClick={() => handleProjectClick(node)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') handleProjectClick(node)
-              }}
-              onFocus={() => setFocusedIndex(index)}
-              style={{ paddingLeft: `${paddingLeft}px` }}
+      return (
+        <div key={`project-${node.name}`}>
+          <div
+            ref={(el) => {
+              itemRefs.current[index] = el
+            }}
+            role="treeitem"
+            aria-selected={isSelected}
+            aria-expanded={isExpanded}
+            aria-current={isSelected ? 'page' : undefined}
+            tabIndex={focusedIndex === index ? 0 : -1}
+            onClick={() => handleProjectClick(node)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') handleProjectClick(node)
+            }}
+            onFocus={() => setFocusedIndex(index)}
+            style={{ paddingLeft: `${paddingLeft}px` }}
+            className={cn(
+              'w-full flex items-center gap-1 py-1 pr-2 h-7 cursor-pointer select-none',
+              'transition-colors duration-150',
+              'focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1 focus-visible:outline-none',
+              isSelected
+                ? 'bg-blue-500 text-white'
+                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-200/70 dark:hover:bg-gray-800/70',
+            )}
+          >
+            {/* Chevron toggle */}
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label={isExpanded ? 'Collapse' : 'Expand'}
+              onClick={(e) => toggleExpandProject(node.name, e)}
               className={cn(
-                'w-full flex items-center gap-1 py-1 pr-2 h-7 cursor-pointer select-none',
-                'transition-colors duration-150',
-                'focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1 focus-visible:outline-none',
-                isSelected
-                  ? 'bg-blue-500 text-white'
-                  : 'text-gray-700 dark:text-gray-300 hover:bg-gray-200/70 dark:hover:bg-gray-800/70',
+                'flex-shrink-0 p-0.5 rounded hover:bg-black/10 transition-transform',
+                isExpanded && 'rotate-90',
               )}
             >
-              {/* Chevron toggle */}
-              <button
-                type="button"
-                tabIndex={-1}
-                aria-label={isExpanded ? 'Collapse' : 'Expand'}
-                onClick={(e) => toggleExpandProject(node.name, e)}
-                className={cn(
-                  'flex-shrink-0 p-0.5 rounded hover:bg-black/10 transition-transform',
-                  isExpanded && 'rotate-90',
-                )}
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
 
-              {/* Folder icon */}
-              {isExpanded ? (
-                <FolderOpen
-                  className={cn(
-                    'w-4 h-4 flex-shrink-0',
-                    isSelected ? 'text-white' : 'text-blue-400',
-                  )}
-                />
-              ) : (
-                <Folder
-                  className={cn(
-                    'w-4 h-4 flex-shrink-0',
-                    isSelected ? 'text-white' : 'text-blue-400',
-                  )}
-                />
+            {/* Folder icon */}
+            {isExpanded ? (
+              <FolderOpen
+                className={cn('w-4 h-4 flex-shrink-0', isSelected ? 'text-white' : 'text-blue-400')}
+              />
+            ) : (
+              <Folder
+                className={cn('w-4 h-4 flex-shrink-0', isSelected ? 'text-white' : 'text-blue-400')}
+              />
+            )}
+
+            {/* Project name */}
+            <span className="flex-1 truncate font-medium text-xs ml-1">{node.displayName}</span>
+
+            {/* Session count */}
+            <span
+              className={cn(
+                'text-xs tabular-nums flex-shrink-0',
+                isSelected ? 'text-blue-100' : 'text-gray-400 dark:text-gray-500',
               )}
-
-              {/* Project name */}
-              <span className="flex-1 truncate font-medium text-xs ml-1">{node.displayName}</span>
-
-              {/* Session count */}
-              <span
-                className={cn(
-                  'text-xs tabular-nums flex-shrink-0',
-                  isSelected ? 'text-blue-100' : 'text-gray-400 dark:text-gray-500',
-                )}
-              >
-                {node.sessionCount}
-              </span>
-            </div>
-
-            {/* Expanded content - Branch list */}
-            {isExpanded && <BranchList projectName={node.name} />}
+            >
+              {node.sessionCount}
+            </span>
           </div>
-        )
-      }
+
+          {/* Expanded content - Branch list */}
+          {isExpanded && <BranchList projectName={node.name} />}
+        </div>
+      )
     },
     [
       selectedProjectId,

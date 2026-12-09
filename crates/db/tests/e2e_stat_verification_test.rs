@@ -73,7 +73,7 @@ async fn parsed_session_roundtrips_through_db() {
     let data = fixture_jsonl();
     let result = parse_bytes(&data);
     let db = claude_view_db::Database::new_in_memory().await.unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
 
     // Build ParsedSession from parse result
     let session = ParsedSession {

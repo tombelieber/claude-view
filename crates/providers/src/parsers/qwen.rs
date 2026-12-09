@@ -89,15 +89,14 @@ impl Provider for QwenProvider {
         let mut ordinal = 0usize;
 
         for line in &read.values {
-            if meta.cwd.is_none() {
-                if let Some(cwd) = line
+            if meta.cwd.is_none()
+                && let Some(cwd) = line
                     .get("cwd")
                     .and_then(Value::as_str)
                     .filter(|c| !c.is_empty())
-                {
-                    meta.cwd = Some(cwd.to_string());
-                    meta.project = project_from_cwd(cwd);
-                }
+            {
+                meta.cwd = Some(cwd.to_string());
+                meta.project = project_from_cwd(cwd);
             }
             let ts = line
                 .get("timestamp")
@@ -123,10 +122,10 @@ impl Provider for QwenProvider {
                     for part in &parts {
                         if let Some(resp) = part.get("functionResponse") {
                             attach_response(&mut pending, &mut out_blocks, resp);
-                        } else if let Some(t) = part.get("text").and_then(Value::as_str) {
-                            if !t.trim().is_empty() {
-                                text_parts.push(t);
-                            }
+                        } else if let Some(t) = part.get("text").and_then(Value::as_str)
+                            && !t.trim().is_empty()
+                        {
+                            text_parts.push(t);
                         }
                     }
                     if !text_parts.is_empty() {
@@ -255,15 +254,15 @@ fn attach_response(pending: &mut PendingTurn, out: &mut [ConversationBlock], res
         })
         .unwrap_or_default();
     for seg in pending.segments.iter_mut().rev() {
-        if let AssistantSegment::Tool { execution } = seg {
-            if execution.tool_use_id == id {
-                execution.result = Some(claude_view_types::block_types::ToolResult {
-                    output,
-                    is_error: false,
-                    is_replay: false,
-                });
-                return;
-            }
+        if let AssistantSegment::Tool { execution } = seg
+            && execution.tool_use_id == id
+        {
+            execution.result = Some(claude_view_types::block_types::ToolResult {
+                output,
+                is_error: false,
+                is_replay: false,
+            });
+            return;
         }
     }
     blocks::attach_tool_result(out, id, output, false);

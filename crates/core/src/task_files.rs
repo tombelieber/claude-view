@@ -50,12 +50,11 @@ pub fn parse_session_tasks(tasks_dir: &Path, session_id: &str) -> Vec<TaskItem> 
 
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.extension().map(|e| e == "json").unwrap_or(false) {
-            if let Ok(contents) = std::fs::read_to_string(&path) {
-                if let Ok(task) = serde_json::from_str::<TaskItem>(&contents) {
-                    tasks.push(task);
-                }
-            }
+        if path.extension().map(|e| e == "json").unwrap_or(false)
+            && let Ok(contents) = std::fs::read_to_string(&path)
+            && let Ok(task) = serde_json::from_str::<TaskItem>(&contents)
+        {
+            tasks.push(task);
         }
     }
 

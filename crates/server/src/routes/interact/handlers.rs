@@ -190,7 +190,7 @@ pub async fn interact_handler(
 async fn clear_pending_interaction(state: &AppState, session_id: &str, request_id: &str) {
     // Clear via coordinator (updates session + broadcasts SSE)
     let ctx = state.mutation_context();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     state
         .coordinator
         .handle(

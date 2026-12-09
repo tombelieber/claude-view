@@ -40,10 +40,10 @@ pub(super) fn resolve_accumulated_files(
         if resolved.len() >= 10 {
             break;
         }
-        if let Some(vf) = resolve_file_path(raw, FileSourceKind::Mention, cwd, project_dir) {
-            if seen.insert(vf.path.clone()) {
-                resolved.push(vf);
-            }
+        if let Some(vf) = resolve_file_path(raw, FileSourceKind::Mention, cwd, project_dir)
+            && seen.insert(vf.path.clone())
+        {
+            resolved.push(vf);
         }
     }
 
@@ -54,10 +54,10 @@ pub(super) fn resolve_accumulated_files(
         if resolved.len() >= 10 {
             break;
         }
-        if let Some(vf) = resolve_file_path(raw, FileSourceKind::Pasted, cwd, project_dir) {
-            if seen.insert(vf.path.clone()) {
-                resolved.push(vf);
-            }
+        if let Some(vf) = resolve_file_path(raw, FileSourceKind::Pasted, cwd, project_dir)
+            && seen.insert(vf.path.clone())
+        {
+            resolved.push(vf);
         }
     }
 

@@ -28,10 +28,10 @@ pub fn resolve_cwd_for_project(project_dir: &Path) -> Option<String> {
             continue;
         }
 
-        if let Ok(classification) = classify_jsonl_file(&path) {
-            if classification.cwd.is_some() {
-                return classification.cwd;
-            }
+        if let Ok(classification) = classify_jsonl_file(&path)
+            && classification.cwd.is_some()
+        {
+            return classification.cwd;
         }
 
         tried += 1;

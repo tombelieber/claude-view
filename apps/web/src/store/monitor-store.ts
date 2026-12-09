@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { type StorageValue, persist } from 'zustand/middleware'
+import { persist, type StorageValue } from 'zustand/middleware'
 
 // Migrate: strip pinnedPaneIds/hiddenPaneIds from persisted state (now in-memory only).
 try {

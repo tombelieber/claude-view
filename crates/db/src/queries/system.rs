@@ -6,7 +6,6 @@ use super::{
     ClassificationStatus, HealthStats, HealthStatus, IndexRunIntegrityCounters, SystemStorageStats,
 };
 use crate::{Database, DbResult};
-use chrono::Utc;
 
 impl Database {
     /// Get the oldest session date (Unix timestamp).
@@ -161,7 +160,7 @@ impl Database {
         }
 
         if let Some(ts) = last_sync_at {
-            let now = Utc::now().timestamp();
+            let now = jiff::Timestamp::now().as_second();
             let hours_stale = (now - ts) / 3600;
             if hours_stale >= 24 {
                 return HealthStatus::Error;
@@ -228,10 +227,10 @@ impl Database {
                 // Calculate duration from started_at to completed_at
                 let duration = if let Some(ref completed_at) = completed {
                     // Both are RFC3339 strings; parse and compute diff
-                    let start = chrono::DateTime::parse_from_rfc3339(&started).ok();
-                    let end = chrono::DateTime::parse_from_rfc3339(completed_at).ok();
+                    let start = started.parse::<jiff::Timestamp>().ok();
+                    let end = completed_at.parse::<jiff::Timestamp>().ok();
                     match (start, end) {
-                        (Some(s), Some(e)) => Some((e - s).num_milliseconds()),
+                        (Some(s), Some(e)) => Some(e.duration_since(s).as_millis() as i64),
                         _ => None,
                     }
                 } else {

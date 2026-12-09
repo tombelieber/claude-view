@@ -192,13 +192,7 @@ export function BranchCard({
 /**
  * Session row for the expanded branch view.
  */
-function SessionRow({
-  session,
-  onClick,
-}: {
-  session: BranchSession
-  onClick?: () => void
-}) {
+function SessionRow({ session, onClick }: { session: BranchSession; onClick?: () => void }) {
   const linesTotal = session.aiLinesAdded + session.aiLinesRemoved
   const commitCount = session.commitCount
   const durationText = formatDuration(session.durationSeconds)

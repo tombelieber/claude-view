@@ -341,10 +341,9 @@ pub async fn handle_hook(
     if matches!(
         mutation,
         SessionMutation::Lifecycle(LifecycleEvent::Start { .. })
-    ) {
-        if let Some(start_pid) = pid {
-            evict_stale_sessions_for_pid(&state, start_pid, &payload.session_id, now).await;
-        }
+    ) && let Some(start_pid) = pid
+    {
+        evict_stale_sessions_for_pid(&state, start_pid, &payload.session_id, now).await;
     }
 
     // ── Delegate to coordinator ─────────────────────────────────────────

@@ -48,10 +48,10 @@ impl DeviceCache {
     ) -> Result<Option<DeviceRow>, SupabaseError> {
         let key = Self::key(user_id, device_id);
 
-        if let Some(entry) = self.cache.get(&key) {
-            if entry.cached_at.elapsed() < self.ttl {
-                return Ok(entry.row.clone());
-            }
+        if let Some(entry) = self.cache.get(&key)
+            && entry.cached_at.elapsed() < self.ttl
+        {
+            return Ok(entry.row.clone());
         }
 
         let row = self.client.get_device(user_id, device_id).await?;

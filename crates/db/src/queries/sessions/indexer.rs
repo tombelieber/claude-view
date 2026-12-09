@@ -2,7 +2,7 @@
 // Indexer state management: check/update file indexing status, deep-index tracking.
 
 use crate::{Database, DbResult};
-use chrono::Utc;
+
 use std::collections::HashMap;
 
 use super::super::IndexerEntry;
@@ -60,7 +60,7 @@ impl Database {
         size: i64,
         mtime: i64,
     ) -> DbResult<()> {
-        let indexed_at = Utc::now().timestamp();
+        let indexed_at = jiff::Timestamp::now().as_second();
 
         sqlx::query(
             r#"

@@ -12,7 +12,7 @@ import { writeFileSync } from 'node:fs'
  *   MOCK_OPTIONS='[{"label":"Option A","description":"First"},{"label":"Option B","description":"Second"},{"label":"Option C","description":"Third"}]' \
  *   node dist/index.js
  */
-import { Box, Text, render } from 'ink'
+import { Box, render, Text } from 'ink'
 import SelectInput from 'ink-select-input'
 
 interface Option {

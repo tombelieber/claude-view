@@ -201,20 +201,20 @@ fn resolve_assistant(
             .unwrap_or("");
         match action_type {
             "say" => {
-                if let Some(m) = action.pointer("/output/message").and_then(Value::as_str) {
-                    if !m.is_empty() {
-                        text_parts.push(m);
-                    }
+                if let Some(m) = action.pointer("/output/message").and_then(Value::as_str)
+                    && !m.is_empty()
+                {
+                    text_parts.push(m);
                 }
             }
             "replace" if !file.is_empty() => {
                 let mut obj = serde_json::Map::new();
                 obj.insert("file".to_string(), Value::String(file.to_string()));
                 for key in ["originalContent", "modifiedContent"] {
-                    if let Some(v) = input.and_then(|i| i.get(key)).and_then(Value::as_str) {
-                        if !v.is_empty() {
-                            obj.insert(key.to_string(), Value::String(v.to_string()));
-                        }
+                    if let Some(v) = input.and_then(|i| i.get(key)).and_then(Value::as_str)
+                        && !v.is_empty()
+                    {
+                        obj.insert(key.to_string(), Value::String(v.to_string()));
                     }
                 }
                 tools.push(blocks::tool_segment(
@@ -229,10 +229,9 @@ fn resolve_assistant(
                 if let Some(c) = input
                     .and_then(|i| i.get("modifiedContent"))
                     .and_then(Value::as_str)
+                    && !c.is_empty()
                 {
-                    if !c.is_empty() {
-                        obj.insert("content".to_string(), Value::String(c.to_string()));
-                    }
+                    obj.insert("content".to_string(), Value::String(c.to_string()));
                 }
                 tools.push(blocks::tool_segment(
                     "Write".to_string(),

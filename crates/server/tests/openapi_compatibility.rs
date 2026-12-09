@@ -211,7 +211,7 @@ fn assert_superset(baseline: &Value, current: &Value, context: &str) {
             let cur_items: Vec<&Value> = c.iter().collect();
             for item in b {
                 assert!(
-                    cur_items.iter().any(|ci| *ci == item),
+                    cur_items.iter().any(|ci| equivalent_schema_value(item, ci)),
                     "{context}: array missing required entry {item} — \
                      enum value / required field was removed"
                 );
@@ -221,6 +221,49 @@ fn assert_superset(baseline: &Value, current: &Value, context: &str) {
         // level the test doesn't enforce value equality — descriptions
         // and examples may reasonably change.
         _ => {}
+    }
+}
+
+// Composition branches have no semantic order in JSON Schema. Utoipa 6
+// emits the same nullable branches in a different order from Utoipa 5.
+fn equivalent_schema_value(expected: &Value, actual: &Value) -> bool {
+    match (expected, actual) {
+        (Value::Object(expected), Value::Object(actual)) => {
+            expected.len() == actual.len()
+                && expected.iter().all(|(key, value)| {
+                    let Some(other) = actual.get(key) else {
+                        return false;
+                    };
+                    if matches!(key.as_str(), "allOf" | "anyOf" | "oneOf")
+                        && let (Some(branches), Some(other_branches)) =
+                            (value.as_array(), other.as_array())
+                    {
+                        // Each branch must match a distinct branch, so even
+                        // duplicate oneOf members retain their multiplicity.
+                        let mut remaining: Vec<_> = other_branches.iter().collect();
+                        branches.iter().all(|branch| {
+                            let Some(index) = remaining
+                                .iter()
+                                .position(|other| equivalent_schema_value(branch, other))
+                            else {
+                                return false;
+                            };
+                            remaining.swap_remove(index);
+                            true
+                        }) && remaining.is_empty()
+                    } else {
+                        equivalent_schema_value(value, other)
+                    }
+                })
+        }
+        (Value::Array(expected), Value::Array(actual)) => {
+            expected.len() == actual.len()
+                && expected
+                    .iter()
+                    .zip(actual)
+                    .all(|(expected, actual)| equivalent_schema_value(expected, actual))
+        }
+        _ => expected == actual,
     }
 }
 

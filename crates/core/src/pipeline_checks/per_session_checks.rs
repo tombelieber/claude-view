@@ -96,17 +96,17 @@ pub fn run_per_session_checks(
                     _ => true, // no IDs — count it (legacy fallback, line 127)
                 };
 
-                if should_count {
-                    if let Some(usage) = raw_value.get("message").and_then(|m| m.get("usage")) {
-                        raw_input_sum += usage
-                            .get("input_tokens")
-                            .and_then(|v| v.as_u64())
-                            .unwrap_or(0);
-                        raw_output_sum += usage
-                            .get("output_tokens")
-                            .and_then(|v| v.as_u64())
-                            .unwrap_or(0);
-                    }
+                if should_count
+                    && let Some(usage) = raw_value.get("message").and_then(|m| m.get("usage"))
+                {
+                    raw_input_sum += usage
+                        .get("input_tokens")
+                        .and_then(|v| v.as_u64())
+                        .unwrap_or(0);
+                    raw_output_sum += usage
+                        .get("output_tokens")
+                        .and_then(|v| v.as_u64())
+                        .unwrap_or(0);
                 }
             }
         }

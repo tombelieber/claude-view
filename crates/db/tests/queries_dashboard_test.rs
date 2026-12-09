@@ -1,7 +1,6 @@
 #![allow(deprecated)]
 //! Integration tests for Database dashboard/analytics query methods.
 
-use chrono::Utc;
 use claude_view_core::SessionInfo;
 use claude_view_db::Database;
 
@@ -12,7 +11,7 @@ use queries_shared::make_session;
 async fn test_get_dashboard_stats() {
     let db = Database::new_in_memory().await.unwrap();
 
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let s1 = SessionInfo {
         modified_at: now - 86400,
         ..make_session("sess-1", "project-a", now - 86400)
@@ -179,7 +178,7 @@ async fn test_get_all_time_metrics() {
 async fn test_get_dashboard_stats_with_project_filter() {
     let db = Database::new_in_memory().await.unwrap();
 
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let s1 = SessionInfo {
         git_branch: Some("main".to_string()),
         duration_seconds: 600,
@@ -261,7 +260,7 @@ async fn test_get_dashboard_stats_with_project_filter() {
 async fn test_get_all_time_metrics_with_project_filter() {
     let db = Database::new_in_memory().await.unwrap();
 
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let s1 = SessionInfo {
         git_branch: Some("main".to_string()),
         ..make_session("sess-atm-a", "proj-x", now - 100)
@@ -299,7 +298,7 @@ async fn test_get_all_time_metrics_with_project_filter() {
 async fn test_get_oldest_session_date_with_filter() {
     let db = Database::new_in_memory().await.unwrap();
 
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let s1 = SessionInfo {
         git_branch: Some("main".to_string()),
         ..make_session("sess-old-a", "proj-x", now - 200)

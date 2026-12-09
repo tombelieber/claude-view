@@ -118,10 +118,10 @@ fn tool_result_text(v: &Value) -> String {
     let Some(entry) = v.as_object() else {
         return String::new();
     };
-    if let Some(output) = entry.get("output").and_then(Value::as_str) {
-        if !output.is_empty() {
-            return output.to_string();
-        }
+    if let Some(output) = entry.get("output").and_then(Value::as_str)
+        && !output.is_empty()
+    {
+        return output.to_string();
     }
     if let Some(content) = entry.get("content") {
         let text = extract_text(content);

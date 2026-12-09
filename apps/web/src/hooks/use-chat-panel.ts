@@ -2,7 +2,6 @@ import { useEffect, useReducer, useRef } from 'react'
 import {
   type ChatPanelStore,
   type Command,
-  type RawEvent,
   coordinate,
   deriveBlocks,
   deriveCanFork,
@@ -12,6 +11,7 @@ import {
   deriveInputBar,
   deriveThinkingState,
   deriveViewMode,
+  type RawEvent,
 } from '../lib/chat-panel'
 
 const initialStore: ChatPanelStore = {

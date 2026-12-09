@@ -93,20 +93,20 @@ impl Filter {
     }
 
     fn matches(&self, row: &CatalogRow) -> bool {
-        if let Some(ref proj) = self.project_id {
-            if &row.project_id != proj {
-                return false;
-            }
+        if let Some(ref proj) = self.project_id
+            && &row.project_id != proj
+        {
+            return false;
         }
-        if let Some(min_ts) = self.min_last_ts {
-            if row.sort_ts() < min_ts {
-                return false;
-            }
+        if let Some(min_ts) = self.min_last_ts
+            && row.sort_ts() < min_ts
+        {
+            return false;
         }
-        if let Some(max_ts) = self.max_last_ts {
-            if row.sort_ts() > max_ts {
-                return false;
-            }
+        if let Some(max_ts) = self.max_last_ts
+            && row.sort_ts() > max_ts
+        {
+            return false;
         }
         true
     }

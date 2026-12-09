@@ -147,11 +147,11 @@ impl MarketplaceRefreshTracker {
         let mut inner = self.inner.lock().unwrap();
 
         // Evict if completed_at is older than EVICTION_TTL
-        if let Some(completed_at) = inner.completed_at {
-            if completed_at.elapsed() >= EVICTION_TTL {
-                inner.ops.clear();
-                inner.completed_at = None;
-            }
+        if let Some(completed_at) = inner.completed_at
+            && completed_at.elapsed() >= EVICTION_TTL
+        {
+            inner.ops.clear();
+            inner.completed_at = None;
         }
 
         RefreshStatusResponse {

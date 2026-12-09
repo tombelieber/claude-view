@@ -20,10 +20,10 @@ import { useTrackEvent } from '../hooks/use-track-event'
 import { cn } from '../lib/utils'
 import { useAppStore } from '../store/app-store'
 import { cleanPreviewText } from '../utils/get-session-title'
-import { SearchResultCard } from './SearchResultCard'
 import type { LiveSortField } from './live/live-filter'
 import type { LiveViewMode } from './live/types'
 import type { LiveSession } from './live/use-live-sessions'
+import { SearchResultCard } from './SearchResultCard'
 
 interface LiveMonitorContext {
   sessions: LiveSession[]

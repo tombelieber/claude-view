@@ -5,7 +5,7 @@ pub fn install(log_dir: PathBuf, service_name: &'static str) {
     std::panic::set_hook(Box::new(move |info| {
         prev_hook(info);
 
-        let ts = chrono::Utc::now().format("%Y-%m-%dT%H-%M-%S");
+        let ts = jiff::Timestamp::now().strftime("%Y-%m-%dT%H-%M-%S");
         let pid = std::process::id();
         let crash_path = log_dir.join(format!("crash-{service_name}-{ts}-{pid:x}.log"));
 

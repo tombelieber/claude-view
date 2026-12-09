@@ -1,5 +1,5 @@
 import type { Report } from './repo.mts'
-import { type Package, dependencyFields } from './workspaces.mts'
+import { dependencyFields, type Package } from './workspaces.mts'
 
 export function checkDepParity(packages: Package[], workspaceNames: Set<string>, report: Report) {
   const versions = new Map<string, { range: string; file: string }>()

@@ -4,14 +4,14 @@ import { cn } from '../../lib/utils'
 import { HarnessGroupedContent } from './HarnessGroupedContent'
 import { HarnessNeedsYouSidebar } from './HarnessNeedsYouSidebar'
 import { HarnessPhaseColumnHeaders, HarnessPhaseRow } from './HarnessPhaseRow'
-import { needsYouSortKey } from './KanbanView'
 import {
-  PHASE_GROUPS,
-  type PhaseColumn,
   getSessionPhase,
   isDesignPhase,
+  PHASE_GROUPS,
+  type PhaseColumn,
   splitByPhase,
 } from './harness-phase-groups'
+import { needsYouSortKey } from './KanbanView'
 import type { KanbanGroupBy } from './types'
 import type { ProjectGroup } from './use-kanban-grouping'
 import type { LiveSession } from './use-live-sessions'

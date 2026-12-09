@@ -212,7 +212,9 @@ impl Database {
                 in_clause
             );
 
-            let mut query = sqlx::query_as::<_, (String, Option<String>, Option<String>)>(&sql);
+            let mut query = sqlx::query_as::<_, (String, Option<String>, Option<String>)>(
+                sqlx::AssertSqlSafe(sql),
+            );
             for id in chunk {
                 query = query.bind(id);
             }

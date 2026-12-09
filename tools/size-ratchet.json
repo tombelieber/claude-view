@@ -4,7 +4,7 @@
     "apps/web/src/components/CommandPalette.tsx": 662,
     "apps/web/src/components/ConversationView.tsx": 695,
     "apps/web/src/components/HistoryView.tsx": 742,
-    "apps/web/src/components/SessionCard.tsx": 638,
+    "apps/web/src/components/SessionCard.tsx": 639,
     "apps/web/src/components/SettingsPage.tsx": 920,
     "apps/web/src/components/Sidebar.tsx": 1248,
     "apps/web/src/components/StatsDashboard.tsx": 609,

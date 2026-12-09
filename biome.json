@@ -1,40 +1,36 @@
 {
-  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
     "useIgnoreFile": true
   },
   "files": {
-    "ignore": [
-      "node_modules",
-      "dist",
-      "target",
-      ".expo",
-      ".tamagui",
-      "private",
-      "**/*.astro",
-      ".tmp",
-      "apps/landing/dist",
-      ".astro",
-      "**/.astro",
-      "crates/core/src/phase/model/trees.json",
-      "packages/plugin/scripts/openapi.json",
-      "scripts/openapi.json",
-      "**/openapi.json"
+    "includes": [
+      "**",
+      "!!**/node_modules",
+      "!!**/dist",
+      "!!**/target",
+      "!!**/.worktrees",
+      "!!**/.expo",
+      "!!**/.tamagui",
+      "!!private",
+      "!!**/.tmp",
+      "!!**/.astro",
+      "!**/*.astro",
+      "!crates/core/src/phase/model/trees.json",
+      "!**/openapi.json",
+      "!!apps/web/src/types/generated",
+      "!!packages/shared/src/types/generated",
+      "!!packages/plugin/src/tools/generated",
+      "!**/*.md",
+      "!**/*.yaml",
+      "!**/*.yml",
+      "!**/*.css",
+      "!**/*.html",
+      "!**/*.graphql"
     ]
   },
-  "overrides": [
-    {
-      "include": ["apps/web/src/types/generated/**", "packages/shared/src/types/generated/**"],
-      "linter": { "enabled": false }
-    },
-    {
-      "include": ["packages/plugin/src/tools/generated/**"],
-      "formatter": { "enabled": false },
-      "organizeImports": { "enabled": false }
-    }
-  ],
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
@@ -51,7 +47,7 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "a11y": {
         "useButtonType": "warn",
         "useSemanticElements": "warn",
@@ -60,19 +56,25 @@
         "useFocusableInteractive": "warn",
         "noRedundantRoles": "warn",
         "noAriaHiddenOnFocusable": "warn",
-        "noSvgWithoutTitle": "warn"
+        "noSvgWithoutTitle": "warn",
+        "noStaticElementInteractions": "off",
+        "useAriaPropsSupportedByRole": "warn",
+        "noNoninteractiveElementToInteractiveRole": "warn"
       },
       "correctness": {
         "useExhaustiveDependencies": "warn",
         "useHookAtTopLevel": "error",
         "noUnusedImports": "warn",
-        "noUnusedVariables": "warn"
+        "noUnusedVariables": "warn",
+        "noReactNativeRawText": "off",
+        "noComponentHookFactories": "off"
       },
       "complexity": {
         "noForEach": "off",
         "useOptionalChain": "warn",
         "useLiteralKeys": "warn",
-        "noUselessTernary": "warn"
+        "noUselessTernary": "warn",
+        "noCommaOperator": "warn"
       },
       "security": {
         "noDangerouslySetInnerHtml": "warn"
@@ -86,7 +88,6 @@
         "noUnusedTemplateLiteral": "warn",
         "useDefaultParameterLast": "warn",
         "useExponentiationOperator": "warn",
-        "noCommaOperator": "warn",
         "useSelfClosingElements": "warn",
         "useNodejsImportProtocol": "warn",
         "noUselessElse": "warn",
@@ -94,18 +95,51 @@
       },
       "suspicious": {
         "noExplicitAny": "warn",
-        "noConsoleLog": "warn",
         "noThenProperty": "off",
         "noImplicitAnyLet": "warn",
         "noGlobalIsNan": "warn",
         "noGlobalIsFinite": "warn",
         "noShadowRestrictedNames": "warn",
         "noAssignInExpressions": "warn",
-        "noArrayIndexKey": "warn"
+        "noArrayIndexKey": "warn",
+        "noConsole": {
+          "level": "warn",
+          "options": {
+            "allow": [
+              "assert",
+              "clear",
+              "count",
+              "countReset",
+              "debug",
+              "dir",
+              "dirxml",
+              "error",
+              "group",
+              "groupCollapsed",
+              "groupEnd",
+              "info",
+              "profile",
+              "profileEnd",
+              "table",
+              "time",
+              "timeEnd",
+              "timeLog",
+              "timeStamp",
+              "trace",
+              "warn"
+            ]
+          }
+        },
+        "noBiomeFirstException": "off",
+        "useIterableCallbackReturn": "off"
       }
     }
   },
-  "organizeImports": {
-    "enabled": true
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
   }
 }

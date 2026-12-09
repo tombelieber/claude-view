@@ -27,7 +27,9 @@ impl Database {
             "SELECT COALESCE(MIN(last_message_at), 0), COALESCE(MAX(last_message_at), 0) \
              FROM valid_sessions WHERE {time_clause}"
         );
-        let row: (i64, i64) = sqlx::query_as(&span_sql).fetch_one(self.pool()).await?;
+        let row: (i64, i64) = sqlx::query_as(sqlx::AssertSqlSafe(span_sql))
+            .fetch_one(self.pool())
+            .await?;
 
         let span_days = (row.1 - row.0) / 86400;
         let (group_expr, bucket) = if span_days > 365 {
@@ -46,7 +48,9 @@ impl Database {
              GROUP BY date ORDER BY date"
         );
 
-        let raw_rows: Vec<(String, i64, i64)> = sqlx::query_as(&sql).fetch_all(self.pool()).await?;
+        let raw_rows: Vec<(String, i64, i64)> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
+            .fetch_all(self.pool())
+            .await?;
 
         let rows: Vec<ActivityPoint> = raw_rows
             .into_iter()
@@ -69,24 +73,13 @@ impl Database {
         project: Option<&str>,
         branch: Option<&str>,
     ) -> DbResult<RichActivityResponse> {
-        // Build WHERE clause fragments
-        let mut conditions = vec!["last_message_at > 0".to_string()];
-        if let Some(ta) = time_after {
-            conditions.push(format!("last_message_at >= {ta}"));
-        }
-        if let Some(tb) = time_before {
-            conditions.push(format!("last_message_at <= {tb}"));
-        }
-        if let Some(p) = project {
-            conditions.push(format!(
-                "(project_id = '{p}' OR (git_root IS NOT NULL AND git_root != '' AND git_root = '{p}') \
-                 OR (project_path IS NOT NULL AND project_path != '' AND project_path = '{p}'))"
-            ));
-        }
-        if let Some(b) = branch {
-            conditions.push(format!("git_branch = '{b}'"));
-        }
-        let where_clause = conditions.join(" AND ");
+        // SQL structure is fixed. All request filters are bound as values.
+        let where_clause = "last_message_at > 0
+            AND (?1 IS NULL OR last_message_at >= ?1)
+            AND (?2 IS NULL OR last_message_at <= ?2)
+            AND (?3 IS NULL OR project_id = ?3 OR NULLIF(git_root, '') = ?3
+                 OR NULLIF(project_path, '') = ?3)
+            AND (?4 IS NULL OR git_branch = ?4)";
 
         // 1. Histogram — always daily buckets for CalendarHeatmap (needs YYYY-MM-DD).
         // The older session_activity_histogram (sparkline) can still auto-bucket.
@@ -100,16 +93,21 @@ impl Database {
              FROM valid_sessions WHERE {where_clause} \
              GROUP BY date ORDER BY date"
         );
-        let histogram: Vec<ActivityPoint> = sqlx::query_as::<_, (String, i64, i64)>(&hist_sql)
-            .fetch_all(self.pool())
-            .await?
-            .into_iter()
-            .map(|(date, count, total_seconds)| ActivityPoint {
-                date,
-                count,
-                total_seconds,
-            })
-            .collect();
+        let histogram: Vec<ActivityPoint> =
+            sqlx::query_as::<_, (String, i64, i64)>(sqlx::AssertSqlSafe(hist_sql))
+                .bind(time_after)
+                .bind(time_before)
+                .bind(project)
+                .bind(branch)
+                .fetch_all(self.pool())
+                .await?
+                .into_iter()
+                .map(|(date, count, total_seconds)| ActivityPoint {
+                    date,
+                    count,
+                    total_seconds,
+                })
+                .collect();
 
         // 2. Project breakdown (top 20 by session count)
         let proj_sql = format!(
@@ -125,7 +123,11 @@ impl Database {
              GROUP BY effective_path ORDER BY session_count DESC LIMIT 20"
         );
         let projects: Vec<ProjectActivityRow> =
-            sqlx::query_as::<_, (String, String, i64, i64, f64)>(&proj_sql)
+            sqlx::query_as::<_, (String, String, i64, i64, f64)>(sqlx::AssertSqlSafe(proj_sql))
+                .bind(time_after)
+                .bind(time_before)
+                .bind(project)
+                .bind(branch)
                 .fetch_all(self.pool())
                 .await?
                 .into_iter()
@@ -150,7 +152,11 @@ impl Database {
         );
         let (total_seconds, session_count, total_tool_calls, total_agent_spawns, total_mcp_calls): (
             i64, i64, i64, i64, i64,
-        ) = sqlx::query_as(&summary_sql)
+        ) = sqlx::query_as(sqlx::AssertSqlSafe(summary_sql))
+            .bind(time_after)
+            .bind(time_before)
+            .bind(project)
+            .bind(branch)
             .fetch_one(self.pool())
             .await?;
 
@@ -159,7 +165,11 @@ impl Database {
             "SELECT COUNT(DISTINCT value) FROM valid_sessions, json_each(skills_used) \
              WHERE {where_clause} AND value IS NOT NULL AND value != ''"
         );
-        let (unique_skills,): (i64,) = sqlx::query_as(&skills_sql)
+        let (unique_skills,): (i64,) = sqlx::query_as(sqlx::AssertSqlSafe(skills_sql))
+            .bind(time_after)
+            .bind(time_before)
+            .bind(project)
+            .bind(branch)
             .fetch_one(self.pool())
             .await
             .unwrap_or((0,));
@@ -172,9 +182,14 @@ impl Database {
              FROM valid_sessions WHERE {where_clause} AND duration_seconds > 0 \
              ORDER BY duration_seconds DESC LIMIT 1"
         );
-        let longest: Option<(String, i64, String, String)> = sqlx::query_as(&longest_sql)
-            .fetch_optional(self.pool())
-            .await?;
+        let longest: Option<(String, i64, String, String)> =
+            sqlx::query_as(sqlx::AssertSqlSafe(longest_sql))
+                .bind(time_after)
+                .bind(time_before)
+                .bind(project)
+                .bind(branch)
+                .fetch_optional(self.pool())
+                .await?;
 
         let summary = ActivitySummaryRow {
             total_seconds,
@@ -320,6 +335,19 @@ mod rich_activity_tests {
             .unwrap();
         assert_eq!(result.total, 1);
         assert_eq!(result.summary.total_seconds, 200);
+    }
+
+    #[tokio::test]
+    async fn rich_activity_binds_project_names_containing_apostrophes() {
+        let db = test_db().await;
+        insert(&db, &make_session("s1", "team's app", 1700000000, 100)).await;
+        insert(&db, &make_session("s2", "other", 1700000000, 200)).await;
+        let result = db
+            .rich_activity(None, None, Some("team's app"), None)
+            .await
+            .unwrap();
+        assert_eq!(result.total, 1);
+        assert_eq!(result.summary.total_seconds, 100);
     }
 
     #[tokio::test]

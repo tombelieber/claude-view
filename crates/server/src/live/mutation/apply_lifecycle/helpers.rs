@@ -23,9 +23,9 @@ pub fn finalize_orphaned_subagents(
 
 /// Bind PID if not already set. Extracted to avoid repetition.
 pub(super) fn bind_pid(hook: &mut HookFields, pid: Option<u32>) {
-    if hook.pid.is_none() {
-        if let Some(p) = pid {
-            hook.pid = Some(p);
-        }
+    if hook.pid.is_none()
+        && let Some(p) = pid
+    {
+        hook.pid = Some(p);
     }
 }

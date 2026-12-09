@@ -64,10 +64,10 @@ pub fn scan_active_sessions(sessions_dir: &Path) -> Vec<ActiveSession> {
             continue;
         }
 
-        if let Ok(contents) = std::fs::read_to_string(&path) {
-            if let Ok(session) = serde_json::from_str::<ActiveSession>(&contents) {
-                sessions.push(session);
-            }
+        if let Ok(contents) = std::fs::read_to_string(&path)
+            && let Ok(session) = serde_json::from_str::<ActiveSession>(&contents)
+        {
+            sessions.push(session);
         }
     }
 

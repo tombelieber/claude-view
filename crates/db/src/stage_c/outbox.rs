@@ -76,7 +76,7 @@ pub(crate) async fn mark_applied(
         .collect::<Vec<_>>()
         .join(",");
     let sql = format!("UPDATE stage_c_outbox SET applied_at = ?1 WHERE seq IN ({placeholders})");
-    let mut q = sqlx::query(&sql).bind(at_ms);
+    let mut q = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(at_ms);
     for s in seqs {
         q = q.bind(s);
     }

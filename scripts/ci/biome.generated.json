@@ -1,0 +1,6 @@
+{
+  "extends": ["../../biome.json"],
+  "vcs": { "enabled": false },
+  "files": { "includes": ["**", "!**/index.ts"] },
+  "linter": { "enabled": false }
+}

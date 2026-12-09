@@ -222,12 +222,12 @@ pub async fn execute_plugin_op(
 ) -> Result<String, String> {
     let mut args: Vec<&str> = vec![&op.action, &op.name];
     let scope_str;
-    if op.action == "install" || op.action == "uninstall" {
-        if let Some(ref scope) = op.scope {
-            scope_str = scope.clone();
-            args.push("--scope");
-            args.push(&scope_str);
-        }
+    if (op.action == "install" || op.action == "uninstall")
+        && let Some(ref scope) = op.scope
+    {
+        scope_str = scope.clone();
+        args.push("--scope");
+        args.push(&scope_str);
     }
 
     let cwd = op.project_path.as_deref();

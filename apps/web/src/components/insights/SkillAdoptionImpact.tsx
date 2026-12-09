@@ -203,11 +203,7 @@ export function SkillAdoptionImpact({ skills, className }: SkillAdoptionImpactPr
 // Learning Curve Chart (SVG)
 // ============================================================================
 
-function LearningCurveChart({
-  data,
-}: {
-  data: Array<{ session: number; reeditRate: number }>
-}) {
+function LearningCurveChart({ data }: { data: Array<{ session: number; reeditRate: number }> }) {
   const chartHeight = 120
   const paddingY = 16
   const paddingX = 40

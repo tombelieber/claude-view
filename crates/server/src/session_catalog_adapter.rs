@@ -162,14 +162,14 @@ impl SessionCatalogAdapter {
     /// parsing the JSONL. Filters, sorts, limits match
     /// [`Self::list`] semantics.
     ///
-    /// DB errors fall through as `Err(())` — the caller decides whether
+    /// DB errors are logged and returned — the caller decides whether
     /// to fail the request or serve stale data.
     pub async fn list_full(
         &self,
         filter: &CatFilter,
         sort: CatSort,
         limit: usize,
-    ) -> Result<Vec<FullSessionStatsRow>, ()> {
+    ) -> claude_view_db::DbResult<Vec<FullSessionStatsRow>> {
         let db_filter = CatalogFilter {
             project_id: filter.project_id.clone(),
             min_last_ts: filter.min_last_ts,
@@ -184,7 +184,7 @@ impl SessionCatalogAdapter {
         self.db
             .list_full_session_stats(&db_filter, db_sort, limit_i64)
             .await
-            .map_err(|err| {
+            .inspect_err(|err| {
                 tracing::warn!(
                     error = %err,
                     "SessionCatalogAdapter::list_full — session_stats query failed"
@@ -193,11 +193,14 @@ impl SessionCatalogAdapter {
     }
 
     /// Phase 3 PR 3.3 — single-session full-row load.
-    pub async fn get_full(&self, session_id: &str) -> Result<Option<FullSessionStatsRow>, ()> {
+    pub async fn get_full(
+        &self,
+        session_id: &str,
+    ) -> claude_view_db::DbResult<Option<FullSessionStatsRow>> {
         self.db
             .get_full_session_stats(session_id)
             .await
-            .map_err(|err| {
+            .inspect_err(|err| {
                 tracing::warn!(
                     error = %err,
                     session_id,

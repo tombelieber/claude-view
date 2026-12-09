@@ -164,10 +164,10 @@ impl Provider for VscodeChatProvider {
         }
 
         // No user text anywhere → customTitle is the only honest preview.
-        if meta.first_message.is_empty() {
-            if let Some(title) = meta.title.as_deref() {
-                meta.first_message = preview(title, 200);
-            }
+        if meta.first_message.is_empty()
+            && let Some(title) = meta.title.as_deref()
+        {
+            meta.first_message = preview(title, 200);
         }
         if meta.message_count == 0 {
             return Ok(Vec::new());

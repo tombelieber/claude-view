@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react'
 import { cn } from '../../lib/utils'
 import type { PluginInfo } from '../../types/generated'
 import { AppleToggle } from './AppleToggle'
-import { PluginActionMenu } from './PluginActionMenu'
-import { PluginDetailDialog } from './PluginDetailDialog'
 import { formatInstallCount, formatRelativeTime } from './format-helpers'
 import { marketplaceDotColor } from './marketplace-colors'
+import { PluginActionMenu } from './PluginActionMenu'
+import { PluginDetailDialog } from './PluginDetailDialog'
 
 // ---------------------------------------------------------------------------
 // Sub-components

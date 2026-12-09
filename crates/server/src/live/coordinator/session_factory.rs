@@ -18,7 +18,7 @@ pub fn create_session_from_start(
     };
 
     // Resolve JSONL path eagerly when cwd is available.
-    let (project, file_path) = if let Some(ref cwd) = cwd {
+    let (project, file_path) = if let Some(cwd) = cwd {
         let proj = claude_view_core::discovery::encode_project_name(cwd);
         let fp = claude_view_core::discovery::claude_projects_dir()
             .map(|d| {

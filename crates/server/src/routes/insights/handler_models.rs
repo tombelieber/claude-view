@@ -54,7 +54,7 @@ pub async fn get_insights_models(
     State(state): State<Arc<AppState>>,
     Query(query): Query<InsightsAggregateQuery>,
 ) -> ApiResult<Json<InsightsModelsResponse>> {
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let oldest_timestamp = match state.db.get_oldest_session_date(None, None).await {
         Ok(v) => v,
         Err(e) => {
@@ -100,7 +100,7 @@ pub async fn get_insights_models(
             avg_duration_seconds: agg.avg_duration_seconds(),
         })
         .collect();
-    models.sort_by(|a, b| b.total_tokens.cmp(&a.total_tokens));
+    models.sort_by_key(|row| std::cmp::Reverse(row.total_tokens));
     let rows_before_limit = models.len() as u64;
     models.truncate(limit);
 

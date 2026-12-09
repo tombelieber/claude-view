@@ -19,10 +19,10 @@ struct Consent {
 /// 2. `~/.claude-view/telemetry-consent.json` (opt-in file)
 pub fn load_dsn() -> Option<String> {
     // Priority 1: env var
-    if let Ok(dsn) = std::env::var("CLAUDE_VIEW_SENTRY_DSN") {
-        if !dsn.is_empty() {
-            return Some(dsn);
-        }
+    if let Ok(dsn) = std::env::var("CLAUDE_VIEW_SENTRY_DSN")
+        && !dsn.is_empty()
+    {
+        return Some(dsn);
     }
 
     // Priority 2: consent file

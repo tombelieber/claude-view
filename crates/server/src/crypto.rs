@@ -5,9 +5,11 @@
 //! to encrypt `LiveSession` payloads for paired phones.
 
 use base64::{engine::general_purpose::STANDARD, Engine};
-use crypto_box::{
-    aead::{Aead, AeadCore, OsRng},
-    PublicKey as BoxPublicKey, SalsaBox, SecretKey as BoxSecretKey,
+use dryoc::{
+    dryocbox::{
+        DryocBox, Nonce, PublicKey as BoxPublicKey, SecretKey as BoxSecretKey, StackKeyPair, VecBox,
+    },
+    types::{ByteArray, Bytes, NewByteArray, StackByteArray},
 };
 use ed25519_dalek::SigningKey;
 use serde::{Deserialize, Serialize};
@@ -55,16 +57,16 @@ pub fn load_or_create_identity() -> Result<DeviceIdentity, String> {
         }
     }
 
-    let signing_key = SigningKey::generate(&mut OsRng);
-    let box_secret = BoxSecretKey::generate(&mut OsRng);
+    let signing_key = SigningKey::from_bytes(StackByteArray::<32>::generate().as_array());
+    let box_secret = StackKeyPair::generate().secret_key.clone();
     let device_id = format!(
         "mac-{}",
-        &uuid::Uuid::new_v4().to_string()[..16].replace('-', "")
+        uuid::Uuid::new_v4().to_string()[..16].replace('-', "")
     );
 
     let identity = DeviceIdentity {
         signing_key: STANDARD.encode(signing_key.to_bytes()),
-        encryption_key: STANDARD.encode(box_secret.to_bytes()),
+        encryption_key: STANDARD.encode(box_secret.as_slice()),
         device_id,
     };
 
@@ -89,14 +91,12 @@ pub fn encrypt_for_device(
             .map_err(|_| "pubkey must be 32 bytes")?,
     );
 
-    let salsa_box = SalsaBox::new(&recipient_pubkey, sender_secret);
-    let nonce = SalsaBox::generate_nonce(&mut OsRng);
-    let ciphertext = salsa_box
-        .encrypt(&nonce, plaintext)
-        .map_err(|e| format!("encryption failed: {e}"))?;
-
-    let mut wire = nonce.to_vec();
-    wire.extend_from_slice(&ciphertext);
+    let nonce = Nonce::generate();
+    let ciphertext =
+        DryocBox::encrypt_to_vecbox(plaintext, &nonce, &recipient_pubkey, sender_secret)
+            .map_err(|e| format!("encryption failed: {e}"))?;
+    let mut wire = nonce.as_slice().to_vec();
+    wire.extend_from_slice(&ciphertext.to_vec());
     Ok(STANDARD.encode(wire))
 }
 
@@ -122,12 +122,10 @@ pub fn decrypt_from_device(
             .map_err(|_| "sender pubkey must be 32 bytes")?,
     );
 
-    let nonce = crypto_box::Nonce::from_slice(&wire[..24]);
-    let ciphertext = &wire[24..];
-
-    let salsa_box = SalsaBox::new(&sender_pubkey, recipient_secret);
-    salsa_box
-        .decrypt(nonce, ciphertext)
+    let nonce = Nonce::from(<[u8; 24]>::try_from(&wire[..24]).map_err(|_| "invalid nonce")?);
+    let ciphertext = VecBox::from_bytes(&wire[24..]).map_err(|e| format!("invalid box: {e}"))?;
+    ciphertext
+        .decrypt_to_vec(&nonce, &sender_pubkey, recipient_secret)
         .map_err(|e| format!("decryption failed: {e}"))
 }
 
@@ -139,6 +137,11 @@ pub fn box_secret_key(identity: &DeviceIdentity) -> Result<BoxSecretKey, String>
     Ok(BoxSecretKey::from(
         <[u8; 32]>::try_from(bytes.as_slice()).map_err(|_| "encryption key must be 32 bytes")?,
     ))
+}
+
+/// Derive the public key from the persisted X25519 secret.
+pub fn box_public_key(secret: BoxSecretKey) -> BoxPublicKey {
+    StackKeyPair::from_secret_key(secret).public_key.clone()
 }
 
 /// Get the Ed25519 verifying (public) key bytes from the identity.
@@ -184,16 +187,36 @@ mod tests {
     use super::*;
 
     #[test]
+    fn decrypts_the_existing_mobile_nacl_wire_format() {
+        // Fixed TweetNaCl vector using the mobile client's nonce || tag || ciphertext.
+        let alice = "B6N8vBQgk8i3VdwbEOhstCY3StFqqFPtC9/AsrhtHHw=";
+        let bob_secret = STANDARD
+            .decode("ISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0A=")
+            .unwrap();
+        let bob_secret = BoxSecretKey::from(<[u8; 32]>::try_from(bob_secret).unwrap());
+        let wire =
+            "QUJDREVGR0hJSktMTU5PUFFSU1RVVldY7L2DEGDBNQ23uS+cTRb83w+Sl1J2CLo9KHQsg4ZcqoaVHm0n";
+        assert_eq!(
+            decrypt_from_device(wire, alice, &bob_secret).unwrap(),
+            b"legacy paired device"
+        );
+        assert_eq!(
+            STANDARD.encode(box_public_key(bob_secret).as_slice()),
+            "WGmv9FBUlzLLqu1eXfmzCm2jHLDldCutWtShp2jxpns="
+        );
+    }
+
+    #[test]
     fn roundtrip_encrypt_decrypt() {
         // Two fresh identities stand in for paired mac+phone.
-        let alice_secret = BoxSecretKey::generate(&mut OsRng);
-        let alice_pub_b64 = STANDARD.encode(alice_secret.public_key().as_bytes());
-        let bob_secret = BoxSecretKey::generate(&mut OsRng);
-        let bob_pub_b64 = STANDARD.encode(bob_secret.public_key().as_bytes());
+        let alice = StackKeyPair::generate();
+        let alice_pub_b64 = STANDARD.encode(alice.public_key.as_slice());
+        let bob = StackKeyPair::generate();
+        let bob_pub_b64 = STANDARD.encode(bob.public_key.as_slice());
 
         let msg = b"hello, paired device";
-        let ciphertext = encrypt_for_device(msg, &bob_pub_b64, &alice_secret).unwrap();
-        let plain = decrypt_from_device(&ciphertext, &alice_pub_b64, &bob_secret).unwrap();
+        let ciphertext = encrypt_for_device(msg, &bob_pub_b64, &alice.secret_key).unwrap();
+        let plain = decrypt_from_device(&ciphertext, &alice_pub_b64, &bob.secret_key).unwrap();
         assert_eq!(plain, msg);
     }
 }

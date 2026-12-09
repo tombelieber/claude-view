@@ -1,6 +1,6 @@
 import type { LiveSession } from '@claude-view/shared/types/generated'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { type LiveSummary, getLastEventTime, useLiveSessionStore } from './live-session-store'
+import { getLastEventTime, type LiveSummary, useLiveSessionStore } from './live-session-store'
 
 /** Minimal LiveSession factory — only required fields. */
 function makeSession(id: string): LiveSession {

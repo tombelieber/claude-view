@@ -8,8 +8,8 @@ import { SummaryStats } from '../components/activity/SummaryStats'
 import { DateRangePicker, TimeRangeSelector } from '../components/ui'
 import { useActivityCombined } from '../hooks/use-activity-combined'
 import { useIsMobile } from '../hooks/use-media-query'
-import { useTimeRange } from '../hooks/use-time-range'
 import type { TimeRangePreset } from '../hooks/use-time-range'
+import { useTimeRange } from '../hooks/use-time-range'
 
 /** Human-readable labels for the summary header */
 const PRESET_LABELS: Record<TimeRangePreset, string> = {

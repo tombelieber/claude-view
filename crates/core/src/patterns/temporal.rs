@@ -2,8 +2,6 @@
 
 use std::collections::HashMap;
 
-use chrono::{DateTime, Datelike, Timelike};
-
 use crate::insights::generator::{generate_insight, GeneratedInsight};
 use crate::insights::scoring::Actionability;
 use crate::types::SessionInfo;
@@ -30,7 +28,7 @@ pub fn calculate_temporal_patterns(
     insights
 }
 
-fn time_slot_from_hour(hour: u32) -> &'static str {
+fn time_slot_from_hour(hour: i8) -> &'static str {
     match hour {
         6..=11 => "morning",
         12..=17 => "afternoon",
@@ -39,7 +37,7 @@ fn time_slot_from_hour(hour: u32) -> &'static str {
     }
 }
 
-fn day_name(weekday: u32) -> &'static str {
+fn day_name(weekday: i8) -> &'static str {
     match weekday {
         0 => "Monday",
         1 => "Tuesday",
@@ -65,7 +63,9 @@ fn t01_time_of_day(sessions: &[SessionInfo], time_range_days: u32) -> Option<Gen
 
     let mut buckets: HashMap<&str, Vec<f64>> = HashMap::new();
     for s in &editing_sessions {
-        let dt = DateTime::from_timestamp(s.modified_at, 0)?.naive_utc();
+        let dt = jiff::Timestamp::from_second(s.modified_at)
+            .ok()?
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC);
         let slot = time_slot_from_hour(dt.hour());
         let reedit_rate = s.reedited_files_count as f64 / s.files_edited_count as f64;
         buckets.entry(slot).or_default().push(reedit_rate);
@@ -126,10 +126,12 @@ fn t02_day_of_week(sessions: &[SessionInfo], time_range_days: u32) -> Option<Gen
         return None;
     }
 
-    let mut buckets: HashMap<u32, Vec<f64>> = HashMap::new();
+    let mut buckets: HashMap<i8, Vec<f64>> = HashMap::new();
     for s in &editing_sessions {
-        let dt = DateTime::from_timestamp(s.modified_at, 0)?.naive_utc();
-        let weekday = dt.weekday().num_days_from_monday(); // 0=Mon, 6=Sun
+        let dt = jiff::Timestamp::from_second(s.modified_at)
+            .ok()?
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC);
+        let weekday = dt.weekday().since(jiff::civil::Weekday::Monday); // 0=Mon, 6=Sun
         let reedit_rate = s.reedited_files_count as f64 / s.files_edited_count as f64;
         buckets.entry(weekday).or_default().push(reedit_rate);
     }
@@ -192,7 +194,9 @@ fn t07_monthly_trend(sessions: &[SessionInfo], time_range_days: u32) -> Option<G
 
     let mut monthly: HashMap<String, Vec<f64>> = HashMap::new();
     for s in &editing_sessions {
-        let dt = DateTime::from_timestamp(s.modified_at, 0)?.naive_utc();
+        let dt = jiff::Timestamp::from_second(s.modified_at)
+            .ok()?
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC);
         let month_key = format!("{}-{:02}", dt.year(), dt.month());
         let reedit_rate = s.reedited_files_count as f64 / s.files_edited_count as f64;
         monthly.entry(month_key).or_default().push(reedit_rate);

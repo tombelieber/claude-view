@@ -230,19 +230,20 @@ fn phase_summaries_from_agents(
                     });
                 }
             }
-        } else if let Some(title) = agent.phase_title.as_ref() {
-            if phases.len() < MAX_SYNTH_PHASES && seen_phase_titles.insert(title.clone()) {
-                phases.push(WorkflowPhaseSummary {
-                    index: phases.len() as u32,
-                    title: title.clone(),
-                    detail: None,
-                    agent_count: 0,
-                    completed_agent_count: 0,
-                    token_count: 0,
-                    tool_call_count: 0,
-                    duration_ms: None,
-                });
-            }
+        } else if let Some(title) = agent.phase_title.as_ref()
+            && phases.len() < MAX_SYNTH_PHASES
+            && seen_phase_titles.insert(title.clone())
+        {
+            phases.push(WorkflowPhaseSummary {
+                index: phases.len() as u32,
+                title: title.clone(),
+                detail: None,
+                agent_count: 0,
+                completed_agent_count: 0,
+                token_count: 0,
+                tool_call_count: 0,
+                duration_ms: None,
+            });
         }
     }
 

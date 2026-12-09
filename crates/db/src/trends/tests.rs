@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::Database;
-use chrono::{Datelike, TimeZone, Timelike, Utc, Weekday};
+use jiff::civil::Weekday;
 
 // ============================================================================
 // TrendMetric unit tests (A4.3 acceptance tests)
@@ -87,14 +87,19 @@ fn test_current_week_bounds_format() {
     assert!(start < end, "Start should be before end");
 
     // Start should be on a Monday at midnight
-    let start_dt = Utc.timestamp_opt(start, 0).unwrap();
-    assert_eq!(start_dt.weekday(), Weekday::Mon, "Start should be a Monday");
+    let start_dt =
+        jiff::tz::TimeZone::UTC.to_datetime(jiff::Timestamp::from_second(start).unwrap());
+    assert_eq!(
+        start_dt.weekday(),
+        Weekday::Monday,
+        "Start should be a Monday"
+    );
     assert_eq!(start_dt.hour(), 0, "Start should be at 00:00");
     assert_eq!(start_dt.minute(), 0);
     assert_eq!(start_dt.second(), 0);
 
     // End should be approximately now (within 5 seconds)
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     assert!((end - now).abs() < 5, "End should be approximately now");
 }
 
@@ -107,13 +112,18 @@ fn test_previous_week_bounds_format() {
     assert!(start < end, "Start should be before end");
 
     // Start should be on a Monday at midnight
-    let start_dt = Utc.timestamp_opt(start, 0).unwrap();
-    assert_eq!(start_dt.weekday(), Weekday::Mon, "Start should be a Monday");
+    let start_dt =
+        jiff::tz::TimeZone::UTC.to_datetime(jiff::Timestamp::from_second(start).unwrap());
+    assert_eq!(
+        start_dt.weekday(),
+        Weekday::Monday,
+        "Start should be a Monday"
+    );
     assert_eq!(start_dt.hour(), 0, "Start should be at 00:00");
 
     // End should be on a Sunday at 23:59:59
-    let end_dt = Utc.timestamp_opt(end, 0).unwrap();
-    assert_eq!(end_dt.weekday(), Weekday::Sun, "End should be a Sunday");
+    let end_dt = jiff::tz::TimeZone::UTC.to_datetime(jiff::Timestamp::from_second(end).unwrap());
+    assert_eq!(end_dt.weekday(), Weekday::Sunday, "End should be a Sunday");
     assert_eq!(end_dt.hour(), 23, "End should be at 23:59:59");
     assert_eq!(end_dt.minute(), 59);
     assert_eq!(end_dt.second(), 59);
@@ -454,7 +464,7 @@ fn make_session(id: &str, project: &str, modified_at: i64) -> claude_view_core::
 async fn test_get_trends_with_range_and_project_filter() {
     let db = Database::new_in_memory().await.unwrap();
 
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let from = now - 7 * 86400;
     let to = now;
 

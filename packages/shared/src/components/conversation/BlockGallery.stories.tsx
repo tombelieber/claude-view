@@ -25,9 +25,9 @@ import {
  *   2. Developer  — rich detail cards (use { } toggle for JSON mode)
  */
 import type { ConversationBlock } from '../../types/blocks'
-import { ConversationThread } from './ConversationThread'
 import { chatRegistry } from './blocks/chat/registry'
 import { developerRegistry } from './blocks/developer/registry'
+import { ConversationThread } from './ConversationThread'
 import type { BlockRenderers } from './types'
 
 // ── Every single variant, grouped by block type ─────────────────────────────

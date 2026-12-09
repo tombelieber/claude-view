@@ -6,7 +6,7 @@ mod tests {
     use crate::snapshots::helpers::{usd_opt_to_cents, usd_to_cents};
     use crate::snapshots::types::*;
     use crate::Database;
-    use chrono::Local;
+    use jiff::ZonedDateTime;
 
     #[test]
     fn test_time_range_from_str() {
@@ -381,7 +381,7 @@ mod tests {
     #[tokio::test]
     async fn test_get_skill_breakdown_with_data() {
         let db = Database::new_in_memory().await.unwrap();
-        let now = Local::now().timestamp();
+        let now = ZonedDateTime::now().timestamp().as_second();
 
         // Insert sessions
         sqlx::query(
@@ -621,7 +621,7 @@ mod tests {
         let db = Database::new_in_memory().await.unwrap();
 
         // Insert recent snapshot (should NOT be rolled up)
-        let today = Local::now().format("%Y-%m-%d").to_string();
+        let today = ZonedDateTime::now().strftime("%Y-%m-%d").to_string();
         db.upsert_snapshot(&today, None, None, 10, 500, 100, 5, 450, 80, 50000, 13, 8)
             .await
             .unwrap();

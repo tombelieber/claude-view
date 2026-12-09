@@ -2,8 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import type { ExtendedDashboardStats } from '../types/generated'
 import type { TimeRangeParams } from '../types/time-range'
 
-export type { TimeRangeParams } from '../types/time-range'
-
 // Analytics scope metadata is modeled by the generated ts-rs contract. The
 // backend serializes `dataScope` + `sessionBreakdown` as non-Option fields, so
 // these are always present — re-export the generated types as the single
@@ -15,6 +13,7 @@ export type {
   AnalyticsSessionBreakdown,
   ExtendedDashboardStats,
 } from '../types/generated'
+export type { TimeRangeParams } from '../types/time-range'
 
 /**
  * Fetch dashboard stats with optional time range filter.
@@ -80,8 +79,8 @@ export function useDashboardStats(
 
 // Re-export types for convenience
 export type {
-  CurrentWeekMetrics,
   CurrentPeriodMetrics,
+  CurrentWeekMetrics,
   DashboardTrends,
   TrendMetric,
 } from '../types/generated'

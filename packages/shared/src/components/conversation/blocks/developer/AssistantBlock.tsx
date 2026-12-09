@@ -7,8 +7,6 @@ import { Markdown } from '../shared/Markdown'
 import { MessageTimestamp } from '../shared/MessageTimestamp'
 import { StatusBadge } from '../shared/StatusBadge'
 import { DurationBadge } from './DurationBadge'
-import { EventCard } from './EventCard'
-import { ToolCard } from './ToolCard'
 import { RENDERED_KEYS as LINEAGE_KEYS, MessageLineageDetail } from './details/MessageLineageDetail'
 import { RawEnvelopeDetail } from './details/RawEnvelopeDetail'
 import { RENDERED_KEYS as STOP_KEYS, StopReasonDetail } from './details/StopReasonDetail'
@@ -16,6 +14,8 @@ import {
   RENDERED_KEYS as THINKING_META_KEYS,
   ThinkingMetadataDetail,
 } from './details/ThinkingMetadataDetail'
+import { EventCard } from './EventCard'
+import { ToolCard } from './ToolCard'
 
 const ASSISTANT_RENDERED_KEYS = [
   ...THINKING_META_KEYS,

@@ -601,8 +601,6 @@ export function ContextGauge({
                 )}
               </div>
             )}
-
-            {/* Hint */}
             <div className="border-t border-gray-200 dark:border-gray-700 pt-2 mt-2 text-xs text-gray-400 dark:text-gray-500 italic">
               Run{' '}
               <span className="font-mono text-gray-500 dark:text-gray-400 not-italic">
@@ -617,11 +615,13 @@ export function ContextGauge({
   )
 }
 
-function BreakdownRow({
-  label,
-  tokens: count,
-  limit,
-}: { label: string; tokens: number; limit: number }) {
+interface BreakdownRowProps {
+  label: string
+  tokens: number
+  limit: number
+}
+
+function BreakdownRow({ label, tokens: count, limit }: BreakdownRowProps) {
   const pct = (count / limit) * 100
   return (
     <div className="flex items-center justify-between text-gray-500 dark:text-gray-400">

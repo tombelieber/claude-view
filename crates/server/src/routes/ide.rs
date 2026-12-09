@@ -133,19 +133,19 @@ pub fn detect_installed_ides() -> Vec<(IdeInfo, String)> {
     let mut found = Vec::new();
     for def in KNOWN_IDES {
         for cmd in def.commands {
-            if let Ok(output) = std::process::Command::new("which").arg(cmd).output() {
-                if output.status.success() {
-                    let path = String::from_utf8_lossy(&output.stdout).trim().to_string();
-                    if !path.is_empty() {
-                        found.push((
-                            IdeInfo {
-                                id: def.id.to_string(),
-                                name: def.name.to_string(),
-                            },
-                            path,
-                        ));
-                        break; // first matching command wins for this IDE
-                    }
+            if let Ok(output) = std::process::Command::new("which").arg(cmd).output()
+                && output.status.success()
+            {
+                let path = String::from_utf8_lossy(&output.stdout).trim().to_string();
+                if !path.is_empty() {
+                    found.push((
+                        IdeInfo {
+                            id: def.id.to_string(),
+                            name: def.name.to_string(),
+                        },
+                        path,
+                    ));
+                    break; // first matching command wins for this IDE
                 }
             }
         }

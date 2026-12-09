@@ -7,7 +7,7 @@ use crate::Database;
 #[tokio::test]
 async fn test_get_metric_timeseries_empty_db() {
     let db = Database::new_in_memory().await.unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let data = db
         .get_metric_timeseries("reedit_rate", now - 86400 * 30, now, "week")
         .await
@@ -18,7 +18,7 @@ async fn test_get_metric_timeseries_empty_db() {
 #[tokio::test]
 async fn test_get_metric_timeseries_with_data() {
     let db = Database::new_in_memory().await.unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
 
     // Insert test sessions spanning multiple weeks
     for i in 0..20 {
@@ -60,7 +60,7 @@ async fn test_get_metric_timeseries_with_data() {
 #[tokio::test]
 async fn test_get_metric_timeseries_lines_uses_canonical_ai_line_fields() {
     let db = Database::new_in_memory().await.unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
 
     sqlx::query(
         r#"
@@ -96,7 +96,7 @@ async fn test_get_metric_timeseries_lines_uses_canonical_ai_line_fields() {
 #[tokio::test]
 async fn test_get_metric_timeseries_cost_per_line_uses_priced_lines_denominator() {
     let db = Database::new_in_memory().await.unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
 
     sqlx::query(
         r#"
@@ -133,7 +133,7 @@ async fn test_get_metric_timeseries_cost_per_line_uses_priced_lines_denominator(
 #[tokio::test]
 async fn test_get_category_evolution_no_classification() {
     let db = Database::new_in_memory().await.unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let data = db
         .get_category_evolution(now - 86400 * 30, now, "week")
         .await
@@ -144,7 +144,7 @@ async fn test_get_category_evolution_no_classification() {
 #[tokio::test]
 async fn test_get_activity_heatmap_empty() {
     let db = Database::new_in_memory().await.unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let data = db
         .get_activity_heatmap(now - 86400 * 30, now)
         .await
@@ -155,7 +155,7 @@ async fn test_get_activity_heatmap_empty() {
 #[tokio::test]
 async fn test_get_activity_heatmap_with_data() {
     let db = Database::new_in_memory().await.unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
 
     for i in 0..10 {
         let id = format!("heatmap-test-{}", i);

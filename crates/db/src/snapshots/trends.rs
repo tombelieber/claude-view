@@ -4,7 +4,7 @@
 use super::helpers::{fill_date_gaps, usd_to_cents};
 use super::types::{DailyTrendPoint, TimeRange};
 use crate::{Database, DbResult};
-use chrono::Local;
+use jiff::ZonedDateTime;
 
 impl Database {
     /// Get daily trend data for charting.
@@ -18,26 +18,26 @@ impl Database {
     ) -> DbResult<Vec<DailyTrendPoint>> {
         let (from, to) = match range {
             TimeRange::Today => {
-                let today = Local::now().format("%Y-%m-%d").to_string();
+                let today = ZonedDateTime::now().strftime("%Y-%m-%d").to_string();
                 (today.clone(), today)
             }
             TimeRange::Custom => {
                 let from = from_date.unwrap_or("1970-01-01").to_string();
                 let to = to_date
                     .map(|s| s.to_string())
-                    .unwrap_or_else(|| Local::now().format("%Y-%m-%d").to_string());
+                    .unwrap_or_else(|| ZonedDateTime::now().strftime("%Y-%m-%d").to_string());
                 (from, to)
             }
             TimeRange::All => (
                 "1970-01-01".to_string(),
-                Local::now().format("%Y-%m-%d").to_string(),
+                ZonedDateTime::now().strftime("%Y-%m-%d").to_string(),
             ),
             _ => {
                 let days = range.days_back().unwrap_or(7);
-                let from = (Local::now() - chrono::Duration::days(days))
-                    .format("%Y-%m-%d")
+                let from = (ZonedDateTime::now() - jiff::SignedDuration::from_hours(days * 24))
+                    .strftime("%Y-%m-%d")
                     .to_string();
-                let to = Local::now().format("%Y-%m-%d").to_string();
+                let to = ZonedDateTime::now().strftime("%Y-%m-%d").to_string();
                 (from, to)
             }
         };

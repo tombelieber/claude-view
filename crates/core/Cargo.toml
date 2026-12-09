@@ -12,15 +12,15 @@ thiserror = { workspace = true }
 tokio = { workspace = true, features = ["fs", "io-util"] }
 regex-lite = { workspace = true }
 dirs = { workspace = true }
-chrono = { workspace = true }
+jiff = { workspace = true }
 tracing = { workspace = true }
 ts-rs = { workspace = true }
 async-trait = "0.1"
 memchr = { workspace = true }
 similar = { workspace = true }
 uuid = { workspace = true }
-utoipa = { version = "5" }
-serde_yaml = "0.9"
+utoipa = { workspace = true }
+yaml_serde = "0.10"
 toml = "0.8"
 walkdir = { workspace = true }
 flate2 = { workspace = true }

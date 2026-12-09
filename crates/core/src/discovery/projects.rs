@@ -229,7 +229,7 @@ async fn get_project_sessions(
     }
 
     // Sort sessions by modification time (most recent first)
-    sessions.sort_by(|a, b| b.modified_at.cmp(&a.modified_at));
+    sessions.sort_by_key(|row| std::cmp::Reverse(row.modified_at));
 
     Ok(sessions)
 }

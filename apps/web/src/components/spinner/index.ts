@@ -1,13 +1,12 @@
 export {
-  SPINNER_VERBS,
-  PAST_TENSE_VERBS,
-  SPINNER_FRAMES,
-  pickVerb,
-  pickPastVerb,
-  formatTokensCompact,
-  formatModelShort,
   formatDurationCompact,
+  formatModelShort,
+  formatTokensCompact,
+  PAST_TENSE_VERBS,
+  pickPastVerb,
+  pickVerb,
+  SPINNER_FRAMES,
+  SPINNER_VERBS,
 } from './constants'
-
-export { SessionSpinner } from './SessionSpinner'
 export type { SessionSpinnerProps } from './SessionSpinner'
+export { SessionSpinner } from './SessionSpinner'

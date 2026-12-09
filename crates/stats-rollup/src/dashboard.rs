@@ -121,7 +121,7 @@ mod tests {
     async fn setup() -> SqlitePool {
         let pool = SqlitePool::connect("sqlite::memory:").await.unwrap();
         for sql in stats_core::migrations::STATEMENTS {
-            sqlx::raw_sql(sql).execute(&pool).await.unwrap();
+            sqlx::raw_sql(*sql).execute(&pool).await.unwrap();
         }
         pool
     }

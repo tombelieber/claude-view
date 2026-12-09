@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { type Report, cargoPackageName, gitPaths, tsExport } from './repo.mts'
+import { cargoPackageName, gitPaths, type Report, tsExport } from './repo.mts'
 
 const rawCargo =
   /(?:^|[\s;&|()"'\x60/])cargo(?:\s+\+\S+)?\s+(?:build|test|check|clippy|run|bench|doc)\b/

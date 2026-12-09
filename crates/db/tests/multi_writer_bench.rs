@@ -59,7 +59,6 @@
 //! no PRAGMA change without an attached bench log in
 //! `private/config/docs/plans/benchmarks/`.
 
-use chrono::NaiveDate;
 use claude_view_core::session_stats::SessionStats;
 use claude_view_db::indexer_v2::{DeltaSource, StatsDelta};
 use claude_view_db::stage_c::apply_stats_delta;
@@ -136,12 +135,11 @@ async fn run_bench(db: &Database, duration: Duration) -> LatencyBuckets {
     // Seed: insert a small fixed set of session_stats rows so the
     // reader has something to scan (prevents "empty table" making
     // p99 artificially fast).
-    let seed_ts = NaiveDate::from_ymd_opt(2026, 4, 20)
+    let seed_ts = jiff::civil::datetime(2026, 4, 20, 12, 0, 0, 0)
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
         .unwrap()
-        .and_hms_opt(12, 0, 0)
-        .unwrap()
-        .and_utc()
-        .timestamp();
+        .timestamp()
+        .as_second();
     for i in 0..20 {
         let sid = format!("seed-{i:03}");
         sqlx::query(
@@ -211,12 +209,11 @@ async fn writer_loop(
             let id = id_counter.fetch_add(1, Ordering::Relaxed);
             let session_id = format!("bench-{writer_idx:02}-{id:06}");
             let ts = deadline.elapsed().as_secs() as i64
-                + NaiveDate::from_ymd_opt(2026, 4, 20)
+                + jiff::civil::datetime(2026, 4, 20, 12, 0, 0, 0)
+                    .to_zoned_datetime(jiff::tz::TimeZone::UTC)
                     .unwrap()
-                    .and_hms_opt(12, 0, 0)
-                    .unwrap()
-                    .and_utc()
-                    .timestamp();
+                    .timestamp()
+                    .as_second();
 
             let t0 = Instant::now();
             sqlx::query(
@@ -248,11 +245,9 @@ async fn writer_loop(
                 source_mtime: ts,
                 stats: SessionStats {
                     total_input_tokens: (op_idx as u64) * 50,
-                    last_message_at: Some(
-                        chrono::DateTime::from_timestamp(ts, 0)
-                            .unwrap()
-                            .to_rfc3339(),
-                    ),
+                    last_message_at: Some(claude_view_types::timestamp::format_utc(
+                        jiff::Timestamp::from_second(ts).unwrap(),
+                    )),
                     primary_model: Some("claude-opus-4-7".to_string()),
                     git_branch: Some("main".to_string()),
                     ..Default::default()
@@ -268,7 +263,7 @@ async fn writer_loop(
             buckets.stage_c_fanout.push(t0.elapsed());
         } else {
             let session_id = format!("bench-hook-{writer_idx:02}");
-            let ts = chrono::Utc::now().timestamp_millis();
+            let ts = jiff::Timestamp::now().as_millisecond();
             let t0 = Instant::now();
             sqlx::query(
                 r"INSERT INTO hook_events (
@@ -302,12 +297,11 @@ async fn reader_loop(pool: &SqlitePool, deadline: Instant) -> Vec<Duration> {
     let mut samples = Vec::new();
     let tick = Duration::from_millis(100); // 10 QPS
     let mut next = Instant::now();
-    let base = NaiveDate::from_ymd_opt(2026, 4, 1)
+    let base = jiff::civil::datetime(2026, 4, 1, 0, 0, 0, 0)
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
         .unwrap()
-        .and_hms_opt(0, 0, 0)
-        .unwrap()
-        .and_utc()
-        .timestamp();
+        .timestamp()
+        .as_second();
     let end = base + 30 * 86400;
 
     while Instant::now() < deadline {

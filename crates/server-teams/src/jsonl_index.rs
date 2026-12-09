@@ -76,18 +76,17 @@ fn scan_directory_for_teams(dir: &Path, finder: &memmem::Finder, index: &mut Tea
             if finder.find(line.as_bytes()).is_none() {
                 continue;
             }
-            if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(line) {
-                if let Some(team_name) = parsed.get("teamName").and_then(|v| v.as_str()) {
-                    if seen_teams.insert(team_name.to_string()) {
-                        index
-                            .entry(team_name.to_string())
-                            .or_default()
-                            .push(TeamJSONLRef {
-                                session_id: session_id.clone(),
-                                jsonl_path: path.clone(),
-                            });
-                    }
-                }
+            if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(line)
+                && let Some(team_name) = parsed.get("teamName").and_then(|v| v.as_str())
+                && seen_teams.insert(team_name.to_string())
+            {
+                index
+                    .entry(team_name.to_string())
+                    .or_default()
+                    .push(TeamJSONLRef {
+                        session_id: session_id.clone(),
+                        jsonl_path: path.clone(),
+                    });
             }
         }
     }

@@ -106,7 +106,7 @@ where
     };
 
     // Phase 2: SQLITE WRITE (sequential, chunked, single writer)
-    let seen_at = chrono::Utc::now().timestamp();
+    let seen_at = jiff::Timestamp::now().as_second();
     let indexed_count =
         phase_write::run_phase_write(db, &indexed_sessions, seen_at, &on_file_done).await?;
 

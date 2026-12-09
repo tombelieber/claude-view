@@ -26,10 +26,10 @@ impl BlockAccumulator {
         // instead of the array-of-blocks format. Handle it directly.
         if let Some(text) = content.and_then(|c| c.as_str()) {
             // Feed teammate messages to active transcript builder
-            if text.contains("<teammate-message") {
-                if let Some(builder) = self.transcript_builders.last_mut() {
-                    builder.add_teammate_messages(text, self.line_index);
-                }
+            if text.contains("<teammate-message")
+                && let Some(builder) = self.transcript_builders.last_mut()
+            {
+                builder.add_teammate_messages(text, self.line_index);
             }
             self.flush_current_assistant();
             self.blocks.push(ConversationBlock::User(UserBlock {
@@ -192,10 +192,11 @@ impl BlockAccumulator {
         }
 
         // messageId flush guard -- new message_id means new assistant block
-        if let Some(ref builder) = self.current_assistant {
-            if !message_id.is_empty() && builder.should_flush(message_id) {
-                self.flush_current_assistant();
-            }
+        if let Some(ref builder) = self.current_assistant
+            && !message_id.is_empty()
+            && builder.should_flush(message_id)
+        {
+            self.flush_current_assistant();
         }
 
         // Start or continue assistant builder
@@ -218,10 +219,10 @@ impl BlockAccumulator {
         if let Some(arr) = content {
             let blocks = extract_content_blocks(arr);
 
-            if let Some(thinking) = blocks.thinking {
-                if let Some(ref mut builder) = self.current_assistant {
-                    builder.set_thinking(thinking);
-                }
+            if let Some(thinking) = blocks.thinking
+                && let Some(ref mut builder) = self.current_assistant
+            {
+                builder.set_thinking(thinking);
             }
 
             for seg in blocks.text_segments {
@@ -274,27 +275,27 @@ impl BlockAccumulator {
                         ));
                 }
                 "Agent" => {
-                    if tu.input.get("team_name").is_some() {
-                        if let Some(b) = self.transcript_builders.last_mut() {
-                            let name = tu.input.get("name").and_then(|v| v.as_str()).unwrap_or("");
-                            let desc = tu
-                                .input
-                                .get("description")
-                                .and_then(|v| v.as_str())
-                                .unwrap_or("");
-                            let model = tu.input.get("model").and_then(|v| v.as_str());
-                            b.add_speaker_from_spawn(name, None, desc, model);
-                        }
+                    if tu.input.get("team_name").is_some()
+                        && let Some(b) = self.transcript_builders.last_mut()
+                    {
+                        let name = tu.input.get("name").and_then(|v| v.as_str()).unwrap_or("");
+                        let desc = tu
+                            .input
+                            .get("description")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("");
+                        let model = tu.input.get("model").and_then(|v| v.as_str());
+                        b.add_speaker_from_spawn(name, None, desc, model);
                     }
                 }
                 "SendMessage" => {
-                    if let Some(b) = self.transcript_builders.last_mut() {
-                        if let (Some(to), Some(msg)) = (
+                    if let Some(b) = self.transcript_builders.last_mut()
+                        && let (Some(to), Some(msg)) = (
                             tu.input.get("to").and_then(|v| v.as_str()),
                             tu.input.get("message").and_then(|v| v.as_str()),
-                        ) {
-                            b.add_moderator_relay(to.into(), msg.into(), self.line_index);
-                        }
+                        )
+                    {
+                        b.add_moderator_relay(to.into(), msg.into(), self.line_index);
                     }
                 }
                 "TaskCreate" => {
@@ -343,10 +344,10 @@ impl BlockAccumulator {
         // Moderator narration from text segments
         if !self.transcript_builders.is_empty() {
             for seg in &cb.text_segments {
-                if !seg.text.is_empty() {
-                    if let Some(b) = self.transcript_builders.last_mut() {
-                        b.add_moderator_narration(seg.text.clone(), self.line_index);
-                    }
+                if !seg.text.is_empty()
+                    && let Some(b) = self.transcript_builders.last_mut()
+                {
+                    b.add_moderator_narration(seg.text.clone(), self.line_index);
                 }
             }
         }

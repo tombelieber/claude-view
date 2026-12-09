@@ -132,10 +132,10 @@ impl ClaudeCliStatus {
     /// 3. Filesystem scan of known install locations
     fn find_claude_path() -> Option<String> {
         // Step 1: Login shell resolution (the fix-path pattern from VS Code/Electron)
-        if let Ok(shell) = std::env::var("SHELL") {
-            if let Some(path) = Self::which_via_shell(&shell) {
-                return Some(path);
-            }
+        if let Ok(shell) = std::env::var("SHELL")
+            && let Some(path) = Self::which_via_shell(&shell)
+        {
+            return Some(path);
         }
 
         // Step 2: Direct `which` using server's inherited PATH
@@ -207,14 +207,13 @@ impl ClaudeCliStatus {
         if !output.status.success() {
             let stderr = String::from_utf8_lossy(&output.stderr);
             let trimmed = stderr.trim();
-            if let Some(v) = trimmed.split_whitespace().last() {
-                if v.chars()
+            if let Some(v) = trimmed.split_whitespace().last()
+                && v.chars()
                     .next()
                     .map(|c| c.is_ascii_digit())
                     .unwrap_or(false)
-                {
-                    return Some(v.to_string());
-                }
+            {
+                return Some(v.to_string());
             }
         }
 

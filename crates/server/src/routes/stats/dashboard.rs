@@ -47,7 +47,7 @@ pub async fn dashboard_stats(
     Query(query): Query<DashboardQuery>,
 ) -> ApiResult<Json<ExtendedDashboardStats>> {
     let start = Instant::now();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
 
     // Reject half-specified ranges
     if query.from.is_some() != query.to.is_some() {
@@ -63,19 +63,19 @@ pub async fn dashboard_stats(
         ));
     }
     // Reject inverted ranges
-    if let (Some(from), Some(to)) = (query.from, query.to) {
-        if from > to {
-            record_time_range_resolution_error("stats_dashboard_current_period", "inverted_range");
-            tracing::warn!(
-                endpoint = "stats_dashboard_current_period",
-                requested_from = query.from,
-                requested_to = query.to,
-                "Rejected request time range"
-            );
-            return Err(crate::error::ApiError::BadRequest(
-                "'from' must be <= 'to'".to_string(),
-            ));
-        }
+    if let (Some(from), Some(to)) = (query.from, query.to)
+        && from > to
+    {
+        record_time_range_resolution_error("stats_dashboard_current_period", "inverted_range");
+        tracing::warn!(
+            endpoint = "stats_dashboard_current_period",
+            requested_from = query.from,
+            requested_to = query.to,
+            "Rejected request time range"
+        );
+        return Err(crate::error::ApiError::BadRequest(
+            "'from' must be <= 'to'".to_string(),
+        ));
     }
 
     // Get earliest session date for "since [date]" display

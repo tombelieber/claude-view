@@ -1,7 +1,7 @@
 import { ChevronRight, Key, Loader2, Plug, Settings2, Shield, Webhook } from 'lucide-react'
 import { useState } from 'react'
-import { useClaudeCodeSettings } from '../hooks/use-claude-code-settings'
 import type { ClaudeCodeSettings, PluginEntry, UserHook } from '../hooks/use-claude-code-settings'
+import { useClaudeCodeSettings } from '../hooks/use-claude-code-settings'
 import { cn } from '../lib/utils'
 
 // ── Reusable mini-components matching SettingsPage patterns ──

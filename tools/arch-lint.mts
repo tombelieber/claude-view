@@ -32,7 +32,7 @@ checkDocFreshness(repoRoot, scripts, report)
 checkLocalCiPolicy(repoRoot, scripts, sources, report)
 
 for (const violation of violations.sort()) console.error(violation)
-console.log(
+console.info(
   `Architecture lint: ${workspaces.length} workspaces, ${moduleCount} modules, ${violations.length} violations (${Math.round(performance.now() - start)}ms).`,
 )
 process.exitCode = violations.length ? 1 : 0

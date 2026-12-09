@@ -24,7 +24,6 @@
 //! in the same scope so a failure points at "the integration", not
 //! "which component".
 
-use chrono::{NaiveDate, TimeZone, Utc};
 use claude_view_db::stage_c::{full_rebuild_from_session_stats, full_rebuild_with_snapshots};
 use claude_view_db::Database;
 use claude_view_stats_rollup::{sum_global_stats_in_range, Bucket};
@@ -49,12 +48,11 @@ async fn stage_c_rollup_e2e_two_sessions_one_day() {
     // Two sessions on the same day → one row in daily_global_stats
     // with sums = 300 tokens + 2 sessions.
     // 2026-04-19 10:00 UTC — INTEGER unix seconds per migration 64.
-    let apr19_unix = NaiveDate::from_ymd_opt(2026, 4, 19)
+    let apr19_unix = jiff::civil::datetime(2026, 4, 19, 10, 0, 0, 0)
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
         .unwrap()
-        .and_hms_opt(10, 0, 0)
-        .unwrap()
-        .and_utc()
-        .timestamp();
+        .timestamp()
+        .as_second();
     for (sid, tokens) in [("s-a", 100), ("s-b", 200)] {
         sqlx::query(
             r"INSERT INTO session_stats (
@@ -76,12 +74,11 @@ async fn stage_c_rollup_e2e_two_sessions_one_day() {
     assert_eq!(summary.rows_applied, 2);
 
     // Daily: 2026-04-19 midnight UTC ± 1 day range.
-    let apr19_midnight = NaiveDate::from_ymd_opt(2026, 4, 19)
+    let apr19_midnight = jiff::civil::datetime(2026, 4, 19, 0, 0, 0, 0)
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
         .unwrap()
-        .and_hms_opt(0, 0, 0)
-        .unwrap()
-        .and_utc()
-        .timestamp();
+        .timestamp()
+        .as_second();
 
     let sum =
         sum_global_stats_in_range(&pool, Bucket::Daily, apr19_midnight, apr19_midnight + 86400)
@@ -100,23 +97,26 @@ async fn stage_c_rollup_e2e_monthly_aggregates_across_days() {
     let seeds: [(&str, i64, i64); 3] = [
         (
             "s-early",
-            Utc.with_ymd_and_hms(2026, 4, 1, 0, 0, 0)
+            jiff::tz::TimeZone::UTC
+                .to_timestamp(jiff::civil::datetime(2026, 4, 1, 0, 0, 0, 0))
                 .unwrap()
-                .timestamp(),
+                .as_second(),
             100,
         ),
         (
             "s-mid",
-            Utc.with_ymd_and_hms(2026, 4, 15, 12, 0, 0)
+            jiff::tz::TimeZone::UTC
+                .to_timestamp(jiff::civil::datetime(2026, 4, 15, 12, 0, 0, 0))
                 .unwrap()
-                .timestamp(),
+                .as_second(),
             200,
         ),
         (
             "s-late",
-            Utc.with_ymd_and_hms(2026, 4, 29, 23, 59, 0)
+            jiff::tz::TimeZone::UTC
+                .to_timestamp(jiff::civil::datetime(2026, 4, 29, 23, 59, 0, 0))
                 .unwrap()
-                .timestamp(),
+                .as_second(),
             300,
         ),
     ];
@@ -139,14 +139,14 @@ async fn stage_c_rollup_e2e_monthly_aggregates_across_days() {
     full_rebuild_from_session_stats(&pool).await.unwrap();
 
     // Monthly bucket for April: 2026-04-01 00:00 UTC.
-    let april_start = Utc
-        .with_ymd_and_hms(2026, 4, 1, 0, 0, 0)
+    let april_start = jiff::tz::TimeZone::UTC
+        .to_timestamp(jiff::civil::datetime(2026, 4, 1, 0, 0, 0, 0))
         .unwrap()
-        .timestamp();
-    let may_start = Utc
-        .with_ymd_and_hms(2026, 5, 1, 0, 0, 0)
+        .as_second();
+    let may_start = jiff::tz::TimeZone::UTC
+        .to_timestamp(jiff::civil::datetime(2026, 5, 1, 0, 0, 0, 0))
         .unwrap()
-        .timestamp();
+        .as_second();
 
     let sum = sum_global_stats_in_range(&pool, Bucket::Monthly, april_start, may_start)
         .await
@@ -158,10 +158,10 @@ async fn stage_c_rollup_e2e_monthly_aggregates_across_days() {
 #[tokio::test]
 async fn stage_c_rollup_idempotent_under_repeat_rebuild() {
     let (_db, pool) = setup_full_db().await;
-    let apr19_14_unix = Utc
-        .with_ymd_and_hms(2026, 4, 19, 14, 0, 0)
+    let apr19_14_unix = jiff::tz::TimeZone::UTC
+        .to_timestamp(jiff::civil::datetime(2026, 4, 19, 14, 0, 0, 0))
         .unwrap()
-        .timestamp();
+        .as_second();
     sqlx::query(
         r"INSERT INTO session_stats (
             session_id, source_content_hash, source_size,
@@ -179,10 +179,10 @@ async fn stage_c_rollup_idempotent_under_repeat_rebuild() {
         full_rebuild_from_session_stats(&pool).await.unwrap();
     }
 
-    let apr19_midnight = Utc
-        .with_ymd_and_hms(2026, 4, 19, 0, 0, 0)
+    let apr19_midnight = jiff::tz::TimeZone::UTC
+        .to_timestamp(jiff::civil::datetime(2026, 4, 19, 0, 0, 0, 0))
         .unwrap()
-        .timestamp();
+        .as_second();
     let sum =
         sum_global_stats_in_range(&pool, Bucket::Daily, apr19_midnight, apr19_midnight + 86400)
             .await
@@ -200,12 +200,11 @@ async fn stage_c_rebuild_plus_fold_composes_session_and_snapshot_data() {
     let (_db, pool) = setup_full_db().await;
 
     // Seed a session_stats row — this is what Stage C replay will see.
-    let apr19_unix = NaiveDate::from_ymd_opt(2026, 4, 19)
+    let apr19_unix = jiff::civil::datetime(2026, 4, 19, 10, 0, 0, 0)
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
         .unwrap()
-        .and_hms_opt(10, 0, 0)
-        .unwrap()
-        .and_utc()
-        .timestamp();
+        .timestamp()
+        .as_second();
     sqlx::query(
         r"INSERT INTO session_stats (
             session_id, source_content_hash, source_size,
@@ -237,12 +236,11 @@ async fn stage_c_rebuild_plus_fold_composes_session_and_snapshot_data() {
     assert_eq!(fold.rows_observed, 1);
     assert_eq!(fold.rows_applied, 1);
 
-    let apr19_mid = NaiveDate::from_ymd_opt(2026, 4, 19)
+    let apr19_mid = jiff::civil::datetime(2026, 4, 19, 0, 0, 0, 0)
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
         .unwrap()
-        .and_hms_opt(0, 0, 0)
-        .unwrap()
-        .and_utc()
-        .timestamp();
+        .timestamp()
+        .as_second();
 
     // daily_project_stats: Stage C owns session_count + tokens;
     // fold owns lines + commits.
@@ -302,10 +300,10 @@ async fn stage_c_rebuild_plus_fold_is_idempotent() {
     // fields Stage C leaves at zero.
     let (_db, pool) = setup_full_db().await;
 
-    let apr19_unix = Utc
-        .with_ymd_and_hms(2026, 4, 19, 10, 0, 0)
+    let apr19_unix = jiff::tz::TimeZone::UTC
+        .to_timestamp(jiff::civil::datetime(2026, 4, 19, 10, 0, 0, 0))
         .unwrap()
-        .timestamp();
+        .as_second();
     sqlx::query(
         r"INSERT INTO session_stats (
             session_id, source_content_hash, source_size,

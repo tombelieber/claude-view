@@ -45,12 +45,11 @@ pub fn has_plan_files(plans_dir: &Path, slug: &str) -> bool {
         Err(_) => return false,
     };
     for entry in entries.flatten() {
-        if let Some(fname) = entry.path().file_name().and_then(|f| f.to_str()) {
-            if fname.ends_with(".md")
-                && (fname == base_filename || fname.starts_with(&variant_prefix))
-            {
-                return true;
-            }
+        if let Some(fname) = entry.path().file_name().and_then(|f| f.to_str())
+            && fname.ends_with(".md")
+            && (fname == base_filename || fname.starts_with(&variant_prefix))
+        {
+            return true;
         }
     }
     false

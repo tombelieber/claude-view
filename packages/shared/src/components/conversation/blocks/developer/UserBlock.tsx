@@ -1,11 +1,11 @@
 import { Check, Loader2, X } from 'lucide-react'
 import type { UserBlock as UserBlockType } from '../../../../types/blocks'
 import { MessageTimestamp } from '../shared/MessageTimestamp'
-import { StatusBadge } from '../shared/StatusBadge'
 import { promptSourceDisplay } from '../shared/prompt-source'
-import { EventCard } from './EventCard'
+import { StatusBadge } from '../shared/StatusBadge'
 import { RENDERED_KEYS as LINEAGE_KEYS, MessageLineageDetail } from './details/MessageLineageDetail'
 import { RawEnvelopeDetail } from './details/RawEnvelopeDetail'
+import { EventCard } from './EventCard'
 
 const USER_RENDERED_KEYS = [...LINEAGE_KEYS, 'imagePasteIds'] as string[]
 

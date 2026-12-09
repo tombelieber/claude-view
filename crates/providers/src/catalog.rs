@@ -114,10 +114,10 @@ impl ForeignCatalog {
         let fingerprint = current_fingerprint(row);
         {
             let inner = self.inner.read().expect("catalog lock poisoned");
-            if let Some((fp, meta)) = inner.stats.get(&row.id) {
-                if *fp == fingerprint {
-                    return Some(meta.clone());
-                }
+            if let Some((fp, meta)) = inner.stats.get(&row.id)
+                && *fp == fingerprint
+            {
+                return Some(meta.clone());
             }
         }
         let sessions = self.parse_row(row)?;
@@ -174,10 +174,10 @@ impl ForeignCatalog {
 /// Live fingerprint for a row: re-stat real files (a session may have grown
 /// since discovery); virtual `db#id` paths fall back to discovery-time data.
 fn current_fingerprint(row: &DiscoveredSession) -> (f64, u64) {
-    if crate::discover::split_virtual_path(&row.path).is_none() {
-        if let Some(fp) = stat_entry(&row.path) {
-            return fp;
-        }
+    if crate::discover::split_virtual_path(&row.path).is_none()
+        && let Some(fp) = stat_entry(&row.path)
+    {
+        return fp;
     }
     (row.mtime, row.size_bytes)
 }

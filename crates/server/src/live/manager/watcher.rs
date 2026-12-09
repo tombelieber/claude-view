@@ -362,26 +362,24 @@ impl LiveSessionManager {
         }
 
         // Snapshot team data before TeamDelete cleanup fires
-        if saw_team_delete {
-            if let Some(ref team_name) = acc.team_name {
-                match crate::teams::snapshot_team(
-                    team_name,
-                    &session_id,
-                    &self.claude_dir,
-                    &self.claude_view_dir,
-                ) {
-                    Ok(()) => tracing::info!(
-                        session_id = %session_id,
-                        team = %team_name,
-                        "Snapshotted team before TeamDelete",
-                    ),
-                    Err(e) => tracing::warn!(
-                        session_id = %session_id,
-                        team = %team_name,
-                        error = %e,
-                        "Failed to snapshot team before TeamDelete",
-                    ),
-                }
+        if saw_team_delete && let Some(ref team_name) = acc.team_name {
+            match crate::teams::snapshot_team(
+                team_name,
+                &session_id,
+                &self.claude_dir,
+                &self.claude_view_dir,
+            ) {
+                Ok(()) => tracing::info!(
+                    session_id = %session_id,
+                    team = %team_name,
+                    "Snapshotted team before TeamDelete",
+                ),
+                Err(e) => tracing::warn!(
+                    session_id = %session_id,
+                    team = %team_name,
+                    error = %e,
+                    "Failed to snapshot team before TeamDelete",
+                ),
             }
         }
 

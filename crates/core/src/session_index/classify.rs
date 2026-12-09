@@ -77,13 +77,14 @@ pub fn classify_jsonl_file(path: &Path) -> Result<SessionClassification, Session
         }
 
         // Extract cwd from any line if we haven't found it yet
-        if cwd.is_none() && line.contains("\"cwd\"") {
-            if let Ok(obj) = serde_json::from_str::<serde_json::Value>(&line) {
-                cwd = obj
-                    .get("cwd")
-                    .and_then(|v| v.as_str())
-                    .map(|s| s.to_string());
-            }
+        if cwd.is_none()
+            && line.contains("\"cwd\"")
+            && let Ok(obj) = serde_json::from_str::<serde_json::Value>(&line)
+        {
+            cwd = obj
+                .get("cwd")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string());
         }
 
         // Early exit: both conditions resolved

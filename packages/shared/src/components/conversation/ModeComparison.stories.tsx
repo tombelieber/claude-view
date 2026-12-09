@@ -520,10 +520,7 @@ function ModeComparisonRow({ label, description, blocks, customRender }: ModeCom
 
 // ── Gallery ─────────────────────────────────────────────────────────────────
 
-function ModeComparisonGallery(_props: {
-  blocks: ConversationBlock[]
-  renderers: BlockRenderers
-}) {
+function ModeComparisonGallery(_props: { blocks: ConversationBlock[]; renderers: BlockRenderers }) {
   return (
     <div className="w-full px-4 py-6 space-y-6">
       {/* Header */}

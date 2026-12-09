@@ -199,15 +199,14 @@ fn scan_file(path: &Path, scan: &mut Scan) {
         if let Some(t) = v.get("type").and_then(|t| t.as_str()) {
             *scan.record_type_counts.entry(t.to_string()).or_insert(0) += 1;
         }
-        if let Some(ver) = v.get("version").and_then(|x| x.as_str()) {
-            if scan
+        if let Some(ver) = v.get("version").and_then(|x| x.as_str())
+            && scan
                 .newest_version
                 .as_deref()
                 .map(|cur| version_gt(ver, cur))
                 .unwrap_or(true)
-            {
-                scan.newest_version = Some(ver.to_string());
-            }
+        {
+            scan.newest_version = Some(ver.to_string());
         }
         // Content-block types live under message.content[] (array form only).
         if let Some(arr) = v

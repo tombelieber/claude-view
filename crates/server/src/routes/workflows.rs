@@ -142,7 +142,7 @@ fn is_valid_workflow_id(id: &str) -> bool {
 fn to_summary(path: &std::path::Path, source: &str) -> Option<WorkflowSummary> {
     let id = path.file_stem()?.to_string_lossy().to_string();
     let raw = std::fs::read_to_string(path).ok()?;
-    let def: WorkflowDefinition = serde_yaml::from_str(&raw).ok()?;
+    let def: WorkflowDefinition = yaml_serde::from_str(&raw).ok()?;
     Some(WorkflowSummary {
         id,
         name: def.name,
@@ -205,10 +205,10 @@ pub async fn list_workflows(
             .flatten()
         {
             let path = entry.path();
-            if path.extension().and_then(|e| e.to_str()) == Some("yaml") {
-                if let Some(s) = to_summary(&path, source) {
-                    summaries.push(s);
-                }
+            if path.extension().and_then(|e| e.to_str()) == Some("yaml")
+                && let Some(s) = to_summary(&path, source)
+            {
+                summaries.push(s);
             }
         }
     }
@@ -236,7 +236,7 @@ pub async fn get_workflow(
         if path.exists() {
             let yaml =
                 std::fs::read_to_string(&path).map_err(|e| ApiError::Internal(e.to_string()))?;
-            let definition: WorkflowDefinition = serde_yaml::from_str(&yaml)
+            let definition: WorkflowDefinition = yaml_serde::from_str(&yaml)
                 .map_err(|e| ApiError::BadRequest(format!("Invalid YAML: {e}")))?;
             return Ok(Json(WorkflowDetail {
                 id,
@@ -257,7 +257,7 @@ pub async fn create_workflow(
     State(_state): State<Arc<AppState>>,
     Json(req): Json<CreateWorkflowRequest>,
 ) -> ApiResult<Json<WorkflowDetail>> {
-    let definition: WorkflowDefinition = serde_yaml::from_str(&req.yaml)
+    let definition: WorkflowDefinition = yaml_serde::from_str(&req.yaml)
         .map_err(|e| ApiError::BadRequest(format!("Invalid YAML: {e}")))?;
     let id = definition
         .name

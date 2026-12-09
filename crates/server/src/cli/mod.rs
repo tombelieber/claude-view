@@ -51,15 +51,15 @@ pub enum Cmd {
 /// Returns (port, from_file) so retry logic can fall back when the file is stale.
 fn resolve_port() -> (u16, bool) {
     let port_file = claude_view_core::paths::data_dir().join("port");
-    if let Ok(contents) = std::fs::read_to_string(&port_file) {
-        if let Ok(p) = contents.trim().parse::<u16>() {
-            return (p, true);
-        }
+    if let Ok(contents) = std::fs::read_to_string(&port_file)
+        && let Ok(p) = contents.trim().parse::<u16>()
+    {
+        return (p, true);
     }
-    if let Ok(val) = std::env::var("CLAUDE_VIEW_PORT") {
-        if let Ok(p) = val.parse::<u16>() {
-            return (p, false);
-        }
+    if let Ok(val) = std::env::var("CLAUDE_VIEW_PORT")
+        && let Ok(p) = val.parse::<u16>()
+    {
+        return (p, false);
     }
     (47892, false)
 }
@@ -218,6 +218,10 @@ where
 
 #[cfg(test)]
 mod tests {
+    mod test_env {
+        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../test_env.rs"));
+    }
+
     use super::*;
     use clap::Parser;
 
@@ -363,19 +367,16 @@ mod tests {
 
     #[test]
     fn resolve_port_reads_file_when_present() {
-        // Use CLAUDE_VIEW_DATA_DIR to point resolve_port at a temp dir
-        let tmp = tempfile::tempdir().unwrap();
-        let port_file = tmp.path().join("port");
-        std::fs::write(&port_file, "12345").unwrap();
-
-        // Temporarily set DATA_DIR so resolve_port reads our temp port file
-        let prev = std::env::var("CLAUDE_VIEW_DATA_DIR").ok();
-        std::env::set_var("CLAUDE_VIEW_DATA_DIR", tmp.path());
-        let (port, from_file) = resolve_port();
-        match prev {
-            Some(v) => std::env::set_var("CLAUDE_VIEW_DATA_DIR", v),
-            None => std::env::remove_var("CLAUDE_VIEW_DATA_DIR"),
+        if let Some(mut command) = test_env::command() {
+            let tmp = tempfile::tempdir().unwrap();
+            std::fs::write(tmp.path().join("port"), "12345").unwrap();
+            command
+                .env("CLAUDE_VIEW_DATA_DIR", tmp.path())
+                .env_remove("CLAUDE_VIEW_PORT");
+            test_env::run(command);
+            return;
         }
+        let (port, from_file) = resolve_port();
 
         assert_eq!(port, 12345);
         assert!(from_file, "port from file should set from_file=true");
@@ -383,40 +384,31 @@ mod tests {
 
     #[test]
     fn resolve_port_skips_bad_file_content() {
-        let tmp = tempfile::tempdir().unwrap();
-        let port_file = tmp.path().join("port");
-        std::fs::write(&port_file, "not-a-number").unwrap();
-
-        let prev = std::env::var("CLAUDE_VIEW_DATA_DIR").ok();
-        std::env::set_var("CLAUDE_VIEW_DATA_DIR", tmp.path());
-        let (port, from_file) = resolve_port();
-        match prev {
-            Some(v) => std::env::set_var("CLAUDE_VIEW_DATA_DIR", v),
-            None => std::env::remove_var("CLAUDE_VIEW_DATA_DIR"),
+        if let Some(mut command) = test_env::command() {
+            let tmp = tempfile::tempdir().unwrap();
+            std::fs::write(tmp.path().join("port"), "not-a-number").unwrap();
+            command
+                .env("CLAUDE_VIEW_DATA_DIR", tmp.path())
+                .env_remove("CLAUDE_VIEW_PORT");
+            test_env::run(command);
+            return;
         }
-
+        let (port, from_file) = resolve_port();
         // Bad content skipped — falls through to env or default
         assert!(!from_file || port != 0, "should not return invalid port");
     }
 
     #[test]
     fn resolve_port_defaults_when_no_file() {
-        let tmp = tempfile::tempdir().unwrap();
-        // No port file written — should fall through to env or default
-
-        let prev = std::env::var("CLAUDE_VIEW_DATA_DIR").ok();
-        let prev_port = std::env::var("CLAUDE_VIEW_PORT").ok();
-        std::env::set_var("CLAUDE_VIEW_DATA_DIR", tmp.path());
-        std::env::remove_var("CLAUDE_VIEW_PORT");
+        if let Some(mut command) = test_env::command() {
+            let tmp = tempfile::tempdir().unwrap();
+            command
+                .env("CLAUDE_VIEW_DATA_DIR", tmp.path())
+                .env_remove("CLAUDE_VIEW_PORT");
+            test_env::run(command);
+            return;
+        }
         let (port, from_file) = resolve_port();
-        match prev {
-            Some(v) => std::env::set_var("CLAUDE_VIEW_DATA_DIR", v),
-            None => std::env::remove_var("CLAUDE_VIEW_DATA_DIR"),
-        }
-        match prev_port {
-            Some(v) => std::env::set_var("CLAUDE_VIEW_PORT", v),
-            None => {}
-        }
 
         assert_eq!(port, 47892, "should return default port");
         assert!(!from_file, "should not be from file");

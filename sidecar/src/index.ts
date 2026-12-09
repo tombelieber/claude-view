@@ -12,8 +12,8 @@ import { startMemoryMonitor } from './memory-monitor.js'
 import { startModelCacheRefresh, stopModelCacheRefresh } from './model-cache.js'
 import { createRoutes } from './routes.js'
 import { SessionRegistry } from './session-registry.js'
-import { runWorkflow } from './workflow-runner.js'
 import type { WorkflowEvent } from './workflow-runner.js'
+import { runWorkflow } from './workflow-runner.js'
 import { handleWebSocket } from './ws-handler.js'
 
 const SIDECAR_PORT = Number(process.env.SIDECAR_PORT ?? '3001')
@@ -106,4 +106,4 @@ async function shutdown() {
 process.on('SIGTERM', () => void shutdown())
 process.on('SIGINT', () => void shutdown())
 
-export { app, registry, server, SIDECAR_PORT, runWorkflow }
+export { app, registry, runWorkflow, SIDECAR_PORT, server }

@@ -10,7 +10,6 @@
 //! `project_id` OR `git_root`. These tests guard against that invariant
 //! regressing — which has happened 10+ times.
 
-use chrono::Utc;
 use claude_view_core::SessionInfo;
 use claude_view_db::Database;
 
@@ -24,7 +23,7 @@ const GIT_ROOT: &str = "/Users/test/project";
 /// mimicking real-world data where 98%+ of sessions have git_root.
 /// Sets non-zero counts so aggregate queries return > 0.
 async fn setup_session_with_git_root(db: &Database) {
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let s = SessionInfo {
         git_root: Some(GIT_ROOT.to_string()),
         git_branch: Some("main".to_string()),
@@ -181,7 +180,7 @@ async fn trends_filter_by_git_root() {
     let db = Database::new_in_memory().await.unwrap();
     setup_session_with_git_root(&db).await;
 
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let trends = db
         .get_trends_with_range(now - 86400 * 7, now, Some(GIT_ROOT), None)
         .await
@@ -197,7 +196,7 @@ async fn trends_filter_by_project_id() {
     let db = Database::new_in_memory().await.unwrap();
     setup_session_with_git_root(&db).await;
 
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let trends = db
         .get_trends_with_range(now - 86400 * 7, now, Some(PROJECT_ID), None)
         .await
@@ -217,7 +216,7 @@ async fn ai_generation_stats_filter_by_git_root() {
     let db = Database::new_in_memory().await.unwrap();
     setup_session_with_git_root(&db).await;
 
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let stats = db
         .get_ai_generation_stats(Some(0), Some(now + 86400), Some(GIT_ROOT), None)
         .await
@@ -233,7 +232,7 @@ async fn ai_generation_stats_filter_by_project_id() {
     let db = Database::new_in_memory().await.unwrap();
     setup_session_with_git_root(&db).await;
 
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let stats = db
         .get_ai_generation_stats(Some(0), Some(now + 86400), Some(PROJECT_ID), None)
         .await
@@ -252,7 +251,7 @@ async fn ai_generation_stats_filter_by_project_id() {
 async fn worktree_consolidation_git_root_matches_all() {
     let db = Database::new_in_memory().await.unwrap();
 
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let shared_git_root = "/Users/test/monorepo";
 
     // Two different project_ids (worktrees) sharing the same git_root
@@ -303,7 +302,7 @@ async fn worktree_consolidation_git_root_matches_all() {
 async fn session_without_git_root_still_matches_by_project_id() {
     let db = Database::new_in_memory().await.unwrap();
 
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     // Session with NO git_root (the ~2% case)
     let s = SessionInfo {
         git_root: None,

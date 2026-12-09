@@ -6,11 +6,11 @@ import { existsSync, readdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import {
+  getSessionInfo,
   type Options,
   type PermissionMode,
-  type SDKMessage,
-  getSessionInfo,
   query,
+  type SDKMessage,
 } from '@anthropic-ai/claude-agent-sdk'
 import { findClaudeExecutable } from './cli-path.js'
 import { mapSdkMessage } from './event-mapper.js'

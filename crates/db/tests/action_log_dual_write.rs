@@ -73,7 +73,7 @@ async fn dual_write_archive_emits_action_log_row() {
     let db = Database::new_in_memory().await.unwrap();
     seed_session(&db, "s-arch-1").await;
 
-    let before_ms = chrono::Utc::now().timestamp_millis();
+    let before_ms = jiff::Timestamp::now().as_millisecond();
     db.archive_session("s-arch-1").await.unwrap();
 
     let rows = fetch_actions_for(&db, "s-arch-1").await;

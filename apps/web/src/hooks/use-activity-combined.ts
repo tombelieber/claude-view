@@ -11,9 +11,12 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import type { ProjectActivity as ClientProjectActivity, DayActivity } from '../lib/activity-utils'
+import type {
+  ActivitySummary as ClientActivitySummary,
+  ProjectActivity as ClientProjectActivity,
+  DayActivity,
+} from '../lib/activity-utils'
 import { aggregateByDay } from '../lib/activity-utils'
-import type { ActivitySummary as ClientActivitySummary } from '../lib/activity-utils'
 import type { SessionInfo } from '../types/generated/SessionInfo'
 import { type RichActivityResponse, useServerActivity } from './use-server-activity'
 

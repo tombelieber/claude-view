@@ -204,9 +204,9 @@ async fn run_session(
                     let guard = auth_session_holder.read().await;
                     guard.clone()
                 };
-                if let Some(current) = snapshot {
-                    if current.access_token != session.access_token
-                        || current.is_near_expiry(Duration::from_secs(config.re_auth_lead_seconds))
+                if let Some(current) = snapshot
+                    && (current.access_token != session.access_token
+                        || current.is_near_expiry(Duration::from_secs(config.re_auth_lead_seconds)))
                     {
                         let re_auth = json!({
                             "type": "re_auth",
@@ -216,7 +216,6 @@ async fn run_session(
                             return Err(format!("re_auth send failed: {e}"));
                         }
                     }
-                }
             }
             // (c) Read server frames — pings, re_auth_ok, device_revoked,
             // errors.
@@ -294,7 +293,7 @@ async fn push_session<S>(
     sink: &mut S,
     session: &LiveSession,
     peer: &DeviceRow,
-    box_secret: &crypto_box::SecretKey,
+    box_secret: &dryoc::dryocbox::SecretKey,
 ) -> Result<(), String>
 where
     S: SinkExt<Message> + Unpin,
@@ -319,12 +318,11 @@ fn build_envelope(
         "to_device_id": device_id,
         "payload_b64": encrypted,
     });
-    if let Some(s) = session {
-        if s.hook.agent_state.group == AgentStateGroup::NeedsYou {
-            envelope["push_hint"] = serde_json::Value::String(s.hook.agent_state.label.clone());
-            envelope["push_title"] =
-                serde_json::Value::String(s.jsonl.project_display_name.clone());
-        }
+    if let Some(s) = session
+        && s.hook.agent_state.group == AgentStateGroup::NeedsYou
+    {
+        envelope["push_hint"] = serde_json::Value::String(s.hook.agent_state.label.clone());
+        envelope["push_title"] = serde_json::Value::String(s.jsonl.project_display_name.clone());
     }
     envelope
 }

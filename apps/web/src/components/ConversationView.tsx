@@ -1,9 +1,9 @@
-import { ConversationThread } from '@claude-view/shared/components/conversation/ConversationThread'
-import { ThinkingIndicator } from '@claude-view/shared/components/conversation/ThinkingIndicator'
 import { chatRegistry } from '@claude-view/shared/components/conversation/blocks/chat/registry'
 import { developerRegistry } from '@claude-view/shared/components/conversation/blocks/developer/registry'
-import { FindProvider } from '@claude-view/shared/contexts/FindContext'
+import { ConversationThread } from '@claude-view/shared/components/conversation/ConversationThread'
+import { ThinkingIndicator } from '@claude-view/shared/components/conversation/ThinkingIndicator'
 import { ConversationActionsProvider } from '@claude-view/shared/contexts/conversation-actions-context'
+import { FindProvider } from '@claude-view/shared/contexts/FindContext'
 import type { SessionOwnership } from '@claude-view/shared/types/generated/SessionOwnership'
 import {
   ArrowLeft,
@@ -22,15 +22,15 @@ import { ExpandProvider } from '../contexts/ExpandContext'
 import { ThreadHighlightProvider } from '../contexts/ThreadHighlightContext'
 import { useChatPanel } from '../hooks/use-chat-panel'
 import { useCommandExecutor } from '../hooks/use-command-executor'
-import { useProjectSessions } from '../hooks/use-projects'
 import type { ProjectSummary } from '../hooks/use-projects'
+import { useProjectSessions } from '../hooks/use-projects'
 import { useRichSessionData } from '../hooks/use-rich-session-data'
 import { isNotFoundError, useSession } from '../hooks/use-session'
 import { useSessionDetail } from '../hooks/use-session-detail'
 import { blocksToMessages } from '../lib/blocks-to-messages'
 import {
-  type ExportMetadata,
   downloadHtml,
+  type ExportMetadata,
   exportToPdf,
   generateStandaloneHtml,
 } from '../lib/export-html'
@@ -41,16 +41,16 @@ import { cn } from '../lib/utils'
 import { useActiveSessions } from '../store/live-session-store'
 import { useMonitorStore } from '../store/monitor-store'
 import { CommitsPanel } from './CommitsPanel'
-import { ErrorBoundary } from './ErrorBoundary'
-import { FilesTouchedPanel, buildFilesTouched } from './FilesTouchedPanel'
-import { EmptyState, ErrorState, Skeleton } from './LoadingStates'
-import { SearchInput } from './SearchInput'
-import { SessionMetricsBar } from './SessionMetricsBar'
-import { ShareModal } from './ShareModal'
 import { ModelSelector } from './chat/ModelSelector'
+import { ErrorBoundary } from './ErrorBoundary'
+import { buildFilesTouched, FilesTouchedPanel } from './FilesTouchedPanel'
+import { EmptyState, ErrorState, Skeleton } from './LoadingStates'
 import { DisplayModeToggle } from './live/DisplayModeToggle'
 import { SessionDetailPanel } from './live/SessionDetailPanel'
 import { historyToPanelData } from './live/session-panel-data'
+import { SearchInput } from './SearchInput'
+import { SessionMetricsBar } from './SessionMetricsBar'
+import { ShareModal } from './ShareModal'
 
 export function ConversationView() {
   const { sessionId } = useParams()

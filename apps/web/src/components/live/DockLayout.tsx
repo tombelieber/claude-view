@@ -12,6 +12,7 @@ import {
 // from defaulting to themeAbyss (which adds .dockview-theme-abyss and overrides
 // our light-mode CSS variables in dockview-theme.css).
 const cvTheme = { name: 'cv', className: 'dockview-theme-cv' }
+
 import { createContext, useCallback, useContext, useEffect, useRef } from 'react'
 import { MIN_PANE_H, MIN_PANE_W } from '../../hooks/use-auto-layout'
 import { useDockviewPersistence } from '../../hooks/use-dockview-persistence'

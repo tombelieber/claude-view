@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { ProgressBlock, SystemBlock } from '../../../../../types/blocks'
 import { ChatProgressBlock } from '../ProgressBlock'
-import { ChatSystemBlock } from '../SystemBlock'
 import { chatRegistry } from '../registry'
+import { ChatSystemBlock } from '../SystemBlock'
 
 // Regression tests for "hook noise in chat mode".
 //

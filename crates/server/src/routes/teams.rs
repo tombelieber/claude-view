@@ -49,17 +49,16 @@ pub async fn get_team(
 
     // Enrich members that have empty model (inbox-augmented) from JSONL spawn data
     let has_empty_model = team.members.iter().any(|m| m.model.is_empty());
-    if has_empty_model {
-        if let Ok(lead_path) = resolve_session_file_path(&state, &team.lead_session_id).await {
-            let resolved = crate::teams::resolve_team_member_sessions(&lead_path, &team.name);
-            for member in &mut team.members {
-                if member.model.is_empty() {
-                    if let Some(info) = resolved.get(&member.name) {
-                        if let Some(model) = &info.model {
-                            member.model.clone_from(model);
-                        }
-                    }
-                }
+    if has_empty_model
+        && let Ok(lead_path) = resolve_session_file_path(&state, &team.lead_session_id).await
+    {
+        let resolved = crate::teams::resolve_team_member_sessions(&lead_path, &team.name);
+        for member in &mut team.members {
+            if member.model.is_empty()
+                && let Some(info) = resolved.get(&member.name)
+                && let Some(model) = &info.model
+            {
+                member.model.clone_from(model);
             }
         }
     }
@@ -114,10 +113,10 @@ pub async fn get_team_cost(
     let mut session_paths: std::collections::HashMap<String, std::path::PathBuf> =
         std::collections::HashMap::new();
     for info in member_sessions.values() {
-        if !info.in_process {
-            if let Ok(path) = resolve_session_file_path(&state, &info.agent_id).await {
-                session_paths.insert(info.agent_id.clone(), path);
-            }
+        if !info.in_process
+            && let Ok(path) = resolve_session_file_path(&state, &info.agent_id).await
+        {
+            session_paths.insert(info.agent_id.clone(), path);
         }
     }
 

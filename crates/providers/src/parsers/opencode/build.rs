@@ -185,10 +185,10 @@ fn handle_assistant(
                     input,
                     call_id.clone(),
                 ));
-                if !call_id.is_empty() {
-                    if let Some((output, is_error)) = tool_state_result(state) {
-                        results.push((call_id, output, is_error));
-                    }
+                if !call_id.is_empty()
+                    && let Some((output, is_error)) = tool_state_result(state)
+                {
+                    results.push((call_id, output, is_error));
                 }
             }
             // step-start, step-finish, patch, file, snapshot…

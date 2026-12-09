@@ -88,8 +88,9 @@ pub struct HealthInfo {
 impl From<HealthStats> for HealthInfo {
     fn from(h: HealthStats) -> Self {
         let last_sync_at = h.last_sync_at.map(|ts| {
-            chrono::DateTime::from_timestamp(ts, 0)
-                .map(|dt| dt.to_rfc3339())
+            jiff::Timestamp::from_second(ts)
+                .ok()
+                .map(claude_view_types::timestamp::format_utc)
                 .unwrap_or_else(|| ts.to_string())
         });
         Self {

@@ -1,6 +1,6 @@
 import { cn } from '../../lib/utils'
-import { SessionCard } from './SessionCard'
 import type { PhaseColumn } from './harness-phase-groups'
+import { SessionCard } from './SessionCard'
 import type { LiveSession } from './use-live-sessions'
 
 export function HarnessPhaseColumnHeaders({

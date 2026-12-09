@@ -28,7 +28,7 @@ pub async fn get_benchmarks(
     Query(query): Query<BenchmarksQuery>,
 ) -> ApiResult<Json<BenchmarksResponseWithMeta>> {
     let range = query.range.as_deref().unwrap_or("all");
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let thirty_days: i64 = 30 * 86400;
 
     // Validate range
@@ -298,8 +298,9 @@ pub async fn get_benchmarks(
             })
             .collect();
 
-        let adopted_at_str = chrono::DateTime::from_timestamp(adopted_at, 0)
-            .map(|dt| dt.to_rfc3339())
+        let adopted_at_str = jiff::Timestamp::from_second(adopted_at)
+            .ok()
+            .map(claude_view_types::timestamp::format_utc)
             .unwrap_or_default();
 
         skill_adoption.push(SkillAdoption {
@@ -317,15 +318,17 @@ pub async fn get_benchmarks(
     // ----------------------------------------------------------------
     // 4. Report summary (current month)
     // ----------------------------------------------------------------
-    use chrono::Datelike;
 
-    let now_dt = chrono::DateTime::from_timestamp(now, 0).unwrap_or_default();
-    let current_month_start = chrono::NaiveDate::from_ymd_opt(now_dt.year(), now_dt.month(), 1)
-        .unwrap_or_default()
-        .and_hms_opt(0, 0, 0)
-        .unwrap_or_default()
-        .and_utc()
-        .timestamp();
+    let now_dt = jiff::tz::TimeZone::UTC
+        .to_datetime(jiff::Timestamp::from_second(now).unwrap_or(jiff::Timestamp::UNIX_EPOCH));
+    let current_month_start = now_dt
+        .date()
+        .first_of_month()
+        .at(0, 0, 0, 0)
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+        .unwrap()
+        .timestamp()
+        .as_second();
 
     let report_row: (i64, i64, i64, Option<f64>, i64) = sqlx::query_as(
         r#"
@@ -493,14 +496,14 @@ fn bench_top_wins(
         ));
     }
 
-    if let Some(best) = skills.first() {
-        if best.impact_on_reedit < -20.0 {
-            wins.push(format!(
-                "{} skill reduced re-edits by {:.0}%",
-                best.skill,
-                best.impact_on_reedit.abs()
-            ));
-        }
+    if let Some(best) = skills.first()
+        && best.impact_on_reedit < -20.0
+    {
+        wins.push(format!(
+            "{} skill reduced re-edits by {:.0}%",
+            best.skill,
+            best.impact_on_reedit.abs()
+        ));
     }
 
     wins.truncate(3);

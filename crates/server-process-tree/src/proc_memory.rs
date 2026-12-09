@@ -50,7 +50,7 @@ fn physical_footprint_bytes(pid: u32) -> Option<u64> {
 
     const RUSAGE_INFO_V0: i32 = 0;
 
-    extern "C" {
+    unsafe extern "C" {
         fn proc_pid_rusage(pid: i32, flavor: i32, buffer: *mut RUsageInfoV0) -> i32;
     }
 

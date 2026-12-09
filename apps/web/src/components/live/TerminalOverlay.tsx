@@ -4,10 +4,10 @@ import { createPortal } from 'react-dom'
 import { cn } from '../../lib/utils'
 import { BlockTerminalPane } from './BlockTerminalPane'
 import { ContextBar } from './ContextBar'
+import { hasUnavailableCost, unavailableCostReason } from './cost-display'
 import { DisplayModeToggle } from './DisplayModeToggle'
 import { StateBadge } from './SessionCard'
 import { StatusDot } from './StatusDot'
-import { hasUnavailableCost, unavailableCostReason } from './cost-display'
 import { type LiveSession, sessionTotalCost } from './use-live-sessions'
 
 interface TerminalOverlayProps {

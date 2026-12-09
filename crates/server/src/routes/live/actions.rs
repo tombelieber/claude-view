@@ -192,7 +192,7 @@ pub async fn dismiss_session(
         // visible state, because the ring update already succeeded and
         // any retry would double-dismiss. A WARN trace is sufficient;
         // Phase 5.4's shadow-parity monitor will flag repeated gaps.
-        let at_ms = chrono::Utc::now().timestamp_millis();
+        let at_ms = jiff::Timestamp::now().as_millisecond();
         if let Err(e) = state
             .db
             .insert_action_log(&id, "dismiss", "{}", "user", at_ms)
@@ -232,7 +232,7 @@ pub async fn dismiss_all_closed(State(state): State<Arc<AppState>>) -> impl Into
 
     let count = ids.len();
     if count > 0 {
-        let at_ms = chrono::Utc::now().timestamp_millis();
+        let at_ms = jiff::Timestamp::now().as_millisecond();
         for id in &ids {
             if let Err(e) = state
                 .db

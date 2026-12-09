@@ -100,7 +100,7 @@ pub(super) async fn build_context_digest(
         .collect();
 
     // Sort projects by session count descending
-    projects.sort_by(|a, b| b.session_count.cmp(&a.session_count));
+    projects.sort_by_key(|row| std::cmp::Reverse(row.session_count));
 
     let total_sessions = sessions.len();
     let total_projects = projects.len();

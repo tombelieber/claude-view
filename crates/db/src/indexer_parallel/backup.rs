@@ -351,7 +351,7 @@ pub async fn ingest_backup_sessions(db: &Database) -> (usize, usize) {
     );
 
     // Phase 2: DB write (chunked, same as scan_and_index_all)
-    let seen_at = chrono::Utc::now().timestamp();
+    let seen_at = jiff::Timestamp::now().as_second();
     let mut imported = 0usize;
 
     for chunk in indexed_sessions.chunks(200) {

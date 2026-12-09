@@ -111,11 +111,10 @@ pub fn register(port: u16) {
         .get("statusLine")
         .and_then(|s| s.get("command"))
         .and_then(|c| c.as_str())
+        && (cmd.contains(SENTINEL) || cmd.contains(WRAPPER_SCRIPT_NAME))
     {
-        if cmd.contains(SENTINEL) || cmd.contains(WRAPPER_SCRIPT_NAME) {
-            tracing::debug!("statusline_injector: wrapper already injected, skipping");
-            return;
-        }
+        tracing::debug!("statusline_injector: wrapper already injected, skipping");
+        return;
     }
 
     // Capture the user's existing statusLine command (if any)
@@ -136,10 +135,10 @@ pub fn register(port: u16) {
     // Write the wrapper script
     let script_content = build_wrapper_script(port, original_command.as_deref());
 
-    if let Some(parent) = wrapper_path.parent() {
-        if let Err(e) = std::fs::create_dir_all(parent) {
-            tracing::warn!(error = %e, path = %parent.display(), "statusline_injector: failed to create wrapper directory");
-        }
+    if let Some(parent) = wrapper_path.parent()
+        && let Err(e) = std::fs::create_dir_all(parent)
+    {
+        tracing::warn!(error = %e, path = %parent.display(), "statusline_injector: failed to create wrapper directory");
     }
 
     if let Err(e) = std::fs::write(&wrapper_path, &script_content) {
@@ -243,13 +242,13 @@ pub fn cleanup() {
     }
 
     let tmp_path = settings_path.with_extension("json.tmp");
-    if let Ok(serialized) = serde_json::to_string_pretty(&settings) {
-        if std::fs::write(&tmp_path, &serialized).is_ok() {
-            if let Err(e) = std::fs::rename(&tmp_path, &settings_path) {
-                tracing::error!(error = %e, "statusline_injector: failed to restore settings.json");
-            } else {
-                tracing::info!("Restored original statusLine on shutdown");
-            }
+    if let Ok(serialized) = serde_json::to_string_pretty(&settings)
+        && std::fs::write(&tmp_path, &serialized).is_ok()
+    {
+        if let Err(e) = std::fs::rename(&tmp_path, &settings_path) {
+            tracing::error!(error = %e, "statusline_injector: failed to restore settings.json");
+        } else {
+            tracing::info!("Restored original statusLine on shutdown");
         }
     }
 

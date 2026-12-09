@@ -2,8 +2,8 @@ import { EventEmitter } from 'node:events'
 import { describe, expect, it, vi } from 'vitest'
 import { MessageBridge } from './message-bridge.js'
 import { PermissionHandler } from './permission-handler.js'
-import { SessionRegistry } from './session-registry.js'
 import type { ControlSession } from './session-registry.js'
+import { SessionRegistry } from './session-registry.js'
 import { StreamAccumulator } from './stream-accumulator.js'
 
 function makeStubSession(overrides: Partial<ControlSession> = {}): ControlSession {

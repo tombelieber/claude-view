@@ -8,7 +8,7 @@ license.workspace = true
 codegen = []
 
 [dependencies]
-chrono = { workspace = true }
+jiff = { workspace = true }
 libc = "0.2"
 serde = { workspace = true }
 serde_json = { workspace = true }

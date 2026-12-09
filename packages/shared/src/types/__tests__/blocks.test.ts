@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type ConversationBlock, type ProgressBlock, isProgressBlock } from '../blocks'
+import { type ConversationBlock, isProgressBlock, type ProgressBlock } from '../blocks'
 
 describe('isProgressBlock', () => {
   it('returns true for ProgressBlock', () => {

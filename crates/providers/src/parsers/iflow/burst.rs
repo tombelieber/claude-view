@@ -79,12 +79,12 @@ fn merged_content(entries: &[Entry], run: &[usize]) -> Value {
             continue;
         };
         for block in items {
-            if block.get("type").and_then(Value::as_str) == Some("tool_use") {
-                if let Some(id) = block.get("id").and_then(Value::as_str) {
-                    if !id.is_empty() && !seen.insert(id) {
-                        continue;
-                    }
-                }
+            if block.get("type").and_then(Value::as_str) == Some("tool_use")
+                && let Some(id) = block.get("id").and_then(Value::as_str)
+                && !id.is_empty()
+                && !seen.insert(id)
+            {
+                continue;
             }
             out.push(block.clone());
         }

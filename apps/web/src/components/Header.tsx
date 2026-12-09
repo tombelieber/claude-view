@@ -33,7 +33,10 @@ interface HelpItem {
 function HelpMenu({
   onClose,
   onNavigate,
-}: { onClose: () => void; onNavigate: (path: string) => void }) {
+}: {
+  onClose: () => void
+  onNavigate: (path: string) => void
+}) {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -118,10 +121,11 @@ function HelpMenu({
     </div>
   )
 }
+
 import { AuthPill } from './AuthPill'
 import { HealthIndicator } from './HealthIndicator'
-import { UserMenu } from './UserMenu'
 import { NotificationSoundPopover } from './live/NotificationSoundPopover'
+import { UserMenu } from './UserMenu'
 
 const THEME_LABELS = { light: 'Light', dark: 'Dark', system: 'System' } as const
 const THEME_ICONS = { light: Sun, dark: Moon, system: Monitor } as const

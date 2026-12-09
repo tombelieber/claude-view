@@ -107,13 +107,13 @@ pub fn discover_jsonl_files(data_dir: &Path) -> Vec<PathBuf> {
             } else if entry_path.is_dir() {
                 // Session subdirectory: <project>/<uuid>/subagents/*.jsonl
                 let subagents = entry_path.join("subagents");
-                if subagents.is_dir() {
-                    if let Ok(sub_entries) = std::fs::read_dir(&subagents) {
-                        for sub_entry in sub_entries.flatten() {
-                            let sub_path = sub_entry.path();
-                            if sub_path.extension().is_some_and(|ext| ext == "jsonl") {
-                                files.push(sub_path);
-                            }
+                if subagents.is_dir()
+                    && let Ok(sub_entries) = std::fs::read_dir(&subagents)
+                {
+                    for sub_entry in sub_entries.flatten() {
+                        let sub_path = sub_entry.path();
+                        if sub_path.extension().is_some_and(|ext| ext == "jsonl") {
+                            files.push(sub_path);
                         }
                     }
                 }

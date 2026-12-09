@@ -117,10 +117,14 @@ pub async fn list_sessions(
                 .as_deref()
                 .and_then(|m| m.split(',').next().map(|s| s.trim().to_string())),
             after: query.time_after.and_then(|ts| {
-                chrono::DateTime::from_timestamp(ts, 0).map(|dt| dt.format("%Y-%m-%d").to_string())
+                jiff::Timestamp::from_second(ts)
+                    .ok()
+                    .map(|dt| dt.strftime("%Y-%m-%d").to_string())
             }),
             before: query.time_before.and_then(|ts| {
-                chrono::DateTime::from_timestamp(ts, 0).map(|dt| dt.format("%Y-%m-%d").to_string())
+                jiff::Timestamp::from_second(ts)
+                    .ok()
+                    .map(|dt| dt.strftime("%Y-%m-%d").to_string())
             }),
         };
         match crate::search_service::execute_search(
@@ -248,40 +252,40 @@ pub async fn list_sessions(
                 return false;
             }
 
-            if let Some(true) = has_commits_param {
-                if enr.commit_count == 0 {
-                    return false;
-                }
+            if let Some(true) = has_commits_param
+                && enr.commit_count == 0
+            {
+                return false;
             }
-            if let Some(false) = has_commits_param {
-                if enr.commit_count > 0 {
-                    return false;
-                }
+            if let Some(false) = has_commits_param
+                && enr.commit_count > 0
+            {
+                return false;
             }
-            if let Some(true) = has_skills_param {
-                if enr.skills_used.is_empty() {
-                    return false;
-                }
+            if let Some(true) = has_skills_param
+                && enr.skills_used.is_empty()
+            {
+                return false;
             }
-            if let Some(false) = has_skills_param {
-                if !enr.skills_used.is_empty() {
-                    return false;
-                }
+            if let Some(false) = has_skills_param
+                && !enr.skills_used.is_empty()
+            {
+                return false;
             }
-            if let Some(true) = high_reedit_param {
-                if enr.reedit_rate <= 0.2 {
-                    return false;
-                }
+            if let Some(true) = high_reedit_param
+                && enr.reedit_rate <= 0.2
+            {
+                return false;
             }
-            if let Some(min) = min_duration_param {
-                if (info.duration_seconds as i64) < min {
-                    return false;
-                }
+            if let Some(min) = min_duration_param
+                && (info.duration_seconds as i64) < min
+            {
+                return false;
             }
-            if let Some(min) = min_files_param {
-                if ((info.files_read_count + info.files_edited_count) as i64) < min {
-                    return false;
-                }
+            if let Some(min) = min_files_param
+                && ((info.files_read_count + info.files_edited_count) as i64) < min
+            {
+                return false;
             }
             if let Some(min) = min_tokens_param {
                 let total =
@@ -317,10 +321,10 @@ pub async fn list_sessions(
             let kb = b.total_input_tokens.unwrap_or(0) + b.total_output_tokens.unwrap_or(0);
             kb.cmp(&ka)
         }),
-        "prompts" => sorted.sort_by(|a, b| b.user_prompt_count.cmp(&a.user_prompt_count)),
-        "files_edited" => sorted.sort_by(|a, b| b.files_edited_count.cmp(&a.files_edited_count)),
-        "duration" => sorted.sort_by(|a, b| b.duration_seconds.cmp(&a.duration_seconds)),
-        _ => sorted.sort_by(|a, b| b.modified_at.cmp(&a.modified_at)), // recent
+        "prompts" => sorted.sort_by_key(|a| std::cmp::Reverse(a.user_prompt_count)),
+        "files_edited" => sorted.sort_by_key(|a| std::cmp::Reverse(a.files_edited_count)),
+        "duration" => sorted.sort_by_key(|a| std::cmp::Reverse(a.duration_seconds)),
+        _ => sorted.sort_by_key(|a| std::cmp::Reverse(a.modified_at)), // recent
     }
 
     let total = sorted.len();

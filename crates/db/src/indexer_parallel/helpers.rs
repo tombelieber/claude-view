@@ -14,10 +14,10 @@ pub(crate) const TOOL_INPUT_FILE_PATH_KEYS: [&str; 5] = [
 
 pub(crate) fn extract_tool_input_file_path(input: &serde_json::Value) -> Option<&str> {
     for key in TOOL_INPUT_FILE_PATH_KEYS {
-        if let Some(path) = input.get(key).and_then(|v| v.as_str()) {
-            if !path.is_empty() {
-                return Some(path);
-            }
+        if let Some(path) = input.get(key).and_then(|v| v.as_str())
+            && !path.is_empty()
+        {
+            return Some(path);
         }
     }
     None
@@ -85,8 +85,8 @@ pub(crate) fn extract_timestamp_from_value(value: &serde_json::Value) -> Option<
     value.get("timestamp").and_then(|v| {
         v.as_i64().or_else(|| {
             v.as_str()
-                .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
-                .map(|dt| dt.timestamp())
+                .and_then(|s| s.parse::<jiff::Timestamp>().ok())
+                .map(|dt| dt.as_second())
         })
     })
 }
@@ -111,9 +111,7 @@ pub(crate) fn extract_timestamp_from_bytes(line: &[u8], finder: &memmem::Finder)
         b'"' => {
             // ISO8601 string timestamp
             let s = extract_quoted_string(&rest[1..])?;
-            chrono::DateTime::parse_from_rfc3339(&s)
-                .ok()
-                .map(|dt| dt.timestamp())
+            s.parse::<jiff::Timestamp>().ok().map(|dt| dt.as_second())
         }
         _ => None,
     }
@@ -230,10 +228,10 @@ pub(crate) fn extract_skills_from_line(
     while start < line.len() {
         if let Some(pos) = skill_name_finder.find(&line[start..]) {
             let begin = start + pos + b"\"skill\":\"".len();
-            if let Some(name) = extract_quoted_string(&line[begin..]) {
-                if !name.is_empty() {
-                    skills.push(name);
-                }
+            if let Some(name) = extract_quoted_string(&line[begin..])
+                && !name.is_empty()
+            {
+                skills.push(name);
             }
             start = begin;
         } else {
@@ -335,8 +333,8 @@ pub(crate) fn parse_hook_progress_line(
     let timestamp = json
         .get("timestamp")
         .and_then(|v| v.as_str())
-        .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
-        .map(|dt| dt.timestamp())
+        .and_then(|s| s.parse::<jiff::Timestamp>().ok())
+        .map(|dt| dt.as_second())
         .unwrap_or(0);
 
     Some(crate::queries::hook_events::HookEventRow {

@@ -1,11 +1,11 @@
-import type { ModelOption } from '@/hooks/use-models'
-import type { SessionCapabilities } from '@/hooks/use-session-capabilities'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createElement } from 'react'
 import type { ReactNode } from 'react'
+import { createElement } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import type { ModelOption } from '@/hooks/use-models'
+import type { SessionCapabilities } from '@/hooks/use-session-capabilities'
 import { ChatInputBar } from './ChatInputBar'
 
 function createWrapper() {

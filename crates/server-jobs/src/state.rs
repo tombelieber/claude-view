@@ -98,7 +98,7 @@ impl JobState {
                     None
                 }
             },
-            timestamp: chrono::Utc::now().to_rfc3339(),
+            timestamp: claude_view_types::timestamp::format_utc(jiff::Timestamp::now()),
         }
     }
 

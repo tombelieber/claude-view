@@ -38,12 +38,12 @@ impl TagRegexes {
 /// the other tags is used.
 pub(super) fn clean_command_tags(content: &str, regexes: &TagRegexes) -> String {
     // Try to extract command-args content first
-    if let Some(caps) = regexes.command_args.captures(content) {
-        if let Some(args_content) = caps.get(1) {
-            let extracted = args_content.as_str().trim();
-            if !extracted.is_empty() {
-                return extracted.to_string();
-            }
+    if let Some(caps) = regexes.command_args.captures(content)
+        && let Some(args_content) = caps.get(1)
+    {
+        let extracted = args_content.as_str().trim();
+        if !extracted.is_empty() {
+            return extracted.to_string();
         }
     }
 

@@ -12,7 +12,10 @@ vi.mock('../../../pages/ChatSession', () => ({
   ChatSession: ({
     sessionId,
     ownership,
-  }: { sessionId?: string; ownership?: SessionOwnership | null }) => (
+  }: {
+    sessionId?: string
+    ownership?: SessionOwnership | null
+  }) => (
     <div
       data-testid="chat-session"
       data-session-id={sessionId ?? ''}

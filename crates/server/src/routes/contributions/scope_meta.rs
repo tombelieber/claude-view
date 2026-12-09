@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use chrono::Local;
 use claude_view_core::{AnalyticsScopeMeta, AnalyticsSessionBreakdown};
 use claude_view_db::TimeRange;
+use jiff::ZonedDateTime;
 
 use crate::error::{ApiError, ApiResult};
 use crate::state::AppState;
@@ -26,26 +26,26 @@ pub(crate) fn contributions_date_range(
 ) -> (String, String) {
     match range {
         TimeRange::Today => {
-            let today = Local::now().format("%Y-%m-%d").to_string();
+            let today = ZonedDateTime::now().strftime("%Y-%m-%d").to_string();
             (today.clone(), today)
         }
         TimeRange::Custom => {
             let from = from_date.unwrap_or("1970-01-01").to_string();
             let to = to_date
                 .map(ToString::to_string)
-                .unwrap_or_else(|| Local::now().format("%Y-%m-%d").to_string());
+                .unwrap_or_else(|| ZonedDateTime::now().strftime("%Y-%m-%d").to_string());
             (from, to)
         }
         TimeRange::All => (
             "1970-01-01".to_string(),
-            Local::now().format("%Y-%m-%d").to_string(),
+            ZonedDateTime::now().strftime("%Y-%m-%d").to_string(),
         ),
         _ => {
             let days = range.days_back().unwrap_or(7);
-            let from = (Local::now() - chrono::Duration::days(days))
-                .format("%Y-%m-%d")
+            let from = (ZonedDateTime::now() - jiff::SignedDuration::from_hours(days * 24))
+                .strftime("%Y-%m-%d")
                 .to_string();
-            let to = Local::now().format("%Y-%m-%d").to_string();
+            let to = ZonedDateTime::now().strftime("%Y-%m-%d").to_string();
             (from, to)
         }
     }
@@ -61,7 +61,7 @@ pub(super) async fn fetch_contributions_scope_meta(
 ) -> ApiResult<AnalyticsScopeMeta> {
     let (primary_sessions, sidechain_sessions): (i64, i64) = match range {
         TimeRange::Today => {
-            let today_start = format!("{} 00:00:00", Local::now().format("%Y-%m-%d"));
+            let today_start = format!("{} 00:00:00", ZonedDateTime::now().strftime("%Y-%m-%d"));
             // CQRS Phase 7.c — is_sidechain now reads from session_stats; archived_at from session_flags.
             sqlx::query_as(
                 r#"

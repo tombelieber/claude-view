@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { MIN_PANE_H, MIN_PANE_W, computeMaxVisibleCols, useAutoLayout } from '../use-auto-layout'
+import { computeMaxVisibleCols, MIN_PANE_H, MIN_PANE_W, useAutoLayout } from '../use-auto-layout'
 
 // --- Pure function tests ---
 

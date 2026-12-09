@@ -232,12 +232,14 @@ mod tests {
 
         // Compute the expected unix seconds via chrono itself rather than
         // hardcoding — the offset arithmetic is easy to get wrong by hand.
-        let expected_first = chrono::DateTime::parse_from_rfc3339("2026-04-18T10:30:00Z")
+        let expected_first = ("2026-04-18T10:30:00Z")
+            .parse::<jiff::Timestamp>()
             .unwrap()
-            .timestamp();
-        let expected_last = chrono::DateTime::parse_from_rfc3339("2026-04-18T11:00:00Z")
+            .as_second();
+        let expected_last = ("2026-04-18T11:00:00Z")
+            .parse::<jiff::Timestamp>()
             .unwrap()
-            .timestamp();
+            .as_second();
         assert_eq!(row.0, Some(expected_first));
         assert_eq!(row.1, Some(expected_last));
         assert_eq!(

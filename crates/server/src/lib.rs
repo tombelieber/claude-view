@@ -39,10 +39,6 @@ pub mod webhook_engine;
 #[cfg(test)]
 mod tests;
 
-#[cfg(test)]
-#[cfg(feature = "codegen")]
-mod codegen_format;
-
 pub use error::*;
 pub use facet_ingest::{FacetIngestState, IngestStatus};
 pub use git_sync_state::{GitSyncPhase, GitSyncState};

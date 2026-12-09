@@ -17,9 +17,7 @@ impl TimestampValue {
     pub fn to_unix(&self) -> Option<i64> {
         match self {
             TimestampValue::Integer(v) => Some(*v),
-            TimestampValue::Iso(s) => chrono::DateTime::parse_from_rfc3339(s)
-                .ok()
-                .map(|dt| dt.timestamp()),
+            TimestampValue::Iso(s) => s.parse::<jiff::Timestamp>().ok().map(|dt| dt.as_second()),
         }
     }
 }

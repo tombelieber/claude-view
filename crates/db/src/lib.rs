@@ -258,12 +258,15 @@ impl Database {
                 let is_multi_statement =
                     migration.contains("BEGIN;") || migration.contains("BEGIN\n");
                 let result = if is_multi_statement {
-                    sqlx::raw_sql(migration)
+                    sqlx::raw_sql(*migration)
                         .execute(&self.pool)
                         .await
                         .map(|_| ())
                 } else {
-                    sqlx::query(migration).execute(&self.pool).await.map(|_| ())
+                    sqlx::query(*migration)
+                        .execute(&self.pool)
+                        .await
+                        .map(|_| ())
                 };
                 match result {
                     Ok(_) => {}
@@ -391,7 +394,7 @@ impl Database {
             "CREATE INDEX IF NOT EXISTS idx_snapshots_project_date ON contribution_snapshots(project_id, date)",
             "CREATE INDEX IF NOT EXISTS idx_snapshots_branch_date ON contribution_snapshots(project_id, branch, date)",
         ] {
-            sqlx::query(idx_sql).execute(&self.pool).await?;
+            sqlx::query(*idx_sql).execute(&self.pool).await?;
         }
 
         Ok(())
@@ -400,19 +403,22 @@ impl Database {
     /// Add a column to a table if it doesn't already exist.
     async fn add_column_if_missing(
         &self,
-        table: &str,
-        column: &str,
-        typedef: &str,
+        table: &'static str,
+        column: &'static str,
+        typedef: &'static str,
     ) -> DbResult<()> {
-        let columns: Vec<(String,)> =
-            sqlx::query_as(&format!("SELECT name FROM pragma_table_info('{}')", table))
-                .fetch_all(&self.pool)
-                .await?;
+        let columns: Vec<(String,)> = sqlx::query_as("SELECT name FROM pragma_table_info(?1)")
+            .bind(table)
+            .fetch_all(&self.pool)
+            .await?;
 
         let has_column = columns.iter().any(|(name,)| name == column);
         if !has_column {
+            // All three schema fragments come from the hard-coded migration lists.
             let sql = format!("ALTER TABLE {} ADD COLUMN {} {}", table, column, typedef);
-            sqlx::query(&sql).execute(&self.pool).await?;
+            sqlx::query(sqlx::AssertSqlSafe(sql))
+                .execute(&self.pool)
+                .await?;
             info!("Schema reconciliation: added {}.{}", table, column);
         }
 

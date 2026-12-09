@@ -1,6 +1,13 @@
-import '@testing-library/jest-dom'
+import type { TestingLibraryMatchers } from '@testing-library/jest-dom/matchers'
+import * as matchers from '@testing-library/jest-dom/matchers'
 import { Storage } from 'happy-dom'
-import { afterEach } from 'vitest'
+import { afterEach, expect } from 'vitest'
+
+declare module 'vitest' {
+  interface Matchers<R, T> extends TestingLibraryMatchers<unknown, R> {}
+}
+
+expect.extend(matchers)
 
 // Node can expose its own localStorage global, which hides happy-dom's
 // browser storage even when Node has no backing file configured.

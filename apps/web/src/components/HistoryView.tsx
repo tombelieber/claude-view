@@ -22,8 +22,8 @@ import type { IndexingProgress } from '../hooks/use-indexing-progress'
 import { useLiveSessionPresence } from '../hooks/use-live-session-ids'
 import { useIsMobile } from '../hooks/use-media-query'
 import { useProjectSummaries } from '../hooks/use-projects'
-import { DEFAULT_FILTERS, useSessionFilters } from '../hooks/use-session-filters'
 import type { SessionSort } from '../hooks/use-session-filters'
+import { DEFAULT_FILTERS, useSessionFilters } from '../hooks/use-session-filters'
 import { useSessionsInfinite } from '../hooks/use-sessions-infinite'
 import { useTimeRange } from '../hooks/use-time-range'
 import { NO_BRANCH } from '../lib/constants'
@@ -32,17 +32,17 @@ import { getDisplayTaskTimeSeconds } from '../lib/task-time-utils'
 import { buildSessionUrl } from '../lib/url-utils'
 import { cn } from '../lib/utils'
 import {
-  MAX_GROUPABLE_SESSIONS,
   groupSessions,
+  MAX_GROUPABLE_SESSIONS,
   shouldDisableGrouping,
 } from '../utils/group-sessions'
 import { ActivitySparkline } from './ActivitySparkline'
-import { CompactSessionTable } from './CompactSessionTable'
 import type { SortColumn } from './CompactSessionTable'
+import { CompactSessionTable } from './CompactSessionTable'
 import { SessionsEmptyState, Skeleton } from './LoadingStates'
+import { ResumePreFlight } from './live/ResumePreFlight'
 import { SessionCard } from './SessionCard'
 import { SessionToolbar } from './SessionToolbar'
-import { ResumePreFlight } from './live/ResumePreFlight'
 import { DateRangePicker, TimeRangeSelector } from './ui'
 
 /** Human-readable labels for sort options */

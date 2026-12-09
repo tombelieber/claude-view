@@ -303,14 +303,12 @@ async fn poll_for_session_id(pid: u32) -> Option<String> {
     let path = home.join(format!(".claude/sessions/{pid}.json"));
 
     for _ in 0..100 {
-        if let Ok(data) = std::fs::read_to_string(&path) {
-            if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&data) {
-                if let Some(id) = parsed.get("sessionId").and_then(|v| v.as_str()) {
-                    if !id.is_empty() {
-                        return Some(id.to_string());
-                    }
-                }
-            }
+        if let Ok(data) = std::fs::read_to_string(&path)
+            && let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&data)
+            && let Some(id) = parsed.get("sessionId").and_then(|v| v.as_str())
+            && !id.is_empty()
+        {
+            return Some(id.to_string());
         }
         tokio::time::sleep(std::time::Duration::from_millis(50)).await;
     }
@@ -430,26 +428,26 @@ pub async fn kill_session(
     // Reap through the canonical path — reap_session handles ALL secondary maps
     // (transcript_to_session, hook_event_channels, accumulator, closed_ring, SSE).
     // Wait briefly for SIGTERM to take effect (reaper refuses to reap alive PIDs).
-    if let Some(ref key) = resolved_session_id {
-        if let Some(ref manager) = state.live_manager {
-            // SIGTERM was sent above; Claude CLI exits in ~200ms.
-            // Poll up to 500ms for process death so reaper accepts the reap.
-            if let Some(pid) = resolved_pid {
-                for _ in 0..10 {
-                    if !crate::live::process::is_pid_alive(pid) {
-                        break;
-                    }
-                    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    if let Some(ref key) = resolved_session_id
+        && let Some(ref manager) = state.live_manager
+    {
+        // SIGTERM was sent above; Claude CLI exits in ~200ms.
+        // Poll up to 500ms for process death so reaper accepts the reap.
+        if let Some(pid) = resolved_pid {
+            for _ in 0..10 {
+                if !crate::live::process::is_pid_alive(pid) {
+                    break;
                 }
+                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
             }
-            let result = manager.reap_session(key).await;
-            tracing::debug!(
-                tmux_session = %id,
-                session_id = %key,
-                reap_result = ?result,
-                "cli.kill.reaped"
-            );
         }
+        let result = manager.reap_session(key).await;
+        tracing::debug!(
+            tmux_session = %id,
+            session_id = %key,
+            reap_result = ?result,
+            "cli.kill.reaped"
+        );
     }
 
     tracing::info!(

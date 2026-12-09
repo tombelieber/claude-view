@@ -208,7 +208,7 @@ mod tests {
     #[tokio::test]
     async fn test_dashboard_stats_includes_session_breakdown_meta() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
 
         let primary = session_fixture("dash-primary", now - 120, false);
         let sidechain = session_fixture("dash-sidechain", now - 60, true);
@@ -494,7 +494,7 @@ mod tests {
         let db = test_db().await;
         let app = build_app(db);
 
-        let ts = chrono::Utc::now().timestamp();
+        let ts = jiff::Timestamp::now().as_second();
         let (status, body) =
             do_get(app, &format!("/api/stats/dashboard?from={}&to={}", ts, ts)).await;
         assert_eq!(status, StatusCode::OK);
@@ -664,7 +664,7 @@ mod tests {
     #[tokio::test]
     async fn test_ai_generation_includes_data_scope_meta() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
 
         let primary = session_fixture("ai-primary", now - 120, false);
         let sidechain = session_fixture("ai-sidechain", now - 60, true);
@@ -697,7 +697,7 @@ mod tests {
     #[tokio::test]
     async fn test_ai_generation_stats_marks_partial_when_unpriced_model_present() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
 
         let session = session_fixture("sess-aigen-unpriced", now - 60, false);
         db.insert_session(&session, "project-meta", "Project Meta")

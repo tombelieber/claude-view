@@ -44,7 +44,7 @@ pub async fn get_insights_projects(
     State(state): State<Arc<AppState>>,
     Query(query): Query<InsightsAggregateQuery>,
 ) -> ApiResult<Json<InsightsProjectsResponse>> {
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let oldest_timestamp = match state.db.get_oldest_session_date(None, None).await {
         Ok(v) => v,
         Err(e) => {
@@ -93,7 +93,7 @@ pub async fn get_insights_projects(
             commit_count: agg.commit_count,
         })
         .collect();
-    projects.sort_by(|a, b| b.total_tokens.cmp(&a.total_tokens));
+    projects.sort_by_key(|row| std::cmp::Reverse(row.total_tokens));
     let rows_before_limit = projects.len() as u64;
     projects.truncate(limit);
 

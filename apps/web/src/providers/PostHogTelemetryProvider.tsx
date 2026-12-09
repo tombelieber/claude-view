@@ -1,7 +1,7 @@
-import { useConfig } from '@/hooks/use-config'
 import { PostHogProvider } from '@posthog/react'
 import posthog from 'posthog-js'
 import { type ReactNode, useEffect, useRef } from 'react'
+import { useConfig } from '@/hooks/use-config'
 
 function PostHogInitializer({ children }: { children: ReactNode }) {
   const config = useConfig()

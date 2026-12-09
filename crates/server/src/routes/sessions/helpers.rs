@@ -51,8 +51,8 @@ pub(crate) fn build_session_info(
     let first_message_at = stats
         .first_message_at
         .as_deref()
-        .and_then(|ts| chrono::DateTime::parse_from_rfc3339(ts).ok())
-        .map(|dt| dt.timestamp());
+        .and_then(|ts| ts.parse::<jiff::Timestamp>().ok())
+        .map(|dt| dt.as_second());
 
     SessionInfo {
         id: row.id.clone(),
@@ -119,10 +119,10 @@ pub(crate) async fn resolve_session_file_path(
 ) -> ApiResult<std::path::PathBuf> {
     // Adapter first — session_stats row + graceful fallback to the
     // in-memory catalog for pre-migration rows.
-    if let Some(row) = state.session_catalog_adapter.get(session_id).await {
-        if row.file_path.exists() {
-            return Ok(row.file_path);
-        }
+    if let Some(row) = state.session_catalog_adapter.get(session_id).await
+        && row.file_path.exists()
+    {
+        return Ok(row.file_path);
     }
 
     let file_path = match state.db.get_session_file_path(session_id).await? {

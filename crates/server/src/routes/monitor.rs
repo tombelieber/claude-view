@@ -135,7 +135,7 @@ pub async fn monitor_stream(
             })
             .await
             .unwrap_or_else(|_| ResourceSnapshot {
-                timestamp: chrono::Utc::now().timestamp(),
+                timestamp: jiff::Timestamp::now().as_second(),
                 cpu_percent: 0.0,
                 memory_used_bytes: 0,
                 memory_total_bytes: 0,
@@ -148,7 +148,7 @@ pub async fn monitor_stream(
         let oracle_age_secs = if oracle_snap.last_updated_at == 0 {
             i64::MAX
         } else {
-            chrono::Utc::now().timestamp() - oracle_snap.last_updated_at
+            jiff::Timestamp::now().as_second() - oracle_snap.last_updated_at
         };
         let init = MonitorInit {
             system_info,
@@ -228,7 +228,7 @@ pub async fn monitor_snapshot(State(state): State<Arc<AppState>>) -> Json<Resour
     })
     .await
     .unwrap_or_else(|_| ResourceSnapshot {
-        timestamp: chrono::Utc::now().timestamp(),
+        timestamp: jiff::Timestamp::now().as_second(),
         cpu_percent: 0.0,
         memory_used_bytes: 0,
         memory_total_bytes: 0,

@@ -159,16 +159,16 @@ function main() {
     mergeBase,
     includeWorktree,
   )
-  console.log(
+  console.info(
     `Affected verification from ${values.base ?? mergeBase.slice(0, 12)} (${includeWorktree ? 'branch and local changes' : 'committed changes'})`,
   )
-  console.log(
+  console.info(
     `${files.length} changed paths · TS: ${[...tsDirs].join(', ') || 'none'} · Rust: ${[...crates.values()].join(', ') || 'none'}`,
   )
-  for (const gate of gates) console.log(`  ${[gate.command, ...gate.args].join(' ')}`)
+  for (const gate of gates) console.info(`  ${[gate.command, ...gate.args].join(' ')}`)
   if (followUps.size) {
-    console.log('Required follow-up gates:')
-    for (const gate of followUps) console.log(`  ${gate}`)
+    console.info('Required follow-up gates:')
+    for (const gate of followUps) console.info(`  ${gate}`)
   }
   if (values.plan) return
   for (const { command, args, env } of gates) {
@@ -183,7 +183,7 @@ function main() {
       return
     }
   }
-  console.log('Affected verification passed.')
+  console.info('Affected verification passed.')
 }
 
 if (import.meta.main) main()

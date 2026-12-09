@@ -83,30 +83,27 @@ pub(crate) fn extract_content_and_tools(
                                 "Skill" => {
                                     if let Some(skill) =
                                         input.and_then(|i| i.get("skill")).and_then(|s| s.as_str())
+                                        && !skill.is_empty()
                                     {
-                                        if !skill.is_empty() {
-                                            skill_names.push(skill.to_string());
-                                        }
+                                        skill_names.push(skill.to_string());
                                     }
                                 }
                                 "Bash" => {
                                     if let Some(cmd) = input
                                         .and_then(|i| i.get("command"))
                                         .and_then(|s| s.as_str())
+                                        && !cmd.is_empty()
                                     {
-                                        if !cmd.is_empty() {
-                                            bash_commands.push(truncate_str(cmd, 200).to_string());
-                                        }
+                                        bash_commands.push(truncate_str(cmd, 200).to_string());
                                     }
                                 }
                                 "Edit" | "Write" => {
                                     if let Some(fp) = input
                                         .and_then(|i| i.get("file_path"))
                                         .and_then(|s| s.as_str())
+                                        && !fp.is_empty()
                                     {
-                                        if !fp.is_empty() {
-                                            edited_files.push(fp.to_string());
-                                        }
+                                        edited_files.push(fp.to_string());
                                     }
                                 }
                                 _ => {}

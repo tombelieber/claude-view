@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MIN_PANE_H, MIN_PANE_W, computeMaxVisibleCols } from '../../../hooks/use-auto-layout'
+import { computeMaxVisibleCols, MIN_PANE_H, MIN_PANE_W } from '../../../hooks/use-auto-layout'
 
 /**
  * Integration tests verifying the spec's success criteria as pure logic assertions.

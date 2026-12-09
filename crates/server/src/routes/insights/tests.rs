@@ -163,7 +163,7 @@ mod tests {
     #[tokio::test]
     async fn test_insights_includes_session_breakdown_meta() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         insert_session(&db, "ins-meta-primary", now - 120, Some("code_work")).await;
         insert_session(&db, "ins-meta-sidechain", now - 60, Some("code_work")).await;
         mark_session_sidechain(&db, "ins-meta-sidechain").await;
@@ -200,7 +200,7 @@ mod tests {
     #[tokio::test]
     async fn test_insights_default_all_time_includes_old_data() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         let old_ts = now - (120 * 86400);
 
         insert_session(&db, "ins-old", old_ts, None).await;
@@ -255,7 +255,7 @@ mod tests {
     #[tokio::test]
     async fn test_insights_equality_range_valid() {
         let db = test_db().await;
-        let ts = chrono::Utc::now().timestamp();
+        let ts = jiff::Timestamp::now().as_second();
         insert_session(&db, "ins-eq", ts, None).await;
 
         let app = build_app(db);
@@ -273,7 +273,7 @@ mod tests {
         let db = test_db().await;
 
         // Insert test sessions
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         for i in 0..100 {
             let id = format!("test-{}", i);
             let duration = match i % 4 {
@@ -400,7 +400,7 @@ mod tests {
     #[tokio::test]
     async fn test_categories_with_data() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
 
         // Insert sessions with categories.
         // Phase D.3 — categories live exclusively in session_flags.
@@ -475,7 +475,7 @@ mod tests {
     #[tokio::test]
     async fn test_categories_time_filter() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
 
         // Insert sessions: some recent, some old.
         // Phase D.3 — categories live exclusively in session_flags.
@@ -523,7 +523,7 @@ mod tests {
     #[tokio::test]
     async fn test_categories_default_all_time_includes_old_data() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         let old_ts = now - (180 * 86400);
 
         insert_session(&db, "cat-old", old_ts, Some("code_work")).await;
@@ -584,7 +584,7 @@ mod tests {
     #[tokio::test]
     async fn test_categories_equality_range_valid() {
         let db = test_db().await;
-        let ts = chrono::Utc::now().timestamp();
+        let ts = jiff::Timestamp::now().as_second();
         insert_session(&db, "cat-eq", ts, Some("code_work")).await;
 
         let app = build_app(db);
@@ -627,7 +627,7 @@ mod tests {
     #[tokio::test]
     async fn test_benchmarks_includes_data_scope_meta() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         insert_session(&db, "bench-meta-primary", now - 3600, Some("code_work")).await;
         insert_session(&db, "bench-meta-sidechain", now - 1800, Some("code_work")).await;
         mark_session_sidechain(&db, "bench-meta-sidechain").await;
@@ -683,7 +683,7 @@ mod tests {
     #[tokio::test]
     async fn test_insights_trends_includes_data_scope_meta() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         insert_session(&db, "trend-meta-primary", now - 120, Some("code_work")).await;
         insert_session(&db, "trend-meta-sidechain", now - 60, Some("code_work")).await;
         mark_session_sidechain(&db, "trend-meta-sidechain").await;
@@ -779,7 +779,7 @@ mod tests {
     #[tokio::test]
     async fn test_trends_default_all_time_includes_old_data_beyond_six_months() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         let old_ts = now - (300 * 86400);
         insert_session(&db, "trend-old", old_ts, Some("code_work")).await;
 
@@ -797,7 +797,7 @@ mod tests {
     async fn test_trends_custom_range() {
         let db = test_db().await;
         let app = build_app(db);
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         let from = now - 86400 * 30;
 
         let (status, body) = do_get(
@@ -831,7 +831,7 @@ mod tests {
     async fn test_trends_explicit_from_to_takes_precedence_over_range() {
         let db = test_db().await;
         let app = build_app(db);
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         let from = now - 86400;
         let to = now - 3600;
 
@@ -851,7 +851,7 @@ mod tests {
     #[tokio::test]
     async fn test_trends_equality_range_valid() {
         let db = test_db().await;
-        let ts = chrono::Utc::now().timestamp();
+        let ts = jiff::Timestamp::now().as_second();
         insert_session(&db, "trend-eq", ts, Some("code_work")).await;
 
         let app = build_app(db);
@@ -982,12 +982,11 @@ mod tests {
     #[tokio::test]
     async fn test_insights_models_reads_from_rollup_after_rebuild() {
         let db = test_db().await;
-        let apr19 = chrono::NaiveDate::from_ymd_opt(2026, 4, 19)
+        let apr19 = jiff::civil::datetime(2026, 4, 19, 10, 0, 0, 0)
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC)
             .unwrap()
-            .and_hms_opt(10, 0, 0)
-            .unwrap()
-            .and_utc()
-            .timestamp();
+            .timestamp()
+            .as_second();
         seed_session_stats(
             &db,
             "s-opus",
@@ -1034,12 +1033,11 @@ mod tests {
     #[tokio::test]
     async fn test_insights_projects_includes_snapshot_fold_data() {
         let db = test_db().await;
-        let apr19 = chrono::NaiveDate::from_ymd_opt(2026, 4, 19)
+        let apr19 = jiff::civil::datetime(2026, 4, 19, 10, 0, 0, 0)
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC)
             .unwrap()
-            .and_hms_opt(10, 0, 0)
-            .unwrap()
-            .and_utc()
-            .timestamp();
+            .timestamp()
+            .as_second();
         seed_session_stats(
             &db,
             "s-compose",

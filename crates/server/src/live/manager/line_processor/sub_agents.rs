@@ -53,93 +53,86 @@ pub(super) fn process_sub_agents(
     }
 
     // Sub-agent completion tracking
-    if let Some(ref result) = line.sub_agent_result {
-        if let Some(agent) = acc
+    if let Some(ref result) = line.sub_agent_result
+        && let Some(agent) = acc
             .sub_agents
             .iter_mut()
             .find(|a| a.tool_use_id == result.tool_use_id)
-        {
-            let terminal_status = match result.status.as_str() {
-                "completed" => Some(SubAgentStatus::Complete),
-                "async_launched" | "teammate_spawned" | "queued" => None,
-                _ => Some(SubAgentStatus::Error),
-            };
+    {
+        let terminal_status = match result.status.as_str() {
+            "completed" => Some(SubAgentStatus::Complete),
+            "async_launched" | "teammate_spawned" | "queued" => None,
+            _ => Some(SubAgentStatus::Error),
+        };
 
-            agent.agent_id = result.agent_id.clone();
+        agent.agent_id = result.agent_id.clone();
 
-            if let Some(status) = terminal_status {
-                agent.status = status;
-                if status == SubAgentStatus::Error {
-                    agent.error_reason = Some(result.status.clone());
-                }
-                agent.completed_at = line.timestamp.as_deref().and_then(parse_timestamp_to_unix);
-                agent.duration_ms = result.total_duration_ms;
-                agent.tool_use_count = result.total_tool_use_count;
-                agent.current_activity = None;
-                agent.input_tokens = result.usage_input_tokens;
-                agent.output_tokens = result.usage_output_tokens;
-                agent.cache_read_tokens = result.usage_cache_read_tokens;
-                agent.cache_creation_tokens = result.usage_cache_creation_tokens;
-                if result.model.is_some() {
-                    agent.model = result.model.clone();
-                }
-                let pricing_model = agent.model.as_deref().or(acc.model.as_deref());
-                if let Some(model) = pricing_model {
-                    // Threads nested cache_creation.{5m,1h} breakdown through so
-                    // 1hr-caching costs are charged at the 1hr rate.
-                    let sub_tokens = TokenUsage {
-                        input_tokens: result.usage_input_tokens.unwrap_or(0),
-                        output_tokens: result.usage_output_tokens.unwrap_or(0),
-                        cache_read_tokens: result.usage_cache_read_tokens.unwrap_or(0),
-                        cache_creation_tokens: result.usage_cache_creation_tokens.unwrap_or(0),
-                        cache_creation_5m_tokens: result
-                            .usage_cache_creation_5m_tokens
-                            .unwrap_or(0),
-                        cache_creation_1hr_tokens: result
-                            .usage_cache_creation_1hr_tokens
-                            .unwrap_or(0),
-                        total_tokens: 0,
-                    };
-                    let sub_cost = calculate_cost(&sub_tokens, Some(model), pricing);
-                    if sub_cost.total_usd > 0.0 {
-                        agent.cost_usd = Some(sub_cost.total_usd);
-                    }
+        if let Some(status) = terminal_status {
+            agent.status = status;
+            if status == SubAgentStatus::Error {
+                agent.error_reason = Some(result.status.clone());
+            }
+            agent.completed_at = line.timestamp.as_deref().and_then(parse_timestamp_to_unix);
+            agent.duration_ms = result.total_duration_ms;
+            agent.tool_use_count = result.total_tool_use_count;
+            agent.current_activity = None;
+            agent.input_tokens = result.usage_input_tokens;
+            agent.output_tokens = result.usage_output_tokens;
+            agent.cache_read_tokens = result.usage_cache_read_tokens;
+            agent.cache_creation_tokens = result.usage_cache_creation_tokens;
+            if result.model.is_some() {
+                agent.model = result.model.clone();
+            }
+            let pricing_model = agent.model.as_deref().or(acc.model.as_deref());
+            if let Some(model) = pricing_model {
+                // Threads nested cache_creation.{5m,1h} breakdown through so
+                // 1hr-caching costs are charged at the 1hr rate.
+                let sub_tokens = TokenUsage {
+                    input_tokens: result.usage_input_tokens.unwrap_or(0),
+                    output_tokens: result.usage_output_tokens.unwrap_or(0),
+                    cache_read_tokens: result.usage_cache_read_tokens.unwrap_or(0),
+                    cache_creation_tokens: result.usage_cache_creation_tokens.unwrap_or(0),
+                    cache_creation_5m_tokens: result.usage_cache_creation_5m_tokens.unwrap_or(0),
+                    cache_creation_1hr_tokens: result.usage_cache_creation_1hr_tokens.unwrap_or(0),
+                    total_tokens: 0,
+                };
+                let sub_cost = calculate_cost(&sub_tokens, Some(model), pricing);
+                if sub_cost.total_usd > 0.0 {
+                    agent.cost_usd = Some(sub_cost.total_usd);
                 }
             }
         }
     }
 
     // Sub-agent progress tracking
-    if let Some(ref progress) = line.sub_agent_progress {
-        if let Some(agent) = acc
+    if let Some(ref progress) = line.sub_agent_progress
+        && let Some(agent) = acc
             .sub_agents
             .iter_mut()
             .find(|a| a.tool_use_id == progress.parent_tool_use_id)
-        {
-            if agent.agent_id.is_none() {
-                agent.agent_id = Some(progress.agent_id.clone());
-            }
-            if agent.status == SubAgentStatus::Running {
-                agent.current_activity = progress.current_tool.clone();
-            }
+    {
+        if agent.agent_id.is_none() {
+            agent.agent_id = Some(progress.agent_id.clone());
+        }
+        if agent.status == SubAgentStatus::Running {
+            agent.current_activity = progress.current_tool.clone();
         }
     }
 
     // Background agent completion via <task-notification>
-    if let Some(ref notif) = line.sub_agent_notification {
-        if let Some(agent) = acc
+    if let Some(ref notif) = line.sub_agent_notification
+        && let Some(agent) = acc
             .sub_agents
             .iter_mut()
             .find(|a| a.agent_id.as_deref() == Some(&notif.agent_id))
-        {
-            if notif.status == "completed" {
-                agent.status = SubAgentStatus::Complete;
-            } else {
-                agent.status = SubAgentStatus::Error;
-                agent.error_reason = Some(notif.status.clone());
-            }
-            agent.completed_at = line.timestamp.as_deref().and_then(parse_timestamp_to_unix);
-            agent.current_activity = None;
+    {
+        if notif.status == "completed" {
+            agent.status = SubAgentStatus::Complete;
+        } else {
+            agent.status = SubAgentStatus::Error;
+            agent.error_reason = Some(notif.status.clone());
         }
+        agent.completed_at = line.timestamp.as_deref().and_then(parse_timestamp_to_unix);
+        agent.current_activity = None;
     }
 }

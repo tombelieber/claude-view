@@ -21,12 +21,13 @@ pub(crate) fn validate_plugin_name(name: &str) -> Result<(), ApiError> {
 }
 
 pub(crate) fn validate_scope(scope: &Option<String>) -> Result<(), ApiError> {
-    if let Some(s) = scope {
-        if s != "user" && s != "project" {
-            return Err(ApiError::BadRequest(format!(
-                "Invalid scope: {s}. Must be 'user' or 'project'."
-            )));
-        }
+    if let Some(s) = scope
+        && s != "user"
+        && s != "project"
+    {
+        return Err(ApiError::BadRequest(format!(
+            "Invalid scope: {s}. Must be 'user' or 'project'."
+        )));
     }
     Ok(())
 }

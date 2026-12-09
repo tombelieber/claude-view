@@ -129,39 +129,39 @@ fn collect_from_dir(
 ) {
     // Check for .mcp.json in this directory
     let mcp_path = dir.join(".mcp.json");
-    if mcp_path.is_file() {
-        if let Some(servers) = parse_mcp_file(&mcp_path) {
-            *raw_count += 1;
-            let dir_mtime = dir
-                .metadata()
-                .and_then(|m| m.modified())
-                .unwrap_or(std::time::UNIX_EPOCH);
+    if mcp_path.is_file()
+        && let Some(servers) = parse_mcp_file(&mcp_path)
+    {
+        *raw_count += 1;
+        let dir_mtime = dir
+            .metadata()
+            .and_then(|m| m.modified())
+            .unwrap_or(std::time::UNIX_EPOCH);
 
-            for (name, entry) in servers {
-                let existing_newer = dedup
-                    .get(&name)
-                    .map(|(_, t)| *t >= dir_mtime)
-                    .unwrap_or(false);
+        for (name, entry) in servers {
+            let existing_newer = dedup
+                .get(&name)
+                .map(|(_, t)| *t >= dir_mtime)
+                .unwrap_or(false);
 
-                if !existing_newer {
-                    let needs_reauth = auth_needs
-                        .keys()
-                        .any(|k| k.to_lowercase().contains(&name.to_lowercase()));
+            if !existing_newer {
+                let needs_reauth = auth_needs
+                    .keys()
+                    .any(|k| k.to_lowercase().contains(&name.to_lowercase()));
 
-                    dedup.insert(
-                        name.clone(),
-                        (
-                            McpServer {
-                                name,
-                                server_type: entry.server_type,
-                                url: entry.url,
-                                has_oauth: entry.oauth.is_some(),
-                                needs_reauth,
-                            },
-                            dir_mtime,
-                        ),
-                    );
-                }
+                dedup.insert(
+                    name.clone(),
+                    (
+                        McpServer {
+                            name,
+                            server_type: entry.server_type,
+                            url: entry.url,
+                            has_oauth: entry.oauth.is_some(),
+                            needs_reauth,
+                        },
+                        dir_mtime,
+                    ),
+                );
             }
         }
     }

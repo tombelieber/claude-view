@@ -8,7 +8,7 @@ license.workspace = true
 codegen = []
 
 [dependencies]
-chrono = { workspace = true }
+jiff = { workspace = true }
 claude-view-core = { workspace = true }
 memchr = { workspace = true }
 serde = { workspace = true }

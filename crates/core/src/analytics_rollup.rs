@@ -76,20 +76,20 @@ impl AnalyticsRollupFeature {
         let mut out: Vec<RollupBucket> = read
             .values()
             .filter(|b| {
-                if let Some(ref p) = filter.project_id {
-                    if &b.project_id != p {
-                        return false;
-                    }
+                if let Some(ref p) = filter.project_id
+                    && &b.project_id != p
+                {
+                    return false;
                 }
-                if let Some(ref from) = filter.date_from {
-                    if b.date.as_str() < from.as_str() {
-                        return false;
-                    }
+                if let Some(ref from) = filter.date_from
+                    && b.date.as_str() < from.as_str()
+                {
+                    return false;
                 }
-                if let Some(ref to) = filter.date_to {
-                    if b.date.as_str() > to.as_str() {
-                        return false;
-                    }
+                if let Some(ref to) = filter.date_to
+                    && b.date.as_str() > to.as_str()
+                {
+                    return false;
                 }
                 true
             })
@@ -159,10 +159,10 @@ impl AnalyticsRollupFeature {
             let Some(ref usage) = message.usage else {
                 continue;
             };
-            if let Some(ref msg_id) = message.id {
-                if !seen_msg_ids.insert(msg_id.clone()) {
-                    continue;
-                }
+            if let Some(ref msg_id) = message.id
+                && !seen_msg_ids.insert(msg_id.clone())
+            {
+                continue;
             }
             let Some(ref ts) = line.timestamp else {
                 continue;
@@ -220,11 +220,9 @@ impl Feature for AnalyticsRollupFeature {
 const _TYPES_MOVED: &str = "see crate::jsonl_reader::{MinLine, MinMessage, MinUsage}";
 
 fn date_bucket(ts: &str) -> Option<String> {
-    chrono::DateTime::parse_from_rfc3339(ts).ok().map(|dt| {
-        dt.with_timezone(&chrono::Utc)
-            .format("%Y-%m-%d")
-            .to_string()
-    })
+    ts.parse::<jiff::Timestamp>()
+        .ok()
+        .map(|dt| dt.strftime("%Y-%m-%d").to_string())
 }
 
 // ---- Tests ----

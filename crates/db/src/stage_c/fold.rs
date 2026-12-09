@@ -50,7 +50,6 @@
 //! - Design: `2026-04-17-cqrs-phase-1-7-design.md` §6.2 PR 4.8
 //! - SOTA: `2026-04-17-cqrs-stats-redesign-sota.md` §10 Phase 4c + D6
 
-use chrono::NaiveDate;
 use claude_view_stats_rollup::stats_core::{
     upsert_daily_branch_stats, upsert_daily_project_stats, upsert_monthly_branch_stats,
     upsert_monthly_project_stats, upsert_weekly_branch_stats, upsert_weekly_project_stats,
@@ -337,10 +336,11 @@ async fn apply_branch(
 /// Parse a `YYYY-MM-DD` string to the unix timestamp of that day's
 /// UTC midnight. Returns `None` for unparseable input (incl. empty).
 fn parse_day_midnight_unix(date_str: &str) -> Option<i64> {
-    NaiveDate::parse_from_str(date_str, "%Y-%m-%d")
+    jiff::civil::Date::strptime("%Y-%m-%d", date_str)
         .ok()
-        .and_then(|d| d.and_hms_opt(0, 0, 0))
-        .map(|ndt| ndt.and_utc().timestamp())
+        .map(|d| d.at(0, 0, 0, 0))
+        .and_then(|ndt| jiff::tz::TimeZone::UTC.to_timestamp(ndt).ok())
+        .map(jiff::Timestamp::as_second)
 }
 
 #[cfg(test)]
@@ -374,7 +374,7 @@ mod tests {
         .unwrap();
 
         for sql in stats_core::migrations::STATEMENTS {
-            sqlx::raw_sql(sql).execute(&pool).await.unwrap();
+            sqlx::raw_sql(*sql).execute(&pool).await.unwrap();
         }
         pool
     }
@@ -598,12 +598,11 @@ mod tests {
         let pool = setup_pool().await;
 
         // Seed a Stage-C-shaped row: 2 sessions, 500 tokens, zero lines.
-        let apr19_mid = NaiveDate::from_ymd_opt(2026, 4, 19)
+        let apr19_mid = jiff::civil::datetime(2026, 4, 19, 0, 0, 0, 0)
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC)
             .unwrap()
-            .and_hms_opt(0, 0, 0)
-            .unwrap()
-            .and_utc()
-            .timestamp();
+            .timestamp()
+            .as_second();
         stats_core::upsert_daily_project_stats(
             &pool,
             &stats_core::DailyProjectStats {

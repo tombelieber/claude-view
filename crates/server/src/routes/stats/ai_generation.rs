@@ -47,12 +47,12 @@ pub async fn ai_generation_stats(
         ));
     }
     // Reject inverted ranges
-    if let (Some(from), Some(to)) = (query.from, query.to) {
-        if from >= to {
-            return Err(crate::error::ApiError::BadRequest(
-                "'from' must be less than 'to'".to_string(),
-            ));
-        }
+    if let (Some(from), Some(to)) = (query.from, query.to)
+        && from >= to
+    {
+        return Err(crate::error::ApiError::BadRequest(
+            "'from' must be less than 'to'".to_string(),
+        ));
     }
 
     let mut stats = match state

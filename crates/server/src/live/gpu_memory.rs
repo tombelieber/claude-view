@@ -51,7 +51,7 @@ fn gpu_alloc_bytes_iokit() -> Option<u64> {
     const KERN_SUCCESS: IOReturn = 0;
 
     #[link(name = "IOKit", kind = "framework")]
-    extern "C" {
+    unsafe extern "C" {
         fn IOServiceMatching(
             name: *const libc::c_char,
         ) -> *mut core_foundation_sys::dictionary::__CFDictionary;

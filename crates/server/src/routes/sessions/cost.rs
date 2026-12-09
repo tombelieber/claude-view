@@ -22,7 +22,7 @@ pub async fn estimate_cost(
     State(state): State<Arc<AppState>>,
     Json(req): Json<EstimateRequest>,
 ) -> ApiResult<Json<CostEstimate>> {
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
 
     // Look up session in DB
     let session = state

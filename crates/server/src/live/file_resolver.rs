@@ -14,10 +14,9 @@ pub fn resolve_file_path(
 ) -> Option<VerifiedFile> {
     let absolute = if raw_path.starts_with('/') {
         raw_path.to_string()
-    } else if let Some(cwd) = cwd {
-        format!("{}/{}", cwd.trim_end_matches('/'), raw_path)
     } else {
-        return None;
+        let cwd = cwd?;
+        format!("{}/{}", cwd.trim_end_matches('/'), raw_path)
     };
 
     if !Path::new(&absolute).exists() {

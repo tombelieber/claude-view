@@ -284,22 +284,22 @@ fn format_message_content(
     };
 
     // For plain string content, return a single message
-    if let Some(src) = content_source {
-        if let Some(serde_json::Value::String(s)) = src.get("content") {
-            let stripped = strip_command_tags(s);
-            if stripped.is_empty() {
-                return vec![];
-            }
-            let mut result = serde_json::json!({
-                "type": "message",
-                "role": role.unwrap_or(line_type),
-                "content": stripped,
-            });
-            if let Some(ts) = timestamp {
-                result["ts"] = serde_json::Value::String(ts.to_string());
-            }
-            return vec![result.to_string()];
+    if let Some(src) = content_source
+        && let Some(serde_json::Value::String(s)) = src.get("content")
+    {
+        let stripped = strip_command_tags(s);
+        if stripped.is_empty() {
+            return vec![];
         }
+        let mut result = serde_json::json!({
+            "type": "message",
+            "role": role.unwrap_or(line_type),
+            "content": stripped,
+        });
+        if let Some(ts) = timestamp {
+            result["ts"] = serde_json::Value::String(ts.to_string());
+        }
+        return vec![result.to_string()];
     }
 
     // For array content, extract ALL blocks — no truncation, no dropping.

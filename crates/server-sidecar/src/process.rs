@@ -63,14 +63,13 @@ pub(crate) fn find_sidecar_dir() -> Result<PathBuf, SidecarError> {
     }
 
     // 2. Binary-relative (npx distribution)
-    if let Ok(exe) = std::env::current_exe() {
-        if let Ok(canonical) = exe.canonicalize() {
-            if let Some(exe_dir) = canonical.parent() {
-                let bin_sidecar = exe_dir.join("sidecar");
-                if bin_sidecar.join("dist/index.js").exists() {
-                    return Ok(bin_sidecar);
-                }
-            }
+    if let Ok(exe) = std::env::current_exe()
+        && let Ok(canonical) = exe.canonicalize()
+        && let Some(exe_dir) = canonical.parent()
+    {
+        let bin_sidecar = exe_dir.join("sidecar");
+        if bin_sidecar.join("dist/index.js").exists() {
+            return Ok(bin_sidecar);
         }
     }
 

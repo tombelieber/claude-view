@@ -1,7 +1,7 @@
+import { describe, expect, it, vi } from 'vitest'
 import type { ModelOption } from '@/hooks/use-models'
 import type { SessionCapabilities } from '@/hooks/use-session-capabilities'
-import { describe, expect, it, vi } from 'vitest'
-import { KNOWN_COMMAND_DESCRIPTIONS, buildPaletteSections } from './palette-items'
+import { buildPaletteSections, KNOWN_COMMAND_DESCRIPTIONS } from './palette-items'
 
 const mockModelOptions: ModelOption[] = [
   { id: 'claude-opus-4-6', label: 'Claude Opus 4.6' },

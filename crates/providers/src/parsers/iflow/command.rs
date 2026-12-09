@@ -74,10 +74,10 @@ fn tag_value<'a>(content: &'a str, tag: &str) -> Option<&'a str> {
     let mut rest = content;
     while let Some(pos) = rest.find(open.as_str()) {
         let after = &rest[pos + open.len()..];
-        if let Some(lt) = after.find('<') {
-            if after[lt..].starts_with(close.as_str()) {
-                return Some(&after[..lt]);
-            }
+        if let Some(lt) = after.find('<')
+            && after[lt..].starts_with(close.as_str())
+        {
+            return Some(&after[..lt]);
         }
         rest = after;
     }

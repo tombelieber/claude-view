@@ -52,7 +52,7 @@ pub async fn deliver(
     secret: &str,
     max_attempts: u32,
 ) -> DeliveryResult {
-    let timestamp = chrono::Utc::now().timestamp();
+    let timestamp = jiff::Timestamp::now().as_second();
     let signature = sign_payload(webhook_id, timestamp, &body, secret);
 
     let mut last_error = None;

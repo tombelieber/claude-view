@@ -157,7 +157,7 @@ pub async fn list_project_sessions(
                 Some(build_session_info(&cat_row, &db_stats, pricing))
             })
             .collect(),
-        Err(()) => {
+        Err(_) => {
             // Legacy fallback: env-var forced the old code path or
             // the DB query failed. Re-parse each JSONL via the
             // in-memory catalog — matches pre-Phase-3 behaviour.
@@ -187,7 +187,7 @@ pub async fn list_project_sessions(
 
     // Apply per-sort tweaks on top of the catalog ordering.
     if let "messages" = params.sort.as_str() {
-        all_sessions.sort_by(|a, b| b.message_count.cmp(&a.message_count));
+        all_sessions.sort_by_key(|row| std::cmp::Reverse(row.message_count));
     }
 
     // Honor the `branch` query param (sidebar Quick Jump). None -> All,

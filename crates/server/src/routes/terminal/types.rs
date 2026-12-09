@@ -115,20 +115,20 @@ pub(super) async fn resolve_jsonl_path(
     // 1. Live sessions (in-memory, actively monitored)
     {
         let map = state.live_sessions.read().await;
-        if let Some(fp) = map.get(session_id).map(|s| s.jsonl.file_path.clone()) {
-            if !fp.is_empty() {
-                return Some(std::path::PathBuf::from(fp));
-            }
+        if let Some(fp) = map.get(session_id).map(|s| s.jsonl.file_path.clone())
+            && !fp.is_empty()
+        {
+            return Some(std::path::PathBuf::from(fp));
         }
     }
 
     // 2. Closed ring buffer (ephemeral, post-reap)
     {
         let ring = state.closed_ring.read().await;
-        if let Some(session) = ring.iter().find(|s| s.id == session_id) {
-            if !session.jsonl.file_path.is_empty() {
-                return Some(std::path::PathBuf::from(&session.jsonl.file_path));
-            }
+        if let Some(session) = ring.iter().find(|s| s.id == session_id)
+            && !session.jsonl.file_path.is_empty()
+        {
+            return Some(std::path::PathBuf::from(&session.jsonl.file_path));
         }
     }
 

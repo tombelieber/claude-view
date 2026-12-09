@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ConversationActionsProvider } from '../../../../contexts/conversation-actions-context'
 import type { ConversationActions } from '../../../../contexts/conversation-actions-context'
+import { ConversationActionsProvider } from '../../../../contexts/conversation-actions-context'
 import type { InteractionBlock as InteractionBlockType } from '../../../../types/blocks'
 import type { PermissionRequest } from '../../../../types/sidecar-protocol'
 import { ChatInteractionBlock } from '../chat/InteractionBlock'

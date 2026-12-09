@@ -1,7 +1,7 @@
 import { dirname, join, normalize } from 'node:path'
 import ts from 'typescript'
 import { type Report, typescriptFile } from './repo.mts'
-import { type ExportTarget, type Package, allowsDependency, workspaceFor } from './workspaces.mts'
+import { allowsDependency, type ExportTarget, type Package, workspaceFor } from './workspaces.mts'
 
 const extensions = ['.ts', '.tsx', '.mts', '.cts', '.d.ts', '.d.mts', '.d.cts']
 

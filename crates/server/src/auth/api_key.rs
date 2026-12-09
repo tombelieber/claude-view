@@ -3,7 +3,6 @@
 //! Key format: `cv_live_{32_base62}_{8_hex_crc32}`
 //! Storage: SHA-256 hash in `~/.claude-view/api-keys.json`
 
-use chrono::Utc;
 use rand::Rng;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -60,7 +59,7 @@ pub fn generate_key() -> (String, ApiKeyEntry) {
         id: Uuid::new_v4().to_string(),
         hash,
         prefix,
-        created_at: Utc::now().to_rfc3339(),
+        created_at: claude_view_types::timestamp::format_utc(jiff::Timestamp::now()),
         last_used_at: None,
     };
 

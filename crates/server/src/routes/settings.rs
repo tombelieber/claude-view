@@ -44,23 +44,23 @@ pub async fn update_settings(
     Json(body): Json<UpdateSettingsRequest>,
 ) -> Result<Json<AppSettings>, ApiError> {
     // Validate model if provided
-    if let Some(ref m) = body.llm_model {
-        if !VALID_MODELS.contains(&m.as_str()) {
-            return Err(ApiError::BadRequest(format!(
-                "Invalid model '{}'. Valid options: {}",
-                m,
-                VALID_MODELS.join(", ")
-            )));
-        }
+    if let Some(ref m) = body.llm_model
+        && !VALID_MODELS.contains(&m.as_str())
+    {
+        return Err(ApiError::BadRequest(format!(
+            "Invalid model '{}'. Valid options: {}",
+            m,
+            VALID_MODELS.join(", ")
+        )));
     }
 
     // Validate timeout if provided
-    if let Some(t) = body.llm_timeout_secs {
-        if !(10..=300).contains(&t) {
-            return Err(ApiError::BadRequest(
-                "Timeout must be between 10 and 300 seconds".to_string(),
-            ));
-        }
+    if let Some(t) = body.llm_timeout_secs
+        && !(10..=300).contains(&t)
+    {
+        return Err(ApiError::BadRequest(
+            "Timeout must be between 10 and 300 seconds".to_string(),
+        ));
     }
 
     let settings = state

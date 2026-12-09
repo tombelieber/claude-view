@@ -87,10 +87,10 @@ fn split_role_blocks<'a>(lines: &[&'a str]) -> Vec<(TextRole, Vec<&'a str>)> {
 /// Text inside <user_query>…</user_query>, falling back to the whole text.
 /// Shared with the JSONL format, whose user strings carry the same tags.
 pub(super) fn extract_user_query(text: &str) -> String {
-    if let (Some(start), Some(end)) = (text.find("<user_query>"), text.find("</user_query>")) {
-        if end > start {
-            return text[start + "<user_query>".len()..end].trim().to_string();
-        }
+    if let (Some(start), Some(end)) = (text.find("<user_query>"), text.find("</user_query>"))
+        && end > start
+    {
+        return text[start + "<user_query>".len()..end].trim().to_string();
     }
     text.trim().to_string()
 }
@@ -165,15 +165,15 @@ fn flush_prose(prose: &mut Vec<&str>, segments: &mut Vec<AssistantSegment>) {
 /// Go source drops these bodies unconditionally).
 fn attach_result(segments: &mut [AssistantSegment], output: String) {
     for seg in segments.iter_mut().rev() {
-        if let AssistantSegment::Tool { execution } = seg {
-            if execution.result.is_none() {
-                execution.result = Some(ToolResult {
-                    output,
-                    is_error: false,
-                    is_replay: false,
-                });
-                return;
-            }
+        if let AssistantSegment::Tool { execution } = seg
+            && execution.result.is_none()
+        {
+            execution.result = Some(ToolResult {
+                output,
+                is_error: false,
+                is_replay: false,
+            });
+            return;
         }
     }
 }

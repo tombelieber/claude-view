@@ -1,5 +1,7 @@
-import type { CostBreakdown as CostBreakdownType } from '@claude-view/shared/types/generated'
-import type { TokenUsage } from '@claude-view/shared/types/generated'
+import type {
+  CostBreakdown as CostBreakdownType,
+  TokenUsage,
+} from '@claude-view/shared/types/generated'
 import * as Tooltip from '@radix-ui/react-tooltip'
 /**
  * Statusline UI Revamp — Design Canvas
@@ -301,7 +303,11 @@ function Section({
   title,
   description,
   children,
-}: { title: string; description: string; children: React.ReactNode }) {
+}: {
+  title: string
+  description: string
+  children: React.ReactNode
+}) {
   return (
     <div className="mb-10">
       <div className="mb-4 pb-2 border-b border-gray-200 dark:border-gray-800">

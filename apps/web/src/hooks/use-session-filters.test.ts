@@ -1,6 +1,6 @@
 // src/hooks/use-session-filters.test.ts
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_FILTERS, type SessionFilters, countActiveFilters } from './use-session-filters'
+import { countActiveFilters, DEFAULT_FILTERS, type SessionFilters } from './use-session-filters'
 
 describe('use-session-filters', () => {
   describe('countActiveFilters', () => {

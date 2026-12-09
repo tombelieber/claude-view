@@ -101,17 +101,17 @@ fn handle_assistant(
         for b in arr {
             match b.get("type").and_then(Value::as_str) {
                 Some("text") => {
-                    if let Some(t) = b.get("text").and_then(Value::as_str) {
-                        if !t.trim().is_empty() {
-                            segments.push(blocks::text_segment(t.to_string()));
-                        }
+                    if let Some(t) = b.get("text").and_then(Value::as_str)
+                        && !t.trim().is_empty()
+                    {
+                        segments.push(blocks::text_segment(t.to_string()));
                     }
                 }
                 Some("thinking") => {
-                    if let Some(t) = b.get("thinking").and_then(Value::as_str) {
-                        if !t.trim().is_empty() {
-                            thinking_parts.push(t.to_string());
-                        }
+                    if let Some(t) = b.get("thinking").and_then(Value::as_str)
+                        && !t.trim().is_empty()
+                    {
+                        thinking_parts.push(t.to_string());
                     }
                 }
                 Some("tool_use") => {

@@ -1,5 +1,32 @@
-export * from './types/relay'
-export type { ActiveSession, AvailableSession } from './types/sidecar-protocol'
+export * from './components'
+export * from './contexts/CodeRenderContext'
+export * from './contexts/ExpandContext'
+export * from './contexts/ThreadHighlightContext'
+export * from './crypto/nacl'
+export * from './crypto/storage'
+export * from './hooks/useInteractionResponder'
+export * from './lib/interaction-normalizers'
+export {
+  type ConnectionState,
+  type UseRelayConnectionOptions,
+  type UseRelayConnectionResult,
+  useRelayConnection,
+} from './relay/use-relay-connection'
+export * from './theme'
+export type {
+  Database,
+  Device,
+  DeviceEvent,
+  DeviceEventType,
+  DeviceInsert,
+  DevicePlatform,
+  DeviceUpdate,
+  InsertTables,
+  PairingOffer,
+  RevokeReason,
+  Tables,
+  UpdateTables,
+} from './types'
 export type {
   AgentState,
   AgentStateGroup,
@@ -18,40 +45,13 @@ export type {
   TokenUsage,
   ToolUsed,
 } from './types/generated'
-export * from './theme'
-export * from './crypto/nacl'
-export * from './crypto/storage'
-export {
-  useRelayConnection,
-  type ConnectionState,
-  type UseRelayConnectionOptions,
-  type UseRelayConnectionResult,
-} from './relay/use-relay-connection'
+export * from './types/hook-event'
+export * from './types/message'
+export * from './types/relay'
+export type { ActiveSession, AvailableSession } from './types/sidecar-protocol'
+export * from './utils/cn'
 export * from './utils/format-cost'
 export * from './utils/format-duration'
-export * from './utils/group-sessions'
-export * from './utils/cn'
-export * from './utils/thread-map'
 export * from './utils/format-number'
-export * from './types/message'
-export * from './types/hook-event'
-export type {
-  Database,
-  Device,
-  DeviceEvent,
-  DeviceEventType,
-  DeviceInsert,
-  DevicePlatform,
-  DeviceUpdate,
-  InsertTables,
-  PairingOffer,
-  RevokeReason,
-  Tables,
-  UpdateTables,
-} from './types'
-export * from './contexts/CodeRenderContext'
-export * from './contexts/ExpandContext'
-export * from './contexts/ThreadHighlightContext'
-export * from './components'
-export * from './hooks/useInteractionResponder'
-export * from './lib/interaction-normalizers'
+export * from './utils/group-sessions'
+export * from './utils/thread-map'

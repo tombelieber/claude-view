@@ -9,8 +9,7 @@ import { mapWsEvent } from '../lib/chat-panel'
 import { fetchHookEventBlocks } from '../lib/chat-panel/hook-events'
 import { fetchInitialHistory } from '../lib/fetch-initial-history'
 import { SessionChannel } from '../lib/session-channel'
-import { sidecarWsUrl } from '../lib/ws-url'
-import { wsUrl } from '../lib/ws-url'
+import { sidecarWsUrl, wsUrl } from '../lib/ws-url'
 import { NON_RECOVERABLE_CODES } from '../types/control'
 
 const HEARTBEAT_INTERVAL_MS = 15_000

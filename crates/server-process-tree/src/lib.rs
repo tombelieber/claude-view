@@ -63,10 +63,10 @@ pub fn classify_processes_cached(
     cache: &mut ProcessTreeCache,
 ) -> ProcessTreeSnapshot {
     let hash = compute_pid_set_hash(sys);
-    if hash == cache.last_hash {
-        if let Some(ref cached) = cache.last_snapshot {
-            return cached.clone();
-        }
+    if hash == cache.last_hash
+        && let Some(ref cached) = cache.last_snapshot
+    {
+        return cached.clone();
     }
     let snapshot = classify_processes(sys);
     cache.last_hash = hash;

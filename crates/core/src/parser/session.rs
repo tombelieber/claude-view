@@ -335,24 +335,24 @@ fn push_user_text_message(
     include_raw: bool,
     messages: &mut Vec<Message>,
 ) {
-    if let Some(msg_value) = value.get("message") {
-        if let Ok(msg) = serde_json::from_value::<JsonlMessage>(msg_value.clone()) {
-            let content = extract_text_content(&msg.content);
-            let cleaned_content = clean_command_tags(&content, tag_regexes);
-            let cleaned_content = cleaned_content.replace("\\\n", "\n");
-            let images = msg_value
-                .get("content")
-                .and_then(|c| c.as_array())
-                .map(|arr| extract_images(arr))
-                .unwrap_or_default();
-            // Push when there is text OR an image-only message (Zero Data Loss):
-            // a user who pastes a screenshot with no text must not vanish.
-            if !cleaned_content.trim().is_empty() || !images.is_empty() {
-                let message = Message::user(cleaned_content).with_images(images);
-                let message = attach_common_fields(message, timestamp, uuid, parent_uuid);
-                let message = maybe_attach_raw(message, value, include_raw);
-                messages.push(message);
-            }
+    if let Some(msg_value) = value.get("message")
+        && let Ok(msg) = serde_json::from_value::<JsonlMessage>(msg_value.clone())
+    {
+        let content = extract_text_content(&msg.content);
+        let cleaned_content = clean_command_tags(&content, tag_regexes);
+        let cleaned_content = cleaned_content.replace("\\\n", "\n");
+        let images = msg_value
+            .get("content")
+            .and_then(|c| c.as_array())
+            .map(|arr| extract_images(arr))
+            .unwrap_or_default();
+        // Push when there is text OR an image-only message (Zero Data Loss):
+        // a user who pastes a screenshot with no text must not vanish.
+        if !cleaned_content.trim().is_empty() || !images.is_empty() {
+            let message = Message::user(cleaned_content).with_images(images);
+            let message = attach_common_fields(message, timestamp, uuid, parent_uuid);
+            let message = maybe_attach_raw(message, value, include_raw);
+            messages.push(message);
         }
     }
 }
@@ -369,52 +369,52 @@ fn handle_assistant_entry(
     messages: &mut Vec<Message>,
 ) {
     // Deserialize the message field using existing types
-    if let Some(msg_value) = value.get("message") {
-        if let Ok(msg) = serde_json::from_value::<JsonlMessage>(msg_value.clone()) {
-            let (content, tool_calls, thinking_text) = extract_assistant_content(&msg.content);
-            let tool_call_count = tool_calls.iter().map(|tc| tc.count).sum::<usize>();
-            *total_tool_calls += tool_call_count;
+    if let Some(msg_value) = value.get("message")
+        && let Ok(msg) = serde_json::from_value::<JsonlMessage>(msg_value.clone())
+    {
+        let (content, tool_calls, thinking_text) = extract_assistant_content(&msg.content);
+        let tool_call_count = tool_calls.iter().map(|tc| tc.count).sum::<usize>();
+        *total_tool_calls += tool_call_count;
 
-            let has_content = !content.trim().is_empty();
-            let has_tools = !tool_calls.is_empty();
-            let has_thinking = thinking_text.is_some();
+        let has_content = !content.trim().is_empty();
+        let has_tools = !tool_calls.is_empty();
+        let has_thinking = thinking_text.is_some();
 
-            // If this message has ONLY thinking (no content, no tools),
-            // store the thinking for the next assistant message
-            if !has_content && !has_tools && has_thinking {
-                *pending_thinking = thinking_text;
-                return;
-            }
-
-            // Skip completely empty assistant messages
-            if !has_content && !has_tools && !has_thinking && pending_thinking.is_none() {
-                return;
-            }
-
-            // Determine role: tool-only -> ToolUse, otherwise Assistant
-            let mut message = if !has_content && has_tools {
-                Message::tool_use(content)
-            } else {
-                Message::assistant(content)
-            };
-
-            message = attach_common_fields(message, timestamp, uuid, parent_uuid);
-            if has_tools {
-                if let Some(first_tool) = tool_calls.first() {
-                    message = message.with_category(categorize_tool(&first_tool.name));
-                }
-                message = message.with_tools(tool_calls);
-            }
-            // Attach thinking: prefer pending (from previous thinking-only message),
-            // fall back to this message's own thinking
-            if let Some(thinking) = pending_thinking.take() {
-                message = message.with_thinking(thinking);
-            } else if let Some(thinking) = thinking_text {
-                message = message.with_thinking(thinking);
-            }
-            let message = maybe_attach_raw(message, value, include_raw);
-            messages.push(message);
+        // If this message has ONLY thinking (no content, no tools),
+        // store the thinking for the next assistant message
+        if !has_content && !has_tools && has_thinking {
+            *pending_thinking = thinking_text;
+            return;
         }
+
+        // Skip completely empty assistant messages
+        if !has_content && !has_tools && !has_thinking && pending_thinking.is_none() {
+            return;
+        }
+
+        // Determine role: tool-only -> ToolUse, otherwise Assistant
+        let mut message = if !has_content && has_tools {
+            Message::tool_use(content)
+        } else {
+            Message::assistant(content)
+        };
+
+        message = attach_common_fields(message, timestamp, uuid, parent_uuid);
+        if has_tools {
+            if let Some(first_tool) = tool_calls.first() {
+                message = message.with_category(categorize_tool(&first_tool.name));
+            }
+            message = message.with_tools(tool_calls);
+        }
+        // Attach thinking: prefer pending (from previous thinking-only message),
+        // fall back to this message's own thinking
+        if let Some(thinking) = pending_thinking.take() {
+            message = message.with_thinking(thinking);
+        } else if let Some(thinking) = thinking_text {
+            message = message.with_thinking(thinking);
+        }
+        let message = maybe_attach_raw(message, value, include_raw);
+        messages.push(message);
     }
 }
 

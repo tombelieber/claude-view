@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MIN_PANE_H, MIN_PANE_W, computeMaxVisibleCols } from '../use-auto-layout'
+import { computeMaxVisibleCols, MIN_PANE_H, MIN_PANE_W } from '../use-auto-layout'
 
 describe('computeMaxVisibleCols — viewport breakpoints (spec compliance)', () => {
   // Spec: "4 sessions on 1440px laptop: 2 visible + 2 tabbed"

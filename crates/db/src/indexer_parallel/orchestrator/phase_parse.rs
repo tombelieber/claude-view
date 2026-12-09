@@ -86,26 +86,23 @@ where
                 .unwrap_or(0);
 
             // 2a. If session is archived, skip re-indexing entirely.
-            if let Some((_, _, _, archived_at)) = existing_map.get(&session_id) {
-                if archived_at.is_some() {
-                    skipped.fetch_add(1, Ordering::Relaxed);
-                    return Ok((None, session_id));
-                }
+            if let Some((_, _, _, archived_at)) = existing_map.get(&session_id)
+                && archived_at.is_some()
+            {
+                skipped.fetch_add(1, Ordering::Relaxed);
+                return Ok((None, session_id));
             }
 
             // 2b. Check staleness against DB (force_search_reindex bypasses)
-            if !force_reindex {
-                if let Some((Some(stored_size), Some(stored_mtime), pv, _)) =
+            if !force_reindex
+                && let Some((Some(stored_size), Some(stored_mtime), pv, _)) =
                     existing_map.get(&session_id)
-                {
-                    if *stored_size == current_size
-                        && *stored_mtime == current_mtime
-                        && *pv >= CURRENT_PARSE_VERSION
-                    {
-                        skipped.fetch_add(1, Ordering::Relaxed);
-                        return Ok((None, session_id));
-                    }
-                }
+                && *stored_size == current_size
+                && *stored_mtime == current_mtime
+                && *pv >= CURRENT_PARSE_VERSION
+            {
+                skipped.fetch_add(1, Ordering::Relaxed);
+                return Ok((None, session_id));
             }
 
             // 3. Parse the JSONL file (blocking I/O in spawn_blocking)

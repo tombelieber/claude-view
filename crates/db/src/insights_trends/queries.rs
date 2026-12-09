@@ -52,7 +52,7 @@ impl Database {
             value_expr = value_expr
         );
 
-        let rows: Vec<(String, f64)> = sqlx::query_as(&sql)
+        let rows: Vec<(String, f64)> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
             .bind(from)
             .bind(to)
             .fetch_all(self.pool())
@@ -115,7 +115,7 @@ impl Database {
             group_by = group_by
         );
 
-        let rows: Vec<(String, f64, f64, f64)> = sqlx::query_as(&sql)
+        let rows: Vec<(String, f64, f64, f64)> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
             .bind(from)
             .bind(to)
             .fetch_all(self.pool())

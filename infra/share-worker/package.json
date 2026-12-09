@@ -9,12 +9,12 @@
   },
   "devDependencies": {
     "@cloudflare/unenv-preset": "^2.14.0",
-    "@cloudflare/workers-types": "^4.20260301.1",
-    "typescript": "~5.9.3",
-    "wrangler": "^4.69.0"
+    "@cloudflare/workers-types": "^5.20261208.1",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.172.1"
   },
   "dependencies": {
     "jose": "^5.10.0",
-    "@sentry/cloudflare": "^8.0.0"
+    "@sentry/cloudflare": "^11.25.0"
   }
 }

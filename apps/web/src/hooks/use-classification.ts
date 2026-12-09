@@ -10,11 +10,11 @@ import type {
 
 // Re-export generated types for consumers
 export type {
-  ClassifyProgressInfo,
-  ClassifyLastRun,
-  ClassifyStatusResponse,
-  ClassifyResponse,
   CancelResponse,
+  ClassifyLastRun,
+  ClassifyProgressInfo,
+  ClassifyResponse,
+  ClassifyStatusResponse,
 }
 
 // Alias for backward compat — components reference ClassifyProgress
@@ -203,15 +203,15 @@ export function useClassification(): UseClassificationResult {
           await fetchStatus()
           connectStream()
           return data
-        } else if (res.status === 409) {
+        }
+        if (res.status === 409) {
           setError('A classification job is already running')
           return null
-        } else {
-          const errorData = await res.json().catch(() => ({ error: 'Unknown error' }))
-          const message = errorData.details || errorData.error || `Request failed: ${res.status}`
-          setError(message)
-          return null
         }
+        const errorData = await res.json().catch(() => ({ error: 'Unknown error' }))
+        const message = errorData.details || errorData.error || `Request failed: ${res.status}`
+        setError(message)
+        return null
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Failed to start classification'
         setError(msg)
@@ -233,11 +233,10 @@ export function useClassification(): UseClassificationResult {
       if (res.ok) {
         await fetchStatus()
         return true
-      } else {
-        const errorData = await res.json().catch(() => ({ error: 'Unknown error' }))
-        setError(errorData.details || errorData.error || 'Failed to cancel')
-        return false
       }
+      const errorData = await res.json().catch(() => ({ error: 'Unknown error' }))
+      setError(errorData.details || errorData.error || 'Failed to cancel')
+      return false
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to cancel classification'
       setError(msg)

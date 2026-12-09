@@ -1,4 +1,4 @@
-import { type LiveSession, formatUsd } from '@claude-view/shared'
+import { formatUsd, type LiveSession } from '@claude-view/shared'
 import { FileText } from 'lucide-react-native'
 import { ScrollView } from 'react-native'
 import { Separator, Sheet, Text, XStack, YStack } from 'tamagui'
@@ -106,15 +106,7 @@ function InfoItem({ label, value }: { label: string; value: string }) {
   )
 }
 
-function CostRow({
-  label,
-  value,
-  bold,
-}: {
-  label: string
-  value: number
-  bold?: boolean
-}) {
+function CostRow({ label, value, bold }: { label: string; value: number; bold?: boolean }) {
   return (
     <XStack justify="space-between" py="$1">
       <Text color={bold ? '$gray50' : '$gray400'} fontSize="$sm" fontWeight={bold ? '600' : '400'}>

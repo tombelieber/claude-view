@@ -393,7 +393,7 @@ async fn test_correlate_session_aggregates_multiple_commits() {
         .expect("git rev-parse");
     let hash2 = String::from_utf8_lossy(&output.stdout).trim().to_string();
 
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let dir_str = repo_path.to_str().unwrap();
 
     crate::test_support::SessionSeedBuilder::new("sess-1")
@@ -503,7 +503,7 @@ async fn test_correlate_session_idempotent_loc_stats() {
         .expect("git rev-parse");
     let commit_hash = String::from_utf8_lossy(&output.stdout).trim().to_string();
 
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let dir_str = repo_path.to_str().unwrap();
 
     crate::test_support::SessionSeedBuilder::new("sess-1")
@@ -714,7 +714,7 @@ async fn test_run_git_sync_deduplicates_repos() {
         .expect("git commit");
 
     let dir_str = repo_path.to_str().unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
 
     seed_git_session(
         &db,
@@ -801,7 +801,7 @@ async fn test_phase_f_git_sync_extracts_loc_stats() {
         .output()
         .expect("git commit");
 
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let dir_str = repo_path.to_str().unwrap();
 
     seed_git_session(
@@ -867,7 +867,7 @@ async fn test_run_git_sync_idempotent() {
         .expect("git commit");
 
     let dir_str = repo_path.to_str().unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
 
     seed_git_session(
         &db,

@@ -111,6 +111,10 @@ pub async fn list_claude_home(
 
 #[cfg(test)]
 mod tests {
+    mod test_env {
+        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../test_env.rs"));
+    }
+
     use super::*;
     use crate::routes::workflows::router;
     use axum::{
@@ -119,36 +123,9 @@ mod tests {
         Router,
     };
     use claude_view_db::Database;
-    use serial_test::serial;
-    use std::ffi::OsString;
     use std::fs;
     use tempfile::TempDir;
     use tower::ServiceExt;
-
-    /// Scopes a `CLAUDE_HOME` override to a fixture dir, restoring the prior
-    /// value on drop. Tests touching the process env must be `#[serial]`.
-    struct EnvGuard {
-        key: &'static str,
-        old: Option<OsString>,
-    }
-
-    impl EnvGuard {
-        fn set(key: &'static str, value: &std::path::Path) -> Self {
-            let old = std::env::var_os(key);
-            std::env::set_var(key, value);
-            Self { key, old }
-        }
-    }
-
-    impl Drop for EnvGuard {
-        fn drop(&mut self) {
-            if let Some(old) = self.old.as_ref() {
-                std::env::set_var(self.key, old);
-            } else {
-                std::env::remove_var(self.key);
-            }
-        }
-    }
 
     async fn test_db() -> Database {
         Database::new_in_memory().await.expect("in-memory DB")
@@ -182,12 +159,15 @@ mod tests {
     }
 
     #[tokio::test]
-    #[serial]
     async fn test_list_workflow_runs_uses_claude_home_fixture() {
-        let tmp = TempDir::new().unwrap();
-        let _env = EnvGuard::set("CLAUDE_HOME", tmp.path());
+        if let Some(mut command) = test_env::command() {
+            let fixture = TempDir::new().unwrap();
+            command.env("CLAUDE_HOME", fixture.path());
+            test_env::run(command);
+            return;
+        }
+        let tmp = std::path::PathBuf::from(std::env::var_os("CLAUDE_HOME").unwrap());
         let workflows = tmp
-            .path()
             .join("projects")
             .join("proj-route")
             .join("sess-route")
@@ -210,15 +190,15 @@ mod tests {
     }
 
     #[tokio::test]
-    #[serial]
     async fn test_get_workflow_run_and_agent_detail_routes() {
-        let tmp = TempDir::new().unwrap();
-        let _env = EnvGuard::set("CLAUDE_HOME", tmp.path());
-        let session_dir = tmp
-            .path()
-            .join("projects")
-            .join("proj-route")
-            .join("sess-route");
+        if let Some(mut command) = test_env::command() {
+            let fixture = TempDir::new().unwrap();
+            command.env("CLAUDE_HOME", fixture.path());
+            test_env::run(command);
+            return;
+        }
+        let tmp = std::path::PathBuf::from(std::env::var_os("CLAUDE_HOME").unwrap());
+        let session_dir = tmp.join("projects").join("proj-route").join("sess-route");
         let workflows = session_dir.join("workflows");
         let run_dir = session_dir
             .join("subagents")
@@ -277,10 +257,13 @@ mod tests {
     }
 
     #[tokio::test]
-    #[serial]
     async fn test_run_detail_missing_returns_404() {
-        let tmp = TempDir::new().unwrap();
-        let _env = EnvGuard::set("CLAUDE_HOME", tmp.path());
+        if let Some(mut command) = test_env::command() {
+            let fixture = TempDir::new().unwrap();
+            command.env("CLAUDE_HOME", fixture.path());
+            test_env::run(command);
+            return;
+        }
         let app = build_app().await;
         let (status, _) = do_request(
             app,
@@ -293,10 +276,13 @@ mod tests {
     }
 
     #[tokio::test]
-    #[serial]
     async fn test_run_detail_invalid_run_id_returns_400() {
-        let tmp = TempDir::new().unwrap();
-        let _env = EnvGuard::set("CLAUDE_HOME", tmp.path());
+        if let Some(mut command) = test_env::command() {
+            let fixture = TempDir::new().unwrap();
+            command.env("CLAUDE_HOME", fixture.path());
+            test_env::run(command);
+            return;
+        }
         let app = build_app().await;
         // `badid` lacks the required `wf_` prefix -> identifier rejected.
         let (status, _) =
@@ -305,10 +291,13 @@ mod tests {
     }
 
     #[tokio::test]
-    #[serial]
     async fn test_agent_detail_missing_returns_404() {
-        let tmp = TempDir::new().unwrap();
-        let _env = EnvGuard::set("CLAUDE_HOME", tmp.path());
+        if let Some(mut command) = test_env::command() {
+            let fixture = TempDir::new().unwrap();
+            command.env("CLAUDE_HOME", fixture.path());
+            test_env::run(command);
+            return;
+        }
         let app = build_app().await;
         let (status, _) = do_request(
             app,
@@ -321,18 +310,22 @@ mod tests {
     }
 
     #[tokio::test]
-    #[serial]
     async fn test_claude_home_route_hides_sensitive_previews() {
-        let tmp = TempDir::new().unwrap();
-        let _env = EnvGuard::set("CLAUDE_HOME", tmp.path());
-        fs::create_dir_all(tmp.path().join("session-env").join("sess")).unwrap();
+        if let Some(mut command) = test_env::command() {
+            let fixture = TempDir::new().unwrap();
+            command.env("CLAUDE_HOME", fixture.path());
+            test_env::run(command);
+            return;
+        }
+        let tmp = std::path::PathBuf::from(std::env::var_os("CLAUDE_HOME").unwrap());
+        fs::create_dir_all(tmp.join("session-env").join("sess")).unwrap();
         fs::write(
-            tmp.path().join("session-env").join("sess").join("env.json"),
+            tmp.join("session-env").join("sess").join("env.json"),
             r#"{"TOKEN":"secret"}"#,
         )
         .unwrap();
-        fs::create_dir_all(tmp.path().join("hooks")).unwrap();
-        fs::write(tmp.path().join("hooks").join("stop.sh"), "echo stop").unwrap();
+        fs::create_dir_all(tmp.join("hooks")).unwrap();
+        fs::write(tmp.join("hooks").join("stop.sh"), "echo stop").unwrap();
 
         let app = build_app().await;
         let (status, body) = do_request(app, Method::GET, "/api/claude-home", None).await;

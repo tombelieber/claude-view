@@ -304,11 +304,11 @@ fn extract_content(content: Option<&Value>) -> Extracted {
             for block in items {
                 match block.get("type").and_then(Value::as_str) {
                     Some("text") => {
-                        if let Some(t) = block.get("text").and_then(Value::as_str) {
-                            if !t.trim().is_empty() {
-                                ex.segments.push(blocks::text_segment(t.to_string()));
-                                text_parts.push(t);
-                            }
+                        if let Some(t) = block.get("text").and_then(Value::as_str)
+                            && !t.trim().is_empty()
+                        {
+                            ex.segments.push(blocks::text_segment(t.to_string()));
+                            text_parts.push(t);
                         }
                     }
                     // Dual dialect: `reasoning` carries `text`, `thinking`

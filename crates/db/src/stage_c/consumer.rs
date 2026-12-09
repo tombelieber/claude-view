@@ -14,7 +14,6 @@
 //! up. Upstream producers (indexer-v2, live-tail) log + drop on error
 //! — they do not block their ingest loop on Stage C's slowness.
 
-use chrono::{DateTime, TimeZone, Utc};
 use claude_view_stats_rollup::stats_core::{
     upsert_daily_branch_stats, upsert_daily_global_stats, upsert_daily_model_stats,
     upsert_daily_project_stats, upsert_monthly_branch_stats, upsert_monthly_global_stats,
@@ -107,32 +106,37 @@ pub async fn apply_stats_delta(pool: &SqlitePool, delta: &StatsDelta) -> Result<
 /// Exposed publicly so `rebuild.rs` and future drift-healer paths can
 /// share the resolution without duplicating it.
 pub fn resolve_observation_ts(delta: &StatsDelta) -> i64 {
-    if let Some(iso) = delta.stats.last_message_at.as_deref() {
-        if let Some(t) = parse_iso8601(iso) {
-            return t;
-        }
+    if let Some(iso) = delta.stats.last_message_at.as_deref()
+        && let Some(t) = parse_iso8601(iso)
+    {
+        return t;
     }
-    if let Some(iso) = delta.stats.first_message_at.as_deref() {
-        if let Some(t) = parse_iso8601(iso) {
-            return t;
-        }
+    if let Some(iso) = delta.stats.first_message_at.as_deref()
+        && let Some(t) = parse_iso8601(iso)
+    {
+        return t;
     }
     if delta.source_mtime > 0 {
         return delta.source_mtime;
     }
-    Utc::now().timestamp()
+    jiff::Timestamp::now().as_second()
 }
 
 fn parse_iso8601(iso: &str) -> Option<i64> {
-    DateTime::parse_from_rfc3339(iso)
+    iso.parse::<jiff::Timestamp>()
         .ok()
-        .map(|dt| dt.with_timezone(&Utc).timestamp())
+        .map(|dt| dt.as_second())
         .or_else(|| {
             // Some sessions store `YYYY-MM-DDTHH:MM:SS` without tz —
             // treat as UTC.
-            chrono::NaiveDateTime::parse_from_str(iso, "%Y-%m-%dT%H:%M:%S")
+            jiff::civil::DateTime::strptime("%Y-%m-%dT%H:%M:%S", iso)
                 .ok()
-                .map(|ndt| Utc.from_utc_datetime(&ndt).timestamp())
+                .map(|ndt| {
+                    jiff::tz::TimeZone::UTC
+                        .to_timestamp(ndt)
+                        .unwrap()
+                        .as_second()
+                })
         })
 }
 
@@ -416,7 +420,7 @@ mod tests {
     async fn setup_test_pool() -> SqlitePool {
         let pool = SqlitePool::connect("sqlite::memory:").await.unwrap();
         for sql in claude_view_stats_rollup::stats_core::migrations::STATEMENTS {
-            sqlx::raw_sql(sql).execute(&pool).await.unwrap();
+            sqlx::raw_sql(*sql).execute(&pool).await.unwrap();
         }
         pool
     }
@@ -463,13 +467,11 @@ mod tests {
 
         // Daily global row should exist for 2026-04-19 midnight UTC.
         let midnight_unix = {
-            use chrono::NaiveDate;
-            NaiveDate::from_ymd_opt(2026, 4, 19)
+            jiff::civil::datetime(2026, 4, 19, 0, 0, 0, 0)
+                .to_zoned_datetime(jiff::tz::TimeZone::UTC)
                 .unwrap()
-                .and_hms_opt(0, 0, 0)
-                .unwrap()
-                .and_utc()
                 .timestamp()
+                .as_second()
         };
         let rows = select_range_daily_global_stats(&pool, midnight_unix, midnight_unix + 1)
             .await
@@ -501,13 +503,11 @@ mod tests {
 
         // Use midnight directly to avoid tz drift.
         let midnight_unix = {
-            use chrono::NaiveDate;
-            NaiveDate::from_ymd_opt(2026, 4, 19)
+            jiff::civil::datetime(2026, 4, 19, 0, 0, 0, 0)
+                .to_zoned_datetime(jiff::tz::TimeZone::UTC)
                 .unwrap()
-                .and_hms_opt(0, 0, 0)
-                .unwrap()
-                .and_utc()
                 .timestamp()
+                .as_second()
         };
         let rows = select_range_daily_global_stats(&pool, midnight_unix, midnight_unix + 1)
             .await

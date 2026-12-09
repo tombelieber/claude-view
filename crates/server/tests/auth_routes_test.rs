@@ -3,8 +3,11 @@
 //!
 //! Uses tower::ServiceExt::oneshot against a freshly-built Axum app so we
 //! exercise the real router, the real state, and the real file writes —
-//! all against a temp CLAUDE_VIEW_DATA_DIR. Marked #[serial] because
 //! CLAUDE_VIEW_DATA_DIR is a process-global env var.
+
+mod test_env {
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../test_env.rs"));
+}
 
 use axum::{
     body::Body,
@@ -13,12 +16,10 @@ use axum::{
 use claude_view_db::Database;
 use claude_view_server::create_app;
 use serde_json::json;
-use serial_test::serial;
 use tempfile::tempdir;
 use tower::ServiceExt;
 
-async fn build_app_in(dir: &tempfile::TempDir) -> axum::Router {
-    std::env::set_var("CLAUDE_VIEW_DATA_DIR", dir.path());
+async fn build_app_in() -> axum::Router {
     let db = Database::new_in_memory().await.unwrap();
     create_app(db)
 }
@@ -39,10 +40,15 @@ fn jwt_for(user_id: &str, expires_in: u64) -> String {
 }
 
 #[tokio::test]
-#[serial]
 async fn post_session_persists_and_status_reflects() {
-    let dir = tempdir().unwrap();
-    let app = build_app_in(&dir).await;
+    if let Some(mut command) = test_env::command() {
+        let fixture = tempdir().unwrap();
+        command.env("CLAUDE_VIEW_DATA_DIR", fixture.path());
+        test_env::run(command);
+        return;
+    }
+    let dir = std::path::PathBuf::from(std::env::var_os("CLAUDE_VIEW_DATA_DIR").unwrap());
+    let app = build_app_in().await;
 
     let body = json!({
         "access_token": jwt_for("u-abc", 3600),
@@ -82,14 +88,19 @@ async fn post_session_persists_and_status_reflects() {
     assert_eq!(json["authenticated"], true);
     assert_eq!(json["user_id"], "u-abc");
     assert_eq!(json["email"], "abc@example.com");
-    assert!(dir.path().join("auth-session.json").exists());
+    assert!(dir.join("auth-session.json").exists());
 }
 
 #[tokio::test]
-#[serial]
 async fn delete_session_clears_state_and_file() {
-    let dir = tempdir().unwrap();
-    let app = build_app_in(&dir).await;
+    if let Some(mut command) = test_env::command() {
+        let fixture = tempdir().unwrap();
+        command.env("CLAUDE_VIEW_DATA_DIR", fixture.path());
+        test_env::run(command);
+        return;
+    }
+    let dir = std::path::PathBuf::from(std::env::var_os("CLAUDE_VIEW_DATA_DIR").unwrap());
+    let app = build_app_in().await;
 
     let body = json!({
         "access_token": jwt_for("u-del", 3600),
@@ -122,7 +133,7 @@ async fn delete_session_clears_state_and_file() {
         .await
         .unwrap();
     assert_eq!(resp.status(), StatusCode::NO_CONTENT);
-    assert!(!dir.path().join("auth-session.json").exists());
+    assert!(!dir.join("auth-session.json").exists());
 
     let resp = app
         .oneshot(
@@ -141,10 +152,14 @@ async fn delete_session_clears_state_and_file() {
 }
 
 #[tokio::test]
-#[serial]
 async fn status_without_session_returns_authenticated_false() {
-    let dir = tempdir().unwrap();
-    let app = build_app_in(&dir).await;
+    if let Some(mut command) = test_env::command() {
+        let fixture = tempdir().unwrap();
+        command.env("CLAUDE_VIEW_DATA_DIR", fixture.path());
+        test_env::run(command);
+        return;
+    }
+    let app = build_app_in().await;
     let resp = app
         .oneshot(
             Request::builder()
@@ -163,10 +178,14 @@ async fn status_without_session_returns_authenticated_false() {
 }
 
 #[tokio::test]
-#[serial]
 async fn post_session_rejects_malformed_body() {
-    let dir = tempdir().unwrap();
-    let app = build_app_in(&dir).await;
+    if let Some(mut command) = test_env::command() {
+        let fixture = tempdir().unwrap();
+        command.env("CLAUDE_VIEW_DATA_DIR", fixture.path());
+        test_env::run(command);
+        return;
+    }
+    let app = build_app_in().await;
     let resp = app
         .oneshot(
             Request::builder()

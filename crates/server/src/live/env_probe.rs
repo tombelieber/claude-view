@@ -229,54 +229,65 @@ mod tests {
         assert_eq!(env.pane_id, expected_pane);
     }
 
-    // End-to-end integration: spawn a real user-named tmux session (NOT cv-*),
-    // read the pane's shell PID, probe its env, resolve pane_id to session name
-    // through RealTmux, and assert the round trip matches. This is the full
-    // discovery path for user-spawned tmux sessions exercised in a single test.
-    //
-    // Requires: tmux binary on PATH. Skips otherwise.
+    // Exercise the user-spawned session discovery path on a dedicated tmux server.
     #[test]
     fn integration_user_spawned_tmux_round_trip() {
         use crate::routes::cli_sessions::tmux::{RealTmux, TmuxCommand};
-        use std::process::Command;
 
-        let real = RealTmux;
-        if !real.is_available() {
+        if !RealTmux.is_available() {
             eprintln!("SKIP: tmux not available");
             return;
         }
 
-        // Unique name so parallel test runs don't collide. Intentionally NOT
-        // cv-prefixed to exercise the user-spawned path.
-        let test_name = format!("envprobe-poc-{}", std::process::id());
+        let fixture = tempfile::tempdir().unwrap();
+        let socket = fixture.path().join("tmux.sock");
+        let tmux = || {
+            let mut command = Command::new("tmux");
+            command.arg("-S").arg(&socket);
+            command
+        };
+        // Run a user binary in the pane so macOS can read its environment.
+        // The client waits on the fixture server until that server is stopped.
+        let name = "envprobe-poc";
+        let status = tmux()
+            .args([
+                "-f",
+                "/dev/null",
+                "new-session",
+                "-d",
+                "-s",
+                name,
+                "tmux",
+                "-S",
+            ])
+            .arg(&socket)
+            .args(["wait-for", "envprobe-release"])
+            .status()
+            .unwrap();
+        assert!(status.success(), "could not start test tmux server");
 
-        // Create a bare session (default shell, no command override) so the
-        // pane runs the user's $SHELL — a user binary that `ps eww` can
-        // introspect reliably on macOS.
-        let created = Command::new("tmux")
-            .args(["new-session", "-d", "-s", &test_name])
-            .status();
-        if !matches!(created, Ok(s) if s.success()) {
-            eprintln!("SKIP: could not create test tmux session");
-            return;
-        }
-
-        // Teardown guard — always kill the session even if an assertion fails.
-        struct Cleanup(String);
-        impl Drop for Cleanup {
+        struct Cleanup<'a>(&'a std::path::Path);
+        impl Drop for Cleanup<'_> {
             fn drop(&mut self) {
                 let _ = Command::new("tmux")
-                    .args(["kill-session", "-t", &self.0])
+                    .arg("-S")
+                    .arg(self.0)
+                    .arg("kill-server")
                     .status();
             }
         }
-        let _cleanup = Cleanup(test_name.clone());
+        let _cleanup = Cleanup(&socket);
 
-        // Ask tmux for the pane's shell PID — this is the process we will
-        // probe. We do NOT care what pane_pid is semantically; we just need
-        // a live PID inside this tmux session.
-        let pane_pid = real.pane_pid(&test_name).expect("pane_pid should exist");
-        assert!(pane_pid > 0, "pane_pid should be non-zero");
+        let output = tmux()
+            .args(["list-panes", "-t", name, "-F", "#{pane_pid}"])
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        let pane_pid: u32 = String::from_utf8(output.stdout)
+            .unwrap()
+            .trim()
+            .parse()
+            .unwrap();
 
         // Probe env. This is the core of the feature: starting from any PID
         // running inside a tmux pane, we recover the tmux binding.
@@ -286,29 +297,15 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(50));
             env = read_tmux_env(pane_pid);
         }
-        let env = env.unwrap_or_else(|| {
-            panic!(
-                "read_tmux_env returned None for pane_pid {pane_pid} \
-                 of tmux session '{test_name}' — the env-probe approach is broken"
-            )
-        });
-        assert!(
-            env.pane_id.starts_with('%'),
-            "pane_id should start with '%', got {:?}",
-            env.pane_id
-        );
+        let env = env.expect("tmux pane process should expose its binding");
+        assert_eq!(std::path::Path::new(&env.socket), socket);
+        assert!(env.pane_id.starts_with('%'));
 
-        // Resolve pane_id back to the session name. This closes the loop:
-        // (PID) → (pane_id via env) → (session name via tmux) → attach target.
-        let resolved = real
-            .pane_to_session_name(&env.pane_id)
-            .unwrap_or_else(|| panic!("pane_to_session_name returned None for {}", env.pane_id));
-
-        assert_eq!(
-            resolved, test_name,
-            "round-trip mismatch: probed env from pane_pid={pane_pid}, \
-             got pane_id={}, resolved to session name {:?}, expected {:?}",
-            env.pane_id, resolved, test_name
-        );
+        let output = tmux()
+            .args(["display-message", "-t", &env.pane_id, "-p", "#S"])
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        assert_eq!(String::from_utf8(output.stdout).unwrap().trim(), name);
     }
 }

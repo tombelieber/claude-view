@@ -4,7 +4,9 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-const rootPkg = JSON.parse(readFileSync(path.resolve(__dirname, '../../package.json'), 'utf-8'))
+const rootPkg = JSON.parse(
+  readFileSync(path.resolve(import.meta.dirname, '../../package.json'), 'utf-8'),
+)
 
 const rustPort = process.env.CLAUDE_VIEW_PORT ?? '47892'
 const sidecarPort = process.env.SIDECAR_PORT ?? '3001'
@@ -17,7 +19,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': path.resolve(import.meta.dirname, './src'),
     },
   },
   server: {

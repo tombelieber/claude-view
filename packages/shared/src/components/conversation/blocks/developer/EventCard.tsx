@@ -1,8 +1,8 @@
 import { type ReactNode, useState } from 'react'
 import { useDeveloperTools } from '../../../../contexts/DeveloperToolsContext'
 import { cn } from '../../../../utils/cn'
-import { SimpleJsonView } from './SimpleJsonView'
 import { useJsonMode } from './json-mode-context'
+import { SimpleJsonView } from './SimpleJsonView'
 
 /**
  * Shared card wrapper for all developer-mode event blocks.

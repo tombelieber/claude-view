@@ -3,7 +3,7 @@ import { Virtuoso } from 'react-virtuoso'
 import type { WorkflowAgentDetail } from '../../types/generated/WorkflowAgentDetail'
 import type { WorkflowAgentEvent } from '../../types/generated/WorkflowAgentEvent'
 import type { WorkflowRunDetail } from '../../types/generated/WorkflowRunDetail'
-import { VIRTUALIZE_THRESHOLD, formatDate } from './run-detail-format'
+import { formatDate, VIRTUALIZE_THRESHOLD } from './run-detail-format'
 
 function EventCard({ event }: { event: WorkflowAgentEvent }) {
   return (

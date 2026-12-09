@@ -6,8 +6,8 @@
  */
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
-import { ConversationActionsProvider } from '../../../contexts/conversation-actions-context'
 import type { ConversationActions } from '../../../contexts/conversation-actions-context'
+import { ConversationActionsProvider } from '../../../contexts/conversation-actions-context'
 import {
   interactionBlocks,
   noticeBlocks,
@@ -23,14 +23,14 @@ import { ChatProgressBlock } from './chat/ProgressBlock'
 import { ChatSystemBlock } from './chat/SystemBlock'
 import { ChatTeamTranscriptBlock } from './chat/TeamTranscriptBlock'
 import { ChatTurnBoundary } from './chat/TurnBoundary'
+import { DefaultExpandedProvider } from './developer/default-expanded-context'
 import { DevInteractionBlock } from './developer/InteractionBlock'
+import { JsonModeProvider } from './developer/json-mode-context'
 import { DevNoticeBlock } from './developer/NoticeBlock'
 import { DevProgressBlock } from './developer/ProgressBlock'
 import { DevSystemBlock } from './developer/SystemBlock'
 import { DevTeamTranscriptBlock } from './developer/TeamTranscriptBlock'
 import { DevTurnBoundary } from './developer/TurnBoundary'
-import { DefaultExpandedProvider } from './developer/default-expanded-context'
-import { JsonModeProvider } from './developer/json-mode-context'
 
 // ── Shared helpers ──────────────────────────────────────────────────────────
 
@@ -398,7 +398,10 @@ export const AllBlocks: Story = {
 function SystemGalleryRow({
   label,
   fixture,
-}: { label: string; fixture: typeof systemBlocks.taskStarted }) {
+}: {
+  label: string
+  fixture: typeof systemBlocks.taskStarted
+}) {
   const devFixture =
     devSystemBlocks[
       (label.charAt(0).toLowerCase() + label.slice(1)) as keyof typeof devSystemBlocks

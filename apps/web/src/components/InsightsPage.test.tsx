@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { RouterProvider, createMemoryRouter } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { InsightsPage } from './InsightsPage'
 
@@ -76,7 +76,10 @@ vi.mock('./insights/PatternsTabs', () => ({
   PatternsTabs: ({
     activeTab,
     onTabChange,
-  }: { activeTab: string; onTabChange: (tab: string) => void }) => (
+  }: {
+    activeTab: string
+    onTabChange: (tab: string) => void
+  }) => (
     <div>
       <span data-testid="active-tab-value">{activeTab}</span>
       <button onClick={() => onTabChange('patterns')}>Tab patterns</button>
@@ -89,9 +92,9 @@ vi.mock('./insights/PatternsTabs', () => ({
 vi.mock('./insights/TrendsChart', () => ({
   TrendsChart: ({
     onGranularityChange,
-  }: { onGranularityChange: (value: 'day' | 'week' | 'month') => void }) => (
-    <button onClick={() => onGranularityChange('month')}>Set month granularity</button>
-  ),
+  }: {
+    onGranularityChange: (value: 'day' | 'week' | 'month') => void
+  }) => <button onClick={() => onGranularityChange('month')}>Set month granularity</button>,
 }))
 
 vi.mock('./insights/CategoryEvolutionChart', () => ({

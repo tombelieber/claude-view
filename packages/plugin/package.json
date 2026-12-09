@@ -8,7 +8,14 @@
     "claude-view-mcp": "./dist/index.js"
   },
   "main": "./dist/index.js",
-  "files": [".claude-plugin/", ".mcp.json", "skills/", "hooks/", "dist/", "README.md"],
+  "files": [
+    ".claude-plugin/",
+    ".mcp.json",
+    "skills/",
+    "hooks/",
+    "dist/",
+    "README.md"
+  ],
   "scripts": {
     "codegen": "bun run scripts/codegen-from-openapi.ts",
     "gen:skills": "bun run scripts/gen-skill-docs.ts",
@@ -24,8 +31,8 @@
     "zod": "^3.24"
   },
   "devDependencies": {
-    "typescript": "~5.9.3",
-    "@types/node": "^22.0.0"
+    "typescript": "^6.0.3",
+    "@types/node": "^26.6.11"
   },
   "engines": {
     "node": ">=18"
