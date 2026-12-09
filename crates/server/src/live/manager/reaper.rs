@@ -41,10 +41,10 @@ impl LiveSessionManager {
             };
 
             // Safety: refuse to reap a session whose PID is still alive.
-            if let Some(pid) = session.hook.pid {
-                if crate::live::process::is_pid_alive(pid) {
-                    return ReapResult::StillAlive;
-                }
+            if let Some(pid) = session.hook.pid
+                && crate::live::process::is_pid_alive(pid)
+            {
+                return ReapResult::StillAlive;
             }
 
             let transcript_path = if !session.jsonl.file_path.is_empty() {

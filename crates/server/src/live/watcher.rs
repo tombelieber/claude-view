@@ -251,7 +251,7 @@ pub fn initial_scan(projects_dir: &Path) -> Vec<PathBuf> {
     }
 
     // Sort by modification time, newest first
-    entries.sort_by(|a, b| b.1.cmp(&a.1));
+    entries.sort_by_key(|row| std::cmp::Reverse(row.1));
     entries.into_iter().map(|(p, _)| p).collect()
 }
 
@@ -276,7 +276,7 @@ pub fn initial_scan_all(projects_dirs: &[PathBuf]) -> Vec<PathBuf> {
         }
     }
 
-    entries.sort_by(|a, b| b.1.cmp(&a.1));
+    entries.sort_by_key(|entry| std::cmp::Reverse(entry.1));
     entries.into_iter().map(|(p, _)| p).collect()
 }
 

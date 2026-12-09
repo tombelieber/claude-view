@@ -22,21 +22,14 @@ function asRecord(v: unknown): Record<string, unknown> | null {
 
 // ─── normalizePermissionRequest ──────────────────────────────────
 
-export function normalizePermissionRequest(
-  data: unknown,
-): PermissionRequest | null {
+export function normalizePermissionRequest(data: unknown): PermissionRequest | null {
   if (!isNonNullObject(data)) return null
 
-  const requestId =
-    typeof data.requestId === 'string' ? data.requestId : null
-  const toolName =
-    typeof data.toolName === 'string' ? data.toolName : null
+  const requestId = typeof data.requestId === 'string' ? data.requestId : null
+  const toolName = typeof data.toolName === 'string' ? data.toolName : null
 
   if (!requestId || !toolName) {
-    console.error(
-      '[normalizePermissionRequest] Missing required fields',
-      data,
-    )
+    console.error('[normalizePermissionRequest] Missing required fields', data)
     return null
   }
 
@@ -45,23 +38,12 @@ export function normalizePermissionRequest(
     requestId,
     toolName,
     toolInput: asRecord(data.toolInput) ?? {},
-    toolUseID:
-      typeof data.toolUseID === 'string' ? data.toolUseID : '',
-    suggestions: Array.isArray(data.suggestions)
-      ? data.suggestions
-      : undefined,
-    decisionReason:
-      typeof data.decisionReason === 'string'
-        ? data.decisionReason
-        : undefined,
-    blockedPath:
-      typeof data.blockedPath === 'string'
-        ? data.blockedPath
-        : undefined,
-    agentID:
-      typeof data.agentID === 'string' ? data.agentID : undefined,
-    timeoutMs:
-      typeof data.timeoutMs === 'number' ? data.timeoutMs : 60000,
+    toolUseID: typeof data.toolUseID === 'string' ? data.toolUseID : '',
+    suggestions: Array.isArray(data.suggestions) ? data.suggestions : undefined,
+    decisionReason: typeof data.decisionReason === 'string' ? data.decisionReason : undefined,
+    blockedPath: typeof data.blockedPath === 'string' ? data.blockedPath : undefined,
+    agentID: typeof data.agentID === 'string' ? data.agentID : undefined,
+    timeoutMs: typeof data.timeoutMs === 'number' ? data.timeoutMs : 60000,
   }
 }
 
@@ -72,8 +54,7 @@ function normalizeOption(
 ): { label: string; description: string; markdown?: string } | null {
   if (!isNonNullObject(raw)) return null
   const label = typeof raw.label === 'string' ? raw.label : ''
-  const description =
-    typeof raw.description === 'string' ? raw.description : ''
+  const description = typeof raw.description === 'string' ? raw.description : ''
   const base: { label: string; description: string; markdown?: string } = {
     label,
     description,
@@ -94,31 +75,21 @@ function normalizeQuestionItem(raw: unknown): AskQuestion['questions'][number] {
           .map(normalizeOption)
           .filter(Boolean) as AskQuestion['questions'][number]['options'])
       : [],
-    multiSelect:
-      typeof d.multiSelect === 'boolean' ? d.multiSelect : false,
+    multiSelect: typeof d.multiSelect === 'boolean' ? d.multiSelect : false,
   }
 }
 
-export function normalizeAskQuestion(
-  data: unknown,
-): AskQuestion | null {
+export function normalizeAskQuestion(data: unknown): AskQuestion | null {
   if (!isNonNullObject(data)) return null
 
-  const requestId =
-    typeof data.requestId === 'string' ? data.requestId : null
+  const requestId = typeof data.requestId === 'string' ? data.requestId : null
   if (!requestId) {
-    console.error(
-      '[normalizeAskQuestion] Missing required fields',
-      data,
-    )
+    console.error('[normalizeAskQuestion] Missing required fields', data)
     return null
   }
 
   if (!Array.isArray(data.questions)) {
-    console.error(
-      '[normalizeAskQuestion] questions must be an array',
-      data,
-    )
+    console.error('[normalizeAskQuestion] questions must be an array', data)
     return null
   }
 
@@ -131,18 +102,12 @@ export function normalizeAskQuestion(
 
 // ─── normalizePlanApproval ───────────────────────────────────────
 
-export function normalizePlanApproval(
-  data: unknown,
-): PlanApproval | null {
+export function normalizePlanApproval(data: unknown): PlanApproval | null {
   if (!isNonNullObject(data)) return null
 
-  const requestId =
-    typeof data.requestId === 'string' ? data.requestId : null
+  const requestId = typeof data.requestId === 'string' ? data.requestId : null
   if (!requestId) {
-    console.error(
-      '[normalizePlanApproval] Missing required fields',
-      data,
-    )
+    console.error('[normalizePlanApproval] Missing required fields', data)
     return null
   }
 
@@ -155,23 +120,15 @@ export function normalizePlanApproval(
 
 // ─── normalizeElicitation ────────────────────────────────────────
 
-export function normalizeElicitation(
-  data: unknown,
-): Elicitation | null {
+export function normalizeElicitation(data: unknown): Elicitation | null {
   if (!isNonNullObject(data)) return null
 
-  const requestId =
-    typeof data.requestId === 'string' ? data.requestId : null
-  const toolName =
-    typeof data.toolName === 'string' ? data.toolName : null
-  const prompt =
-    typeof data.prompt === 'string' ? data.prompt : null
+  const requestId = typeof data.requestId === 'string' ? data.requestId : null
+  const toolName = typeof data.toolName === 'string' ? data.toolName : null
+  const prompt = typeof data.prompt === 'string' ? data.prompt : null
 
   if (!requestId || !toolName || !prompt) {
-    console.error(
-      '[normalizeElicitation] Missing required fields',
-      data,
-    )
+    console.error('[normalizeElicitation] Missing required fields', data)
     return null
   }
 

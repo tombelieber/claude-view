@@ -165,7 +165,7 @@ async fn test_system_endpoint_with_sessions() {
         .file_path("/tmp/sess1.jsonl")
         .preview("Test session")
         .message_count(5)
-        .modified_at(chrono::Utc::now().timestamp())
+        .modified_at(jiff::Timestamp::now().as_second())
         .size_bytes(1000)
         .seed(&db)
         .await
@@ -314,7 +314,7 @@ async fn test_reset_with_correct_confirmation() {
         .file_path("/tmp/sess1.jsonl")
         .preview("Test session")
         .message_count(5)
-        .modified_at(chrono::Utc::now().timestamp())
+        .modified_at(jiff::Timestamp::now().as_second())
         .size_bytes(1000)
         .seed(&db)
         .await

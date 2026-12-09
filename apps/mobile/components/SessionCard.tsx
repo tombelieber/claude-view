@@ -1,4 +1,4 @@
-import { type LiveSession, formatUsd } from '@claude-view/shared'
+import { formatUsd, type LiveSession } from '@claude-view/shared'
 import { FileText } from 'lucide-react-native'
 import { Pressable } from 'react-native'
 import { Circle, type GetProps, Text, XStack, YStack } from 'tamagui'

@@ -1,4 +1,4 @@
-import { bench, describe } from 'vitest'
+import { describe, test } from 'vitest'
 import type { SessionInfo } from '../types/generated/SessionInfo'
 import type { ToolCounts } from '../types/generated/ToolCounts'
 import { groupSessions } from './group-sessions'
@@ -62,31 +62,45 @@ describe('groupSessions performance', () => {
   const sessions100 = generateSessions(100)
   const sessions500 = generateSessions(500)
 
-  bench('group 100 sessions by branch', () => {
-    groupSessions(sessions100, 'branch')
+  test('group 100 sessions by branch', async ({ bench }) => {
+    await bench('group 100 sessions by branch', () => {
+      groupSessions(sessions100, 'branch')
+    }).run()
   })
 
-  bench('group 500 sessions by branch', () => {
-    groupSessions(sessions500, 'branch')
+  test('group 500 sessions by branch', async ({ bench }) => {
+    await bench('group 500 sessions by branch', () => {
+      groupSessions(sessions500, 'branch')
+    }).run()
   })
 
-  bench('group 100 sessions by model', () => {
-    groupSessions(sessions100, 'model')
+  test('group 100 sessions by model', async ({ bench }) => {
+    await bench('group 100 sessions by model', () => {
+      groupSessions(sessions100, 'model')
+    }).run()
   })
 
-  bench('group 500 sessions by model', () => {
-    groupSessions(sessions500, 'model')
+  test('group 500 sessions by model', async ({ bench }) => {
+    await bench('group 500 sessions by model', () => {
+      groupSessions(sessions500, 'model')
+    }).run()
   })
 
-  bench('group 100 sessions by week', () => {
-    groupSessions(sessions100, 'week')
+  test('group 100 sessions by week', async ({ bench }) => {
+    await bench('group 100 sessions by week', () => {
+      groupSessions(sessions100, 'week')
+    }).run()
   })
 
-  bench('group 500 sessions by week', () => {
-    groupSessions(sessions500, 'week')
+  test('group 500 sessions by week', async ({ bench }) => {
+    await bench('group 500 sessions by week', () => {
+      groupSessions(sessions500, 'week')
+    }).run()
   })
 
-  bench('group 500 sessions by month', () => {
-    groupSessions(sessions500, 'month')
+  test('group 500 sessions by month', async ({ bench }) => {
+    await bench('group 500 sessions by month', () => {
+      groupSessions(sessions500, 'month')
+    }).run()
   })
 })

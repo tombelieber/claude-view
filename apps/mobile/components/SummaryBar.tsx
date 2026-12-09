@@ -1,4 +1,4 @@
-import { type LiveSession, formatUsd, groupByStatus } from '@claude-view/shared'
+import { formatUsd, groupByStatus, type LiveSession } from '@claude-view/shared'
 import { Text, XStack } from 'tamagui'
 
 export function SummaryBar({ sessions }: { sessions: LiveSession[] }) {

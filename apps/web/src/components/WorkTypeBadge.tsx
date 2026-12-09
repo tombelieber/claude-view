@@ -1,6 +1,6 @@
 import { Briefcase, Bug, ClipboardList, Sparkles, Zap } from 'lucide-react'
 import { cn } from '../lib/utils'
-import { type WorkType, getWorkTypeConfig } from '../lib/work-type-utils'
+import { getWorkTypeConfig, type WorkType } from '../lib/work-type-utils'
 
 // Re-export for convenience
 export type { WorkType } from '../lib/work-type-utils'

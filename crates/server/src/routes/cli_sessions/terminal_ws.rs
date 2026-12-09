@@ -130,16 +130,15 @@ async fn handle_terminal_ws(socket: WebSocket, session_id: String, manager: Arc<
 
         match msg {
             axum::extract::ws::Message::Text(text) => {
-                if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&text) {
-                    if parsed.get("type").and_then(|t| t.as_str()) == Some("resize") {
-                        let cols =
-                            parsed.get("cols").and_then(|c| c.as_u64()).unwrap_or(120) as u16;
-                        let rows = parsed.get("rows").and_then(|r| r.as_u64()).unwrap_or(40) as u16;
-                        if cols > 0 && cols <= 500 && rows > 0 && rows <= 200 {
-                            session.resize(cols, rows).await;
-                        }
-                        continue;
+                if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&text)
+                    && parsed.get("type").and_then(|t| t.as_str()) == Some("resize")
+                {
+                    let cols = parsed.get("cols").and_then(|c| c.as_u64()).unwrap_or(120) as u16;
+                    let rows = parsed.get("rows").and_then(|r| r.as_u64()).unwrap_or(40) as u16;
+                    if cols > 0 && cols <= 500 && rows > 0 && rows <= 200 {
+                        session.resize(cols, rows).await;
                     }
+                    continue;
                 }
                 if write_tx
                     .send(Bytes::copy_from_slice(text.as_bytes()))

@@ -427,32 +427,31 @@ pub fn create_app_full(
     let auth_session_holder: Arc<tokio::sync::RwLock<Option<crate::auth::AuthSession>>> =
         Arc::new(tokio::sync::RwLock::new(initial_session.clone()));
 
-    if initial_session.is_some() {
-        if let Some(url) = std::env::var("SUPABASE_URL")
+    if initial_session.is_some()
+        && let Some(url) = std::env::var("SUPABASE_URL")
             .ok()
             .or_else(|| option_env!("SUPABASE_URL").map(str::to_string))
-        {
-            let publishable = std::env::var("SUPABASE_PUBLISHABLE_KEY")
-                .ok()
-                .or_else(|| std::env::var("SUPABASE_ANON_KEY").ok())
-                .or_else(|| option_env!("SUPABASE_PUBLISHABLE_KEY").map(str::to_string))
-                .or_else(|| option_env!("SUPABASE_ANON_KEY").map(str::to_string));
-            if let Some(publishable) = publishable {
-                let http = reqwest::Client::builder()
-                    .timeout(std::time::Duration::from_secs(10))
-                    .build()
-                    .expect("build http client");
-                crate::auth::session_refresh::spawn(
-                    auth_session_holder.clone(),
-                    session_store.clone(),
-                    http,
-                    url,
-                    publishable,
-                );
-                tracing::info!("Supabase session refresh loop spawned");
-            } else {
-                tracing::warn!("SUPABASE_PUBLISHABLE_KEY not set — refresh loop disabled");
-            }
+    {
+        let publishable = std::env::var("SUPABASE_PUBLISHABLE_KEY")
+            .ok()
+            .or_else(|| std::env::var("SUPABASE_ANON_KEY").ok())
+            .or_else(|| option_env!("SUPABASE_PUBLISHABLE_KEY").map(str::to_string))
+            .or_else(|| option_env!("SUPABASE_ANON_KEY").map(str::to_string));
+        if let Some(publishable) = publishable {
+            let http = reqwest::Client::builder()
+                .timeout(std::time::Duration::from_secs(10))
+                .build()
+                .expect("build http client");
+            crate::auth::session_refresh::spawn(
+                auth_session_holder.clone(),
+                session_store.clone(),
+                http,
+                url,
+                publishable,
+            );
+            tracing::info!("Supabase session refresh loop spawned");
+        } else {
+            tracing::warn!("SUPABASE_PUBLISHABLE_KEY not set — refresh loop disabled");
         }
     }
 

@@ -5,7 +5,6 @@ use super::action_log::insert_action_log_tx;
 use super::row_types::{ClassificationJobRow, IndexRunRow};
 use super::IndexRunIntegrityCounters;
 use crate::{Database, DbResult};
-use chrono::Utc;
 
 impl Database {
     /// Create a new classification job. Returns the new job ID.
@@ -15,7 +14,7 @@ impl Database {
         provider: &str,
         model: &str,
     ) -> DbResult<i64> {
-        let started_at = Utc::now().to_rfc3339();
+        let started_at = claude_view_types::timestamp::format_utc(jiff::Timestamp::now());
         let row: (i64,) = sqlx::query_as(
             r#"
             INSERT INTO classification_jobs (started_at, total_sessions, provider, model)
@@ -79,7 +78,7 @@ impl Database {
         job_id: i64,
         actual_cost_cents: Option<i64>,
     ) -> DbResult<()> {
-        let completed_at = Utc::now().to_rfc3339();
+        let completed_at = claude_view_types::timestamp::format_utc(jiff::Timestamp::now());
         sqlx::query(
             r#"
             UPDATE classification_jobs SET
@@ -99,7 +98,7 @@ impl Database {
 
     /// Cancel a running classification job.
     pub async fn cancel_classification_job(&self, job_id: i64) -> DbResult<()> {
-        let completed_at = Utc::now().to_rfc3339();
+        let completed_at = claude_view_types::timestamp::format_utc(jiff::Timestamp::now());
         sqlx::query(
             r#"
             UPDATE classification_jobs SET
@@ -117,7 +116,7 @@ impl Database {
 
     /// Fail a classification job with an error message.
     pub async fn fail_classification_job(&self, job_id: i64, error: &str) -> DbResult<()> {
-        let completed_at = Utc::now().to_rfc3339();
+        let completed_at = claude_view_types::timestamp::format_utc(jiff::Timestamp::now());
         sqlx::query(
             r#"
             UPDATE classification_jobs SET
@@ -156,7 +155,7 @@ impl Database {
         sessions_before: Option<i64>,
         integrity_counters: Option<&IndexRunIntegrityCounters>,
     ) -> DbResult<i64> {
-        let started_at = Utc::now().to_rfc3339();
+        let started_at = claude_view_types::timestamp::format_utc(jiff::Timestamp::now());
         let counters = integrity_counters.copied().unwrap_or_default();
         let row: (i64,) = sqlx::query_as(
             r#"
@@ -204,7 +203,7 @@ impl Database {
         throughput_mb_per_sec: Option<f64>,
         integrity_counters: Option<&IndexRunIntegrityCounters>,
     ) -> DbResult<()> {
-        let completed_at = Utc::now().to_rfc3339();
+        let completed_at = claude_view_types::timestamp::format_utc(jiff::Timestamp::now());
         if let Some(counters) = integrity_counters {
             sqlx::query(
                 r#"
@@ -267,7 +266,7 @@ impl Database {
 
     /// Fail an index run with an error message.
     pub async fn fail_index_run(&self, run_id: i64, error: &str) -> DbResult<()> {
-        let completed_at = Utc::now().to_rfc3339();
+        let completed_at = claude_view_types::timestamp::format_utc(jiff::Timestamp::now());
         sqlx::query(
             r#"
             UPDATE index_runs SET
@@ -441,7 +440,7 @@ impl Database {
         &self,
         updates: &[(String, String, String, String, f64, String)],
     ) -> DbResult<()> {
-        let classified_at_ms = Utc::now().timestamp_millis();
+        let classified_at_ms = jiff::Timestamp::now().as_millisecond();
         let mut tx = self.pool().begin().await?;
         for (session_id, l1, l2, l3, confidence, source) in updates {
             let payload = serde_json::json!({

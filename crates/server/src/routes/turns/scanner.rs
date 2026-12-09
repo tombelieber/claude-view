@@ -68,14 +68,15 @@ fn extract_timestamp(parsed: &serde_json::Value) -> Option<i64> {
         serde_json::Value::Number(n) => n.as_i64(),
         serde_json::Value::String(s) => {
             // Parse ISO 8601 to unix timestamp
-            chrono::DateTime::parse_from_rfc3339(s)
+            s.parse::<jiff::Timestamp>()
                 .ok()
-                .map(|dt| dt.timestamp())
+                .map(|dt| dt.as_second())
                 .or_else(|| {
                     // Try without timezone (assume UTC)
-                    chrono::NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M:%S")
+                    jiff::civil::DateTime::strptime("%Y-%m-%dT%H:%M:%S", s)
                         .ok()
-                        .map(|ndt| ndt.and_utc().timestamp())
+                        .and_then(|ndt| jiff::tz::TimeZone::UTC.to_timestamp(ndt).ok())
+                        .map(jiff::Timestamp::as_second)
                 })
         }
         _ => None,
@@ -152,75 +153,74 @@ pub fn scan_turns(data: &[u8]) -> Vec<TurnInfo> {
             // Skip tool_result continuations (SIMD check)
             if finders.tool_result.find(raw_line).is_some() {
                 // Still extract timestamp for wall-clock tracking
-                if finders.timestamp_key.find(raw_line).is_some() {
-                    if let Ok(parsed) = serde_json::from_slice::<serde_json::Value>(raw_line) {
-                        if let Some(ts) = extract_timestamp(&parsed) {
-                            last_timestamp = Some(ts);
-                        }
-                    }
+                if finders.timestamp_key.find(raw_line).is_some()
+                    && let Ok(parsed) = serde_json::from_slice::<serde_json::Value>(raw_line)
+                    && let Some(ts) = extract_timestamp(&parsed)
+                {
+                    last_timestamp = Some(ts);
                 }
                 continue;
             }
 
             // Parse to check content
-            if finders.content_key.find(raw_line).is_some() {
-                if let Ok(parsed) = serde_json::from_slice::<serde_json::Value>(raw_line) {
-                    let ts = extract_timestamp(&parsed);
+            if finders.content_key.find(raw_line).is_some()
+                && let Ok(parsed) = serde_json::from_slice::<serde_json::Value>(raw_line)
+            {
+                let ts = extract_timestamp(&parsed);
 
-                    // Check if this is a system-injected user message
-                    if let Some(content) = extract_user_content(&parsed) {
-                        if is_system_user_content(&content) {
-                            // Not a real turn, but update timestamp
-                            if let Some(t) = ts {
-                                last_timestamp = Some(t);
-                            }
-                            continue;
+                // Check if this is a system-injected user message
+                if let Some(content) = extract_user_content(&parsed) {
+                    if is_system_user_content(&content) {
+                        // Not a real turn, but update timestamp
+                        if let Some(t) = ts {
+                            last_timestamp = Some(t);
                         }
+                        continue;
+                    }
 
-                        // Check isMeta flag
-                        if parsed
-                            .get("isMeta")
-                            .and_then(|v| v.as_bool())
-                            .unwrap_or(false)
-                        {
-                            if let Some(t) = ts {
-                                last_timestamp = Some(t);
-                            }
-                            continue;
+                    // Check isMeta flag
+                    if parsed
+                        .get("isMeta")
+                        .and_then(|v| v.as_bool())
+                        .unwrap_or(false)
+                    {
+                        if let Some(t) = ts {
+                            last_timestamp = Some(t);
                         }
+                        continue;
+                    }
 
-                        // This is a real user turn start.
-                        // Close the previous turn if one was open.
-                        if let Some(pending) = current_turn.take() {
-                            let end_ts = last_timestamp.unwrap_or(pending.started_at);
-                            turns.push(TurnInfo {
-                                index: pending.index,
-                                started_at: pending.started_at,
-                                wall_clock_seconds: (end_ts - pending.started_at).max(0),
-                                cc_duration_ms: pending.cc_duration_ms,
-                                prompt_preview: pending.prompt_preview,
-                            });
-                        }
-
-                        turn_counter += 1;
-                        let started_at = ts.unwrap_or(0);
-                        let preview = truncate_preview(&content, 60);
-
-                        current_turn = Some(PendingTurn {
-                            index: turn_counter,
-                            started_at,
-                            prompt_preview: preview,
-                            cc_duration_ms: None,
+                    // This is a real user turn start.
+                    // Close the previous turn if one was open.
+                    if let Some(pending) = current_turn.take() {
+                        let end_ts = last_timestamp.unwrap_or(pending.started_at);
+                        turns.push(TurnInfo {
+                            index: pending.index,
+                            started_at: pending.started_at,
+                            wall_clock_seconds: (end_ts - pending.started_at).max(0),
+                            cc_duration_ms: pending.cc_duration_ms,
+                            prompt_preview: pending.prompt_preview,
                         });
+                    }
 
-                        if let Some(t) = ts {
-                            last_timestamp = Some(t);
-                        }
-                    } else {
-                        // Content is array (tool_result) or missing — not a turn start
-                        if let Some(t) = ts {
-                            last_timestamp = Some(t);
-                        }
+                    turn_counter += 1;
+                    let started_at = ts.unwrap_or(0);
+                    let preview = truncate_preview(&content, 60);
+
+                    current_turn = Some(PendingTurn {
+                        index: turn_counter,
+                        started_at,
+                        prompt_preview: preview,
+                        cc_duration_ms: None,
+                    });
+
+                    if let Some(t) = ts {
+                        last_timestamp = Some(t);
+                    }
+                } else {
+                    // Content is array (tool_result) or missing — not a turn start
+                    if let Some(t) = ts {
+                        last_timestamp = Some(t);
                     }
                 }
             }
@@ -228,12 +228,11 @@ pub fn scan_turns(data: &[u8]) -> Vec<TurnInfo> {
         }
 
         // For assistant/system lines: just track timestamp for wall-clock end
-        if finders.timestamp_key.find(raw_line).is_some() {
-            if let Ok(parsed) = serde_json::from_slice::<serde_json::Value>(raw_line) {
-                if let Some(ts) = extract_timestamp(&parsed) {
-                    last_timestamp = Some(ts);
-                }
-            }
+        if finders.timestamp_key.find(raw_line).is_some()
+            && let Ok(parsed) = serde_json::from_slice::<serde_json::Value>(raw_line)
+            && let Some(ts) = extract_timestamp(&parsed)
+        {
+            last_timestamp = Some(ts);
         }
     }
 

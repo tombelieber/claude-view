@@ -43,12 +43,12 @@ fn find_baseline() -> Option<PathBuf> {
     }
 
     // 3. Fallback: alongside the binary executable
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(exe_dir) = exe.parent() {
-            let candidate = exe_dir.join("evidence-baseline.json");
-            if candidate.exists() {
-                return Some(candidate);
-            }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(exe_dir) = exe.parent()
+    {
+        let candidate = exe_dir.join("evidence-baseline.json");
+        if candidate.exists() {
+            return Some(candidate);
         }
     }
 
@@ -86,7 +86,9 @@ fn write_manifest(
     let cpu_cores = std::thread::available_parallelism()
         .map(|n| n.get())
         .unwrap_or(1);
-    let now = chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string();
+    let now = jiff::Timestamp::now()
+        .strftime("%Y-%m-%dT%H:%M:%SZ")
+        .to_string();
 
     let manifest = serde_json::json!({
         "generated_at": now,

@@ -58,10 +58,10 @@ impl Provider for WorkbuddyProvider {
                     continue;
                 };
                 if path.is_file() {
-                    if let Some(stem) = name.strip_suffix(".jsonl") {
-                        if is_valid_session_id(stem) {
-                            push_discovered(&mut out, stem.to_string(), path, project);
-                        }
+                    if let Some(stem) = name.strip_suffix(".jsonl")
+                        && is_valid_session_id(stem)
+                    {
+                        push_discovered(&mut out, stem.to_string(), path, project);
                     }
                     continue;
                 }
@@ -107,16 +107,15 @@ impl Provider for WorkbuddyProvider {
         let mut out: Vec<ConversationBlock> = Vec::new();
         for event in &read.values {
             // First non-empty cwd wins: session cwd + project override.
-            if meta.cwd.is_none() {
-                if let Some(c) = event
+            if meta.cwd.is_none()
+                && let Some(c) = event
                     .get("cwd")
                     .and_then(Value::as_str)
                     .filter(|c| !c.is_empty())
-                {
-                    meta.cwd = Some(c.to_string());
-                    if let Some(p) = project_from_cwd_str(c) {
-                        meta.project = p;
-                    }
+            {
+                meta.cwd = Some(c.to_string());
+                if let Some(p) = project_from_cwd_str(c) {
+                    meta.project = p;
                 }
             }
             // Timestamps are epoch-ms JSON numbers; anything else is ignored.
@@ -326,10 +325,10 @@ fn result_text(output: Option<&Value>) -> String {
     let Some(output) = output else {
         return String::new();
     };
-    if let Some(t) = output.get("text").and_then(Value::as_str) {
-        if !t.is_empty() {
-            return t.to_string();
-        }
+    if let Some(t) = output.get("text").and_then(Value::as_str)
+        && !t.is_empty()
+    {
+        return t.to_string();
     }
     match output {
         Value::String(s) => s.clone(),

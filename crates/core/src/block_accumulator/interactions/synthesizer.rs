@@ -183,7 +183,7 @@ pub fn synthesize_historical_interactions(blocks: &mut Vec<ConversationBlock>) {
     // Apply insertions in reverse order so earlier indices remain valid.
     // Each insertion places the InteractionBlock at index (original+1), i.e.
     // immediately after the triggering block.
-    insertions.sort_by(|a, b| b.0.cmp(&a.0));
+    insertions.sort_by_key(|row| std::cmp::Reverse(row.0));
     for (idx, interaction) in insertions {
         blocks.insert(idx + 1, ConversationBlock::Interaction(interaction));
     }

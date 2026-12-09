@@ -40,7 +40,11 @@ function DiffBlock({
   content,
   rawContent,
   maxHeight,
-}: { content: string; rawContent: string; maxHeight: number }) {
+}: {
+  content: string
+  rawContent: string
+  maxHeight: number
+}) {
   const lines = content.split('\n')
   return (
     <div className="relative group">

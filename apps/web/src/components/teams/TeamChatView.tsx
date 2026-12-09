@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso'
-import Markdown from 'react-markdown'
+import type { TeamMemberSidechain } from '@claude-view/shared/types/generated/TeamMemberSidechain'
 import { CheckCircle2, ChevronDown, Crown } from 'lucide-react'
-import { markdownComponents } from '../../lib/markdown-components'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Markdown from 'react-markdown'
+import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso'
 import { formatModelName } from '../../lib/format-model'
 import { formatCostUsd } from '../../lib/format-utils'
+import { markdownComponents } from '../../lib/markdown-components'
 import { cn } from '../../lib/utils'
 import type { InboxMessage, TeamMember } from '../../types/generated'
-import type { TeamMemberSidechain } from '@claude-view/shared/types/generated/TeamMemberSidechain'
 import { StructuredMessageCard } from './StructuredMessageCard'
 
 // ============================================================================

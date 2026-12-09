@@ -23,7 +23,6 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use chrono::{DateTime, Utc};
 use flate2::read::GzDecoder;
 use serde::Deserialize;
 use walkdir::WalkDir;
@@ -140,9 +139,9 @@ fn walk_all() -> Vec<FileRef> {
 
 fn date_bucket(ts: &str) -> Option<String> {
     // Claude Code uses ISO 8601 with millis, e.g. "2026-04-16T12:34:56.789Z"
-    DateTime::parse_from_rfc3339(ts)
+    ts.parse::<jiff::Timestamp>()
         .ok()
-        .map(|dt| dt.with_timezone(&Utc).format("%Y-%m-%d").to_string())
+        .map(|dt| dt.strftime("%Y-%m-%d").to_string())
 }
 
 /// Apply one file's usage lines to the rollup accumulator.
@@ -195,10 +194,10 @@ fn apply_file(file: &FileRef, rollup: &mut HashMap<RollupKey, RollupBucket>) -> 
         };
 
         // Dedup on message id — match should_count_usage_block semantics.
-        if let Some(msg_id) = &message.id {
-            if !seen_msg_ids.insert(msg_id.clone()) {
-                continue;
-            }
+        if let Some(msg_id) = &message.id
+            && !seen_msg_ids.insert(msg_id.clone())
+        {
+            continue;
         }
 
         let Some(ts) = parsed.timestamp else {

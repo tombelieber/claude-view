@@ -1,5 +1,5 @@
-import type { TurnBoundaryBlock } from '../../../../types/blocks'
 import { AlertTriangle, ShieldOff } from 'lucide-react'
+import type { TurnBoundaryBlock } from '../../../../types/blocks'
 import { TurnDurationCard } from '../../../TurnDurationCard'
 import { CollapsibleJson } from '../shared/CollapsibleJson'
 import { StatusBadge } from '../shared/StatusBadge'

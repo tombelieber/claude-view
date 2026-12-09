@@ -1,5 +1,5 @@
-import type { TaskNotification } from '../../../../../types/sidecar-protocol'
 import { Bell, CheckCircle2, XCircle } from 'lucide-react'
+import type { TaskNotification } from '../../../../../types/sidecar-protocol'
 
 interface Props {
   data: TaskNotification

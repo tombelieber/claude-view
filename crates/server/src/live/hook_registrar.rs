@@ -353,10 +353,8 @@ fn remove_our_hooks(hooks: &mut serde_json::Map<String, serde_json::Value>) {
     // Also drop keys that arrived already-empty (e.g. `"PermissionDenied": []`
     // left over from a formatter collapse before we ever saw the file).
     for (event, entries) in hooks.iter() {
-        if let Some(arr) = entries.as_array() {
-            if arr.is_empty() && !keys_to_drop.contains(event) {
-                keys_to_drop.push(event.clone());
-            }
+        if entries.as_array().is_some_and(Vec::is_empty) && !keys_to_drop.contains(event) {
+            keys_to_drop.push(event.clone());
         }
     }
     for key in keys_to_drop {

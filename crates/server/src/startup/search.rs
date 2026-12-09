@@ -62,37 +62,20 @@ fn calculate_dir_size(dir: &std::path::Path) -> u64 {
 
 #[cfg(test)]
 mod tests {
+    mod test_env {
+        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../test_env.rs"));
+    }
+
     use super::*;
-    use std::ffi::OsString;
-
-    struct EnvGuard {
-        key: &'static str,
-        previous: Option<OsString>,
-    }
-
-    impl EnvGuard {
-        fn set(key: &'static str, value: &std::path::Path) -> Self {
-            let previous = std::env::var_os(key);
-            std::env::set_var(key, value);
-            Self { key, previous }
-        }
-    }
-
-    impl Drop for EnvGuard {
-        fn drop(&mut self) {
-            if let Some(previous) = &self.previous {
-                std::env::set_var(self.key, previous);
-            } else {
-                std::env::remove_var(self.key);
-            }
-        }
-    }
 
     #[test]
-    #[serial_test::serial]
     fn cleanup_obsolete_session_index_removes_legacy_directory() {
-        let dir = tempfile::tempdir().unwrap();
-        let _guard = EnvGuard::set("CLAUDE_VIEW_DATA_DIR", dir.path());
+        if let Some(mut command) = test_env::command() {
+            let fixture = tempfile::tempdir().unwrap();
+            command.env("CLAUDE_VIEW_DATA_DIR", fixture.path());
+            test_env::run(command);
+            return;
+        }
         let index_dir = claude_view_core::paths::obsolete_session_search_index_dir().unwrap();
         std::fs::create_dir_all(index_dir.join("v7")).unwrap();
         std::fs::write(index_dir.join("v7").join("meta.json"), "legacy").unwrap();
@@ -104,10 +87,13 @@ mod tests {
     }
 
     #[test]
-    #[serial_test::serial]
     fn cleanup_obsolete_session_index_ignores_missing_directory() {
-        let dir = tempfile::tempdir().unwrap();
-        let _guard = EnvGuard::set("CLAUDE_VIEW_DATA_DIR", dir.path());
+        if let Some(mut command) = test_env::command() {
+            let fixture = tempfile::tempdir().unwrap();
+            command.env("CLAUDE_VIEW_DATA_DIR", fixture.path());
+            test_env::run(command);
+            return;
+        }
         let index_dir = claude_view_core::paths::obsolete_session_search_index_dir().unwrap();
 
         let bytes = cleanup_obsolete_session_index().unwrap();

@@ -59,12 +59,20 @@ impl ServiceConfig {
 
 #[cfg(test)]
 mod tests {
+    mod test_env {
+        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../test_env.rs"));
+    }
+
     use super::*;
 
     #[test]
     fn config_defaults_dev_mode() {
-        std::env::remove_var("CLAUDE_VIEW_DEPLOYMENT_MODE");
-        std::env::remove_var("CLAUDE_VIEW_OTLP_ENDPOINT");
+        if let Some(mut command) = test_env::command() {
+            command.env_remove("CLAUDE_VIEW_DEPLOYMENT_MODE");
+            command.env_remove("CLAUDE_VIEW_OTLP_ENDPOINT");
+            test_env::run(command);
+            return;
+        }
         let cfg = ServiceConfig::new("claude-view-server", "0.37.1");
         assert_eq!(cfg.service_name, "claude-view-server");
         assert_eq!(cfg.deployment_mode, DeploymentMode::Dev);

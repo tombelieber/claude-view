@@ -5,7 +5,9 @@ import { ChatInputBar } from './ChatInputBar'
 
 export function NewSessionInput({
   onSessionCreated,
-}: { onSessionCreated: (sessionId: string) => void }) {
+}: {
+  onSessionCreated: (sessionId: string) => void
+}) {
   const { createSession } = useSessionMutations()
 
   const handleSend = useCallback(

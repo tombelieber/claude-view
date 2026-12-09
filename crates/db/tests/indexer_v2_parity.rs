@@ -316,9 +316,7 @@ async fn read_shadow_stats(db: &Database, sid: &str) -> ShadowStatsRow {
 }
 
 fn rfc3339_to_unix(s: &str) -> Option<i64> {
-    chrono::DateTime::parse_from_rfc3339(s)
-        .ok()
-        .map(|dt| dt.timestamp())
+    s.parse::<jiff::Timestamp>().ok().map(|dt| dt.as_second())
 }
 
 /// Returns `(field_name, descriptive_message)` for each mismatch.

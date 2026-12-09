@@ -3,10 +3,10 @@ import { useMemo, useState } from 'react'
 import { Virtuoso } from 'react-virtuoso'
 import {
   type DateFilter,
-  RUN_ROW_GRID,
-  WorkflowRunRow,
   formatCompact,
   matchesDateFilter,
+  RUN_ROW_GRID,
+  WorkflowRunRow,
 } from '../components/workflows/WorkflowRunRow'
 import { useWorkflowRuns } from '../hooks/use-workflows'
 import { cn } from '../lib/utils'

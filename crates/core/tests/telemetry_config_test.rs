@@ -1,5 +1,8 @@
+mod test_env {
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../test_env.rs"));
+}
+
 // crates/core/tests/telemetry_config_test.rs
-use serial_test::serial;
 use tempfile::TempDir;
 
 // === Path resolution tests ===
@@ -12,15 +15,17 @@ fn telemetry_config_path_is_under_home_claude_view() {
 }
 
 #[test]
-#[serial]
 fn telemetry_config_path_respects_claude_view_data_dir() {
-    std::env::set_var("CLAUDE_VIEW_DATA_DIR", "/tmp/custom-data");
+    if let Some(mut command) = test_env::command() {
+        command.env("CLAUDE_VIEW_DATA_DIR", "/tmp/custom-data");
+        test_env::run(command);
+        return;
+    }
     let path = claude_view_core::telemetry_config::telemetry_config_path();
     assert_eq!(
         path,
         std::path::PathBuf::from("/tmp/custom-data").join("telemetry.json")
     );
-    std::env::remove_var("CLAUDE_VIEW_DATA_DIR");
 }
 
 // === Read/Write tests ===
@@ -133,8 +138,12 @@ fn no_api_key_means_disabled() {
 }
 
 #[test]
-#[serial]
 fn env_var_override_disables() {
+    if let Some(mut command) = test_env::command() {
+        command.env("CLAUDE_VIEW_TELEMETRY", "0");
+        test_env::run(command);
+        return;
+    }
     let dir = TempDir::new().unwrap();
     let path = dir.path().join("telemetry.json");
     let config = TelemetryConfig {
@@ -142,15 +151,17 @@ fn env_var_override_disables() {
         ..TelemetryConfig::new_undecided()
     };
     write_telemetry_config(&path, &config).unwrap();
-    std::env::set_var("CLAUDE_VIEW_TELEMETRY", "0");
     let status = resolve_telemetry_status(Some("phc_test"), &path);
     assert_eq!(status, TelemetryStatus::Disabled);
-    std::env::remove_var("CLAUDE_VIEW_TELEMETRY");
 }
 
 #[test]
-#[serial]
 fn env_var_value_1_does_not_disable() {
+    if let Some(mut command) = test_env::command() {
+        command.env("CLAUDE_VIEW_TELEMETRY", "1");
+        test_env::run(command);
+        return;
+    }
     let dir = TempDir::new().unwrap();
     let path = dir.path().join("telemetry.json");
     let config = TelemetryConfig {
@@ -158,19 +169,21 @@ fn env_var_value_1_does_not_disable() {
         ..TelemetryConfig::new_undecided()
     };
     write_telemetry_config(&path, &config).unwrap();
-    std::env::set_var("CLAUDE_VIEW_TELEMETRY", "1");
     let status = resolve_telemetry_status(Some("phc_test"), &path);
     assert_eq!(
         status,
         TelemetryStatus::Enabled,
         "CLAUDE_VIEW_TELEMETRY=1 must NOT disable telemetry — only '0' disables"
     );
-    std::env::remove_var("CLAUDE_VIEW_TELEMETRY");
 }
 
 #[test]
-#[serial]
 fn ci_env_var_disables() {
+    if let Some(mut command) = test_env::command() {
+        command.env("CI", "true");
+        test_env::run(command);
+        return;
+    }
     let dir = TempDir::new().unwrap();
     let path = dir.path().join("telemetry.json");
     let config = TelemetryConfig {
@@ -178,10 +191,8 @@ fn ci_env_var_disables() {
         ..TelemetryConfig::new_undecided()
     };
     write_telemetry_config(&path, &config).unwrap();
-    std::env::set_var("CI", "true");
     let status = resolve_telemetry_status(Some("phc_test"), &path);
     assert_eq!(status, TelemetryStatus::Disabled);
-    std::env::remove_var("CI");
 }
 
 #[test]
@@ -211,29 +222,35 @@ fn file_enabled_false_means_disabled() {
 }
 
 #[test]
-#[serial]
 fn file_missing_means_enabled_default_on() {
+    if let Some(mut command) = test_env::command() {
+        command.env_remove("CLAUDE_VIEW_TELEMETRY");
+        command.env_remove("CI");
+        test_env::run(command);
+        return;
+    }
     // Default-on: a fresh OFFICIAL install (compile-time key present) with
     // no consent file yet is ENABLED, not Undecided. This is the behaviour
     // change — pre-default-on this asserted Undecided (silent/off).
     let dir = TempDir::new().unwrap();
     let path = dir.path().join("telemetry.json");
     // Guard against a CI/env-killed host running the suite.
-    std::env::remove_var("CLAUDE_VIEW_TELEMETRY");
-    std::env::remove_var("CI");
     let status = resolve_telemetry_status(Some("phc_test"), &path);
     assert_eq!(status, TelemetryStatus::Enabled);
 }
 
 #[test]
-#[serial]
 fn file_enabled_null_means_enabled_default_on() {
+    if let Some(mut command) = test_env::command() {
+        command.env_remove("CLAUDE_VIEW_TELEMETRY");
+        command.env_remove("CI");
+        test_env::run(command);
+        return;
+    }
     let dir = TempDir::new().unwrap();
     let path = dir.path().join("telemetry.json");
     let config = TelemetryConfig::new_undecided(); // enabled: None
     write_telemetry_config(&path, &config).unwrap();
-    std::env::remove_var("CLAUDE_VIEW_TELEMETRY");
-    std::env::remove_var("CI");
     let status = resolve_telemetry_status(Some("phc_test"), &path);
     assert_eq!(
         status,
@@ -274,8 +291,13 @@ fn milestone_jumps_multiple() {
 // === Init flow tests (Task 6 prep) ===
 
 #[test]
-#[serial]
 fn init_flow_creates_config_then_resolves_enabled_default_on() {
+    if let Some(mut command) = test_env::command() {
+        command.env_remove("CLAUDE_VIEW_TELEMETRY");
+        command.env_remove("CI");
+        test_env::run(command);
+        return;
+    }
     let dir = TempDir::new().unwrap();
     let path = dir.path().join("telemetry.json");
     claude_view_core::telemetry_config::create_telemetry_config_if_missing(&path).unwrap();
@@ -287,8 +309,6 @@ fn init_flow_creates_config_then_resolves_enabled_default_on() {
     assert!(!config.anonymous_id.is_empty());
     // ...but on an official build that now RESOLVES to Enabled (default-on),
     // not Undecided. The persisted None lets an explicit opt-out still win.
-    std::env::remove_var("CLAUDE_VIEW_TELEMETRY");
-    std::env::remove_var("CI");
     let status = resolve_telemetry_status(Some("phc_test"), &path);
     assert_eq!(status, TelemetryStatus::Enabled);
 }

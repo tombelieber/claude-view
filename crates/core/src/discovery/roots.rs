@@ -78,13 +78,14 @@ fn parse_path_list(raw: &str) -> Vec<PathBuf> {
 
 /// Whether an env var is set to something other than a falsey value.
 fn env_flag(name: &str) -> bool {
-    match std::env::var(name) {
-        Ok(value) => {
-            let value = value.trim().to_ascii_lowercase();
-            !matches!(value.as_str(), "" | "0" | "false" | "no" | "off")
-        }
-        Err(_) => false,
-    }
+    flag_enabled(std::env::var(name).ok().as_deref())
+}
+
+fn flag_enabled(value: Option<&str>) -> bool {
+    value.is_some_and(|value| {
+        let value = value.trim().to_ascii_lowercase();
+        !matches!(value.as_str(), "" | "0" | "false" | "no" | "off")
+    })
 }
 
 /// Push `path` onto `out` unless an equivalent path is already present.
@@ -413,20 +414,15 @@ mod tests {
         assert!(parse_path_list(&sep.repeat(3)).is_empty());
     }
 
-    // Mutates process-wide environment; serialised against the other env tests.
     #[test]
-    #[serial_test::serial]
     fn env_flag_treats_falsey_values_as_unset() {
         for falsey in ["0", "false", "FALSE", "no", "off", "", "  "] {
-            std::env::set_var("CLAUDE_VIEW_TEST_FLAG", falsey);
-            assert!(!env_flag("CLAUDE_VIEW_TEST_FLAG"), "{falsey} should be off");
+            assert!(!flag_enabled(Some(falsey)), "{falsey} should be off");
         }
         for truthy in ["1", "true", "yes", "on", "anything"] {
-            std::env::set_var("CLAUDE_VIEW_TEST_FLAG", truthy);
-            assert!(env_flag("CLAUDE_VIEW_TEST_FLAG"), "{truthy} should be on");
+            assert!(flag_enabled(Some(truthy)), "{truthy} should be on");
         }
-        std::env::remove_var("CLAUDE_VIEW_TEST_FLAG");
-        assert!(!env_flag("CLAUDE_VIEW_TEST_FLAG"));
+        assert!(!flag_enabled(None));
     }
 
     #[test]

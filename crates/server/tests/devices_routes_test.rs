@@ -1,7 +1,10 @@
 //! Integration tests for /api/devices and /api/pairing/qr proxies.
 //!
-//! Uses wiremock to mock the Supabase URL. Serial because env vars are
-//! process-global.
+//! Uses wiremock and a fresh process environment per test.
+
+mod test_env {
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../test_env.rs"));
+}
 
 use axum::{
     body::Body,
@@ -10,21 +13,23 @@ use axum::{
 use claude_view_db::Database;
 use claude_view_server::create_app;
 use serde_json::json;
-use serial_test::serial;
 use tempfile::tempdir;
 use tower::ServiceExt;
 use wiremock::matchers::{method, path as wpath};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-async fn build_app_with_session(
-    dir: &tempfile::TempDir,
-    supabase_url: &str,
-    user_id: &str,
-) -> axum::Router {
-    std::env::set_var("CLAUDE_VIEW_DATA_DIR", dir.path());
-    std::env::set_var("SUPABASE_URL", supabase_url);
-    std::env::set_var("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
+async fn run_with_worker_env(mut command: std::process::Command, url: &str) {
+    let dir = tempdir().unwrap();
+    command
+        .env("CLAUDE_VIEW_DATA_DIR", dir.path())
+        .env("SUPABASE_URL", url)
+        .env("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
+    tokio::task::spawn_blocking(move || test_env::run(command))
+        .await
+        .unwrap();
+}
 
+async fn build_app_with_session(dir: &std::path::Path, user_id: &str) -> axum::Router {
     // Seed auth-session.json so /api/auth/status reports authed, but tests
     // also prime the AppState holder via POST /api/auth/session below so
     // readers see it without a reload.
@@ -35,7 +40,7 @@ async fn build_app_with_session(
         "refresh_token": "rft_test",
         "expires_at_unix": 9999999999u64,
     });
-    std::fs::write(dir.path().join("auth-session.json"), sess.to_string()).unwrap();
+    std::fs::write(dir.join("auth-session.json"), sess.to_string()).unwrap();
 
     let db = Database::new_in_memory().await.unwrap();
     let app = create_app(db);
@@ -67,28 +72,30 @@ async fn build_app_with_session(
 }
 
 #[tokio::test]
-#[serial]
 async fn list_devices_proxies_and_returns_rows() {
-    let mock = MockServer::start().await;
-    Mock::given(method("GET"))
-        .and(wpath("/rest/v1/devices"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!([
-            {
-                "device_id": "mac-0000000000000001",
-                "user_id": "u-1",
-                "platform": "mac",
-                "display_name": "Test Mac",
-                "created_at": "2026-04-17T00:00:00Z",
-                "last_seen_at": "2026-04-17T00:00:00Z",
-                "revoked_at": null,
-                "revoked_reason": null
-            }
-        ])))
-        .mount(&mock)
-        .await;
-
-    let dir = tempdir().unwrap();
-    let app = build_app_with_session(&dir, &mock.uri(), "u-1").await;
+    if let Some(command) = test_env::command() {
+        let mock = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(wpath("/rest/v1/devices"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!([
+                {
+                    "device_id": "mac-0000000000000001",
+                    "user_id": "u-1",
+                    "platform": "mac",
+                    "display_name": "Test Mac",
+                    "created_at": "2026-04-17T00:00:00Z",
+                    "last_seen_at": "2026-04-17T00:00:00Z",
+                    "revoked_at": null,
+                    "revoked_reason": null
+                }
+            ])))
+            .mount(&mock)
+            .await;
+        run_with_worker_env(command, &mock.uri()).await;
+        return;
+    }
+    let dir = std::path::PathBuf::from(std::env::var_os("CLAUDE_VIEW_DATA_DIR").unwrap());
+    let app = build_app_with_session(&dir, "u-1").await;
 
     let resp = app
         .oneshot(
@@ -109,12 +116,11 @@ async fn list_devices_proxies_and_returns_rows() {
 }
 
 #[tokio::test]
-#[serial]
 async fn list_devices_unauthenticated_returns_401() {
-    let dir = tempdir().unwrap();
-    std::env::set_var("CLAUDE_VIEW_DATA_DIR", dir.path());
-    std::env::set_var("SUPABASE_URL", "http://localhost:1");
-    std::env::set_var("SUPABASE_PUBLISHABLE_KEY", "x");
+    if let Some(command) = test_env::command() {
+        run_with_worker_env(command, "http://localhost:1").await;
+        return;
+    }
     let db = Database::new_in_memory().await.unwrap();
     let app = create_app(db);
     let resp = app
@@ -130,29 +136,31 @@ async fn list_devices_unauthenticated_returns_401() {
 }
 
 #[tokio::test]
-#[serial]
 async fn revoke_device_calls_edge_function() {
-    let mock = MockServer::start().await;
-    Mock::given(method("POST"))
-        .and(wpath("/functions/v1/devices-revoke"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "device_id": "ios-abcdef0123456789",
-            "device": {
+    if let Some(command) = test_env::command() {
+        let mock = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(wpath("/functions/v1/devices-revoke"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
                 "device_id": "ios-abcdef0123456789",
-                "user_id": "u-1",
-                "platform": "ios",
-                "display_name": "Phone",
-                "created_at": "2026-04-17T00:00:00Z",
-                "last_seen_at": "2026-04-17T00:00:00Z",
-                "revoked_at": "2026-04-17T01:00:00Z",
-                "revoked_reason": "user_action"
-            }
-        })))
-        .mount(&mock)
-        .await;
-
-    let dir = tempdir().unwrap();
-    let app = build_app_with_session(&dir, &mock.uri(), "u-1").await;
+                "device": {
+                    "device_id": "ios-abcdef0123456789",
+                    "user_id": "u-1",
+                    "platform": "ios",
+                    "display_name": "Phone",
+                    "created_at": "2026-04-17T00:00:00Z",
+                    "last_seen_at": "2026-04-17T00:00:00Z",
+                    "revoked_at": "2026-04-17T01:00:00Z",
+                    "revoked_reason": "user_action"
+                }
+            })))
+            .mount(&mock)
+            .await;
+        run_with_worker_env(command, &mock.uri()).await;
+        return;
+    }
+    let dir = std::path::PathBuf::from(std::env::var_os("CLAUDE_VIEW_DATA_DIR").unwrap());
+    let app = build_app_with_session(&dir, "u-1").await;
 
     let resp = app
         .oneshot(
@@ -168,19 +176,21 @@ async fn revoke_device_calls_edge_function() {
 }
 
 #[tokio::test]
-#[serial]
 async fn terminate_others_returns_count() {
-    let mock = MockServer::start().await;
-    Mock::given(method("POST"))
-        .and(wpath("/functions/v1/devices-terminate-others"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "revoked_count": 3
-        })))
-        .mount(&mock)
-        .await;
-
-    let dir = tempdir().unwrap();
-    let app = build_app_with_session(&dir, &mock.uri(), "u-1").await;
+    if let Some(command) = test_env::command() {
+        let mock = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(wpath("/functions/v1/devices-terminate-others"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                "revoked_count": 3
+            })))
+            .mount(&mock)
+            .await;
+        run_with_worker_env(command, &mock.uri()).await;
+        return;
+    }
+    let dir = std::path::PathBuf::from(std::env::var_os("CLAUDE_VIEW_DATA_DIR").unwrap());
+    let app = build_app_with_session(&dir, "u-1").await;
 
     let resp = app
         .oneshot(
@@ -201,21 +211,23 @@ async fn terminate_others_returns_count() {
 }
 
 #[tokio::test]
-#[serial]
 async fn pairing_qr_proxies_to_pair_offer_edge_fn() {
-    let mock = MockServer::start().await;
-    Mock::given(method("POST"))
-        .and(wpath("/functions/v1/pair-offer"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "token": "tok_aaabbbccc",
-            "relay_ws_url": "wss://claude-view-relay.fly.dev/ws",
-            "expires_at": "2026-04-17T00:05:00Z"
-        })))
-        .mount(&mock)
-        .await;
-
-    let dir = tempdir().unwrap();
-    let app = build_app_with_session(&dir, &mock.uri(), "u-1").await;
+    if let Some(command) = test_env::command() {
+        let mock = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(wpath("/functions/v1/pair-offer"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                "token": "tok_aaabbbccc",
+                "relay_ws_url": "wss://claude-view-relay.fly.dev/ws",
+                "expires_at": "2026-04-17T00:05:00Z"
+            })))
+            .mount(&mock)
+            .await;
+        run_with_worker_env(command, &mock.uri()).await;
+        return;
+    }
+    let dir = std::path::PathBuf::from(std::env::var_os("CLAUDE_VIEW_DATA_DIR").unwrap());
+    let app = build_app_with_session(&dir, "u-1").await;
 
     let resp = app
         .oneshot(
@@ -236,12 +248,11 @@ async fn pairing_qr_proxies_to_pair_offer_edge_fn() {
 }
 
 #[tokio::test]
-#[serial]
 async fn pairing_qr_requires_signed_in_user() {
-    let dir = tempdir().unwrap();
-    std::env::set_var("CLAUDE_VIEW_DATA_DIR", dir.path());
-    std::env::set_var("SUPABASE_URL", "http://localhost:1");
-    std::env::set_var("SUPABASE_PUBLISHABLE_KEY", "x");
+    if let Some(command) = test_env::command() {
+        run_with_worker_env(command, "http://localhost:1").await;
+        return;
+    }
     let db = Database::new_in_memory().await.unwrap();
     let app = create_app(db);
     let resp = app

@@ -4,7 +4,7 @@
 use super::helpers::usd_opt_to_cents;
 use super::types::SnapshotStats;
 use crate::{Database, DbResult};
-use chrono::Local;
+use jiff::ZonedDateTime;
 
 impl Database {
     /// Generate a daily snapshot for a specific date.
@@ -75,13 +75,13 @@ impl Database {
     /// current after incremental re-indexing updates session metrics.
     /// Includes today (i=0) so the trend chart shows the current day.
     pub async fn generate_missing_snapshots(&self, days_back: i64) -> DbResult<u32> {
-        let today = Local::now().date_naive();
+        let today = ZonedDateTime::now().date();
 
         // Collect all dates in the range (including today)
         let dates: Vec<String> = (0..=days_back)
             .map(|i| {
-                (today - chrono::Duration::days(i))
-                    .format("%Y-%m-%d")
+                (today - jiff::SignedDuration::from_hours(i * 24))
+                    .strftime("%Y-%m-%d")
                     .to_string()
             })
             .collect();
@@ -186,9 +186,10 @@ impl Database {
     /// # Returns
     /// * Number of weekly snapshots created
     pub async fn rollup_weekly_snapshots(&self, retention_days: i64) -> DbResult<u32> {
-        let cutoff_date = (Local::now() - chrono::Duration::days(retention_days))
-            .format("%Y-%m-%d")
-            .to_string();
+        let cutoff_date = (ZonedDateTime::now()
+            - jiff::SignedDuration::from_hours(retention_days * 24))
+        .strftime("%Y-%m-%d")
+        .to_string();
 
         // Find weeks with daily snapshots that need rollup (global snapshots only)
         // Group by ISO week (Monday as start of week)

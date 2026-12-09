@@ -19,33 +19,33 @@ pub fn apply_mutation_to_session(
     now: i64,
 ) -> Option<SessionStatus> {
     match mutation {
-        SessionMutation::Statusline(ref payload) => {
+        SessionMutation::Statusline(payload) => {
             apply_statusline(&mut session.statusline, payload);
             // Cross-source: context_window_tokens (derived from current_usage)
-            if let Some(ref cw) = payload.context_window {
-                if let Some(ref usage) = cw.current_usage {
-                    let fill = usage.input_tokens.unwrap_or(0)
-                        + usage.cache_creation_input_tokens.unwrap_or(0)
-                        + usage.cache_read_input_tokens.unwrap_or(0);
-                    if fill > 0 {
-                        session.context_window_tokens = fill;
-                    }
+            if let Some(ref cw) = payload.context_window
+                && let Some(ref usage) = cw.current_usage
+            {
+                let fill = usage.input_tokens.unwrap_or(0)
+                    + usage.cache_creation_input_tokens.unwrap_or(0)
+                    + usage.cache_read_input_tokens.unwrap_or(0);
+                if fill > 0 {
+                    session.context_window_tokens = fill;
                 }
             }
             // Cross-source: model — timestamp-guarded, empty-string rejected
-            if let Some(ref m) = payload.model {
-                if now >= session.model_set_at {
-                    if let Some(ref id) = m.id {
-                        if !id.is_empty() {
-                            session.model = Some(id.clone());
-                            session.model_set_at = now;
-                        }
-                    }
-                    if let Some(ref dn) = m.display_name {
-                        if !dn.is_empty() {
-                            session.model_display_name = Some(dn.clone());
-                        }
-                    }
+            if let Some(ref m) = payload.model
+                && now >= session.model_set_at
+            {
+                if let Some(ref id) = m.id
+                    && !id.is_empty()
+                {
+                    session.model = Some(id.clone());
+                    session.model_set_at = now;
+                }
+                if let Some(ref dn) = m.display_name
+                    && !dn.is_empty()
+                {
+                    session.model_display_name = Some(dn.clone());
                 }
             }
             None
@@ -54,11 +54,11 @@ pub fn apply_mutation_to_session(
         SessionMutation::Reconcile(data) => {
             apply_reconcile(&mut session.jsonl, data);
             // Cross-source: model (only if newer than current)
-            if let Some(ref m) = data.model {
-                if now >= session.model_set_at {
-                    session.model = Some(m.clone());
-                    session.model_set_at = now;
-                }
+            if let Some(ref m) = data.model
+                && now >= session.model_set_at
+            {
+                session.model = Some(m.clone());
+                session.model_set_at = now;
             }
             if let Some(ref md) = data.model_display_name {
                 session.model_display_name = Some(md.clone());
@@ -68,10 +68,10 @@ pub fn apply_mutation_to_session(
                 session.context_window_tokens = cwt;
             }
             // Cross-source: turn_count (JSONL may have it)
-            if let Some(tc) = data.turn_count {
-                if tc > session.hook.turn_count {
-                    session.hook.turn_count = tc;
-                }
+            if let Some(tc) = data.turn_count
+                && tc > session.hook.turn_count
+            {
+                session.hook.turn_count = tc;
             }
             None
         }

@@ -443,13 +443,12 @@ fn parse_sqlite(db_path: &Path, raw_id: &str) -> anyhow::Result<Vec<ForeignSessi
         .into_iter()
         .flatten()
     {
-        if cwd.is_empty() {
-            if let Some(c) = turn
+        if cwd.is_empty()
+            && let Some(c) = turn
                 .pointer("/user/env_context/env_state/current_working_directory")
                 .and_then(Value::as_str)
-            {
-                cwd = c.to_string();
-            }
+        {
+            cwd = c.to_string();
         }
         let prompt = turn
             .pointer("/user/content/Prompt/prompt")

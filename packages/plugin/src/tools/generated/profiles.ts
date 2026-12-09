@@ -14,5 +14,5 @@ export const profilesGeneratedTools: ToolDef[] = [
       const result = await client.request('GET', '/api/profiles')
       return JSON.stringify(result, null, 2)
     },
-  },
+  }
 ]

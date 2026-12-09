@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { XmlCard, detectXmlType, extractXmlBlocks } from './XmlCard'
+import { detectXmlType, extractXmlBlocks, XmlCard } from './XmlCard'
 
 // Mock ToolCallCard to verify it gets rendered with correct props.
 // XmlCard is re-exported from @claude-view/shared, so mock the shared paths.
@@ -9,7 +9,11 @@ vi.mock('@claude-view/shared/components/ToolCallCard', () => ({
     name,
     input,
     description,
-  }: { name: string; input: Record<string, unknown>; description: string }) => (
+  }: {
+    name: string
+    input: Record<string, unknown>
+    description: string
+  }) => (
     <div data-testid="tool-call-card" data-name={name} data-description={description}>
       ToolCallCard: {name} - {description} - {JSON.stringify(input)}
     </div>
@@ -124,7 +128,7 @@ describe('XmlCard', () => {
     })
 
     it('passes full XML content to StructuredDataCard', () => {
-      const xml = `<data><field>value</field></data>`
+      const xml = '<data><field>value</field></data>'
 
       render(<XmlCard content={xml} type="unknown" />)
 
@@ -133,7 +137,7 @@ describe('XmlCard', () => {
     })
 
     it('does not render CodeBlock for unknown type', () => {
-      const xml = `<some_xml><nested>content</nested></some_xml>`
+      const xml = '<some_xml><nested>content</nested></some_xml>'
 
       const { container } = render(<XmlCard content={xml} type="unknown" />)
 
@@ -151,7 +155,7 @@ describe('XmlCard', () => {
     })
 
     it('renders local_command as terminal output', () => {
-      const xml = `<local-command-stdout>hello world</local-command-stdout>`
+      const xml = '<local-command-stdout>hello world</local-command-stdout>'
       render(<XmlCard content={xml} type="local_command" />)
       expect(screen.getByText('hello world')).toBeInTheDocument()
     })
@@ -167,7 +171,7 @@ describe('XmlCard', () => {
     })
 
     it('renders tool_error as red error card', () => {
-      const xml = `<tool_use_error>File not found</tool_use_error>`
+      const xml = '<tool_use_error>File not found</tool_use_error>'
       render(<XmlCard content={xml} type="tool_error" />)
       expect(screen.getByText('Tool Error')).toBeInTheDocument()
       expect(screen.getAllByText('File not found').length).toBeGreaterThanOrEqual(1)

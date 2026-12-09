@@ -1,8 +1,8 @@
-import { useConfig } from '@/hooks/use-config'
-import { telemetryBeforeSend, telemetryDistinctId } from '@/lib/telemetry-contract'
 import { PostHogProvider } from '@posthog/react'
 import posthog from 'posthog-js'
 import { type ReactNode, useEffect, useRef } from 'react'
+import { useConfig } from '@/hooks/use-config'
+import { telemetryBeforeSend, telemetryDistinctId } from '@/lib/telemetry-contract'
 
 function PostHogInitializer({ children }: { children: ReactNode }) {
   const config = useConfig()

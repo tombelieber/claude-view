@@ -98,35 +98,33 @@ pub async fn extract_session_metadata(file_path: &Path) -> ExtractedMetadata {
             count_tools_quick(line, &mut metadata.tool_counts);
 
             // Extract skill names from Skill tool_use blocks
-            if line.contains(r#""name":"Skill""#) || line.contains(r#""name": "Skill""#) {
-                if let Some(ref re) = skill_input_regex {
-                    for cap in re.captures_iter(line) {
-                        if let Some(skill) = cap.get(1) {
-                            let skill_name = skill.as_str().to_string();
-                            if !skill_name.is_empty() && !metadata.skills_used.contains(&skill_name)
-                            {
-                                metadata.skills_used.push(skill_name);
-                            }
+            if (line.contains(r#""name":"Skill""#) || line.contains(r#""name": "Skill""#))
+                && let Some(ref re) = skill_input_regex
+            {
+                for cap in re.captures_iter(line) {
+                    if let Some(skill) = cap.get(1) {
+                        let skill_name = skill.as_str().to_string();
+                        if !skill_name.is_empty() && !metadata.skills_used.contains(&skill_name) {
+                            metadata.skills_used.push(skill_name);
                         }
                     }
                 }
             }
 
             // Extract file paths (filename only, limit to 5)
-            if metadata.files_touched.len() < 5 {
-                if let Some(ref re) = file_path_regex {
-                    for cap in re.captures_iter(line) {
-                        if metadata.files_touched.len() >= 5 {
-                            break;
-                        }
-                        if let Some(path) = cap.get(1) {
-                            // Extract just the filename from the path
-                            let path_str = path.as_str();
-                            let filename =
-                                path_str.rsplit('/').next().unwrap_or(path_str).to_string();
-                            if !filename.is_empty() && !metadata.files_touched.contains(&filename) {
-                                metadata.files_touched.push(filename);
-                            }
+            if metadata.files_touched.len() < 5
+                && let Some(ref re) = file_path_regex
+            {
+                for cap in re.captures_iter(line) {
+                    if metadata.files_touched.len() >= 5 {
+                        break;
+                    }
+                    if let Some(path) = cap.get(1) {
+                        // Extract just the filename from the path
+                        let path_str = path.as_str();
+                        let filename = path_str.rsplit('/').next().unwrap_or(path_str).to_string();
+                        if !filename.is_empty() && !metadata.files_touched.contains(&filename) {
+                            metadata.files_touched.push(filename);
                         }
                     }
                 }
@@ -157,12 +155,12 @@ fn extract_content_quick(line: &str) -> Option<String> {
     let after_content = &line[content_start + 10..];
 
     // Handle string content
-    if let Some(content_str) = after_content.strip_prefix('"') {
-        if let Some(end) = find_string_end(content_str) {
-            let content = &content_str[..end];
-            // Unescape basic JSON escapes
-            return Some(unescape_json_string(content));
-        }
+    if let Some(content_str) = after_content.strip_prefix('"')
+        && let Some(end) = find_string_end(content_str)
+    {
+        let content = &content_str[..end];
+        // Unescape basic JSON escapes
+        return Some(unescape_json_string(content));
     }
 
     // Handle array content (blocks)

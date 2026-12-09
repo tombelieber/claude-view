@@ -171,10 +171,10 @@ fn parse_diff_stats_from_output(output: &str) -> DiffStats {
     // Parse "N file(s) changed"
     if let Some(pos) = line.find("file") {
         let prefix = &line[..pos].trim();
-        if let Some(num_str) = prefix.split_whitespace().last() {
-            if let Ok(n) = num_str.parse::<u32>() {
-                stats.files_changed = n;
-            }
+        if let Some(num_str) = prefix.split_whitespace().last()
+            && let Ok(n) = num_str.parse::<u32>()
+        {
+            stats.files_changed = n;
         }
     }
 
@@ -186,10 +186,9 @@ fn parse_diff_stats_from_output(output: &str) -> DiffStats {
             .split(',')
             .next_back()
             .and_then(|s| s.split_whitespace().next())
+            && let Ok(n) = num_str.parse::<u32>()
         {
-            if let Ok(n) = num_str.parse::<u32>() {
-                stats.insertions = n;
-            }
+            stats.insertions = n;
         }
     }
 
@@ -201,10 +200,9 @@ fn parse_diff_stats_from_output(output: &str) -> DiffStats {
             .split(',')
             .next_back()
             .and_then(|s| s.split_whitespace().next())
+            && let Ok(n) = num_str.parse::<u32>()
         {
-            if let Ok(n) = num_str.parse::<u32>() {
-                stats.deletions = n;
-            }
+            stats.deletions = n;
         }
     }
 

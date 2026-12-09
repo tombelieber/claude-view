@@ -40,7 +40,7 @@ pub async fn get_categories(
     State(state): State<Arc<AppState>>,
     Query(query): Query<CategoriesQuery>,
 ) -> ApiResult<Json<CategoriesResponse>> {
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let oldest_timestamp = match state.db.get_oldest_session_date(None, None).await {
         Ok(value) => value,
         Err(e) => {
@@ -284,7 +284,7 @@ fn build_category_tree(counts: &[CategoryCountRow], total: u32) -> Vec<CategoryN
                     })
                 })
                 .collect();
-            l3_children.sort_by(|a, b| b.count.cmp(&a.count));
+            l3_children.sort_by_key(|row| std::cmp::Reverse(row.count));
 
             // Calculate L2 aggregates
             let (avg_reedit, avg_dur, avg_prompts, commit_rate) =
@@ -306,7 +306,7 @@ fn build_category_tree(counts: &[CategoryCountRow], total: u32) -> Vec<CategoryN
         }
 
         // Sort L2 by count descending
-        l2_children.sort_by(|a, b| b.count.cmp(&a.count));
+        l2_children.sort_by_key(|row| std::cmp::Reverse(row.count));
 
         // Calculate L1 aggregates
         let (avg_reedit, avg_dur, avg_prompts, commit_rate) = aggregate_category_metrics(l1_counts);
@@ -327,7 +327,7 @@ fn build_category_tree(counts: &[CategoryCountRow], total: u32) -> Vec<CategoryN
     }
 
     // Sort L1 by count descending
-    result.sort_by(|a, b| b.count.cmp(&a.count));
+    result.sort_by_key(|row| std::cmp::Reverse(row.count));
     result
 }
 

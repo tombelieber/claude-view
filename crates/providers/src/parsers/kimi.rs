@@ -116,11 +116,11 @@ impl Provider for KimiProvider {
             if line.get("type").and_then(Value::as_str) == Some("metadata") {
                 continue;
             }
-            if let Some(ts) = line.get("timestamp").and_then(Value::as_f64) {
-                if ts > 0.0 {
-                    meta.observe_timestamp(ts);
-                    current_ts = Some(ts);
-                }
+            if let Some(ts) = line.get("timestamp").and_then(Value::as_f64)
+                && ts > 0.0
+            {
+                meta.observe_timestamp(ts);
+                current_ts = Some(ts);
             }
             let msg_type = line
                 .pointer("/message/type")
@@ -205,20 +205,20 @@ impl PendingTurn {
         let Some(p) = payload else { return };
         match p.get("type").and_then(Value::as_str) {
             Some("text") => {
-                if let Some(t) = p.get("text").and_then(Value::as_str) {
-                    if !t.is_empty() {
-                        self.touch(ts);
-                        self.text_buf.push(t.to_string());
-                    }
+                if let Some(t) = p.get("text").and_then(Value::as_str)
+                    && !t.is_empty()
+                {
+                    self.touch(ts);
+                    self.text_buf.push(t.to_string());
                 }
             }
             // Think parts carry their text in the `think` field.
             Some("think") => {
-                if let Some(t) = p.get("think").and_then(Value::as_str) {
-                    if !t.is_empty() {
-                        self.touch(ts);
-                        self.thinking.push(t.to_string());
-                    }
+                if let Some(t) = p.get("think").and_then(Value::as_str)
+                    && !t.is_empty()
+                {
+                    self.touch(ts);
+                    self.thinking.push(t.to_string());
                 }
             }
             _ => {}
@@ -305,10 +305,10 @@ fn emit_user_turn(
             if item.get("type").and_then(Value::as_str) != Some("text") {
                 continue;
             }
-            if let Some(t) = item.get("text").and_then(Value::as_str) {
-                if !t.is_empty() {
-                    parts.push(t);
-                }
+            if let Some(t) = item.get("text").and_then(Value::as_str)
+                && !t.is_empty()
+            {
+                parts.push(t);
             }
         }
     }

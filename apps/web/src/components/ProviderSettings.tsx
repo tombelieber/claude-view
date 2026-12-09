@@ -131,7 +131,8 @@ export function ProviderSettings({ onClose: _onClose, cliStatus }: ProviderSetti
           Choose the LLM backend for Agent SDK integration.
         </p>
         <p className="text-xs text-gray-400 dark:text-gray-500 mb-4">
-          Used by <span className="font-medium text-gray-500 dark:text-gray-400">Chat</span> for interactive Claude sessions.
+          Used by <span className="font-medium text-gray-500 dark:text-gray-400">Chat</span> for
+          interactive Claude sessions.
         </p>
 
         {/* Provider selection */}

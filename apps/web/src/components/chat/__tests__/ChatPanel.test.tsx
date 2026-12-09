@@ -1,6 +1,6 @@
+import type { SessionOwnership } from '@claude-view/shared/types/generated/SessionOwnership'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import type { SessionOwnership } from '@claude-view/shared/types/generated/SessionOwnership'
 
 // Mock react-router-dom
 vi.mock('react-router-dom', () => ({
@@ -12,7 +12,10 @@ vi.mock('../../../pages/ChatSession', () => ({
   ChatSession: ({
     sessionId,
     ownership,
-  }: { sessionId?: string; ownership?: SessionOwnership | null }) => (
+  }: {
+    sessionId?: string
+    ownership?: SessionOwnership | null
+  }) => (
     <div
       data-testid="chat-session"
       data-session-id={sessionId ?? ''}

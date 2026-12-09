@@ -75,7 +75,7 @@ pub async fn run_drain_batch(db: Arc<Database>) -> DbResult<DrainBatchSummary> {
         }
     }
 
-    let now_ms = chrono::Utc::now().timestamp_millis();
+    let now_ms = jiff::Timestamp::now().as_millisecond();
     mark_applied(db.pool(), &applied_seqs, now_ms).await?;
     Ok(summary)
 }

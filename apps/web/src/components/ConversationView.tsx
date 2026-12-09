@@ -1,4 +1,10 @@
+import { chatRegistry } from '@claude-view/shared/components/conversation/blocks/chat/registry'
+import { developerRegistry } from '@claude-view/shared/components/conversation/blocks/developer/registry'
+import { ConversationThread } from '@claude-view/shared/components/conversation/ConversationThread'
+import { ThinkingIndicator } from '@claude-view/shared/components/conversation/ThinkingIndicator'
+import { ConversationActionsProvider } from '@claude-view/shared/contexts/conversation-actions-context'
 import { FindProvider } from '@claude-view/shared/contexts/FindContext'
+import type { SessionOwnership } from '@claude-view/shared/types/generated/SessionOwnership'
 import {
   ArrowLeft,
   ChevronDown,
@@ -14,43 +20,37 @@ import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from 
 import { toast } from 'sonner'
 import { ExpandProvider } from '../contexts/ExpandContext'
 import { ThreadHighlightProvider } from '../contexts/ThreadHighlightContext'
-import { ConversationActionsProvider } from '@claude-view/shared/contexts/conversation-actions-context'
 import { useChatPanel } from '../hooks/use-chat-panel'
 import { useCommandExecutor } from '../hooks/use-command-executor'
-import { useProjectSessions } from '../hooks/use-projects'
 import type { ProjectSummary } from '../hooks/use-projects'
+import { useProjectSessions } from '../hooks/use-projects'
 import { useRichSessionData } from '../hooks/use-rich-session-data'
 import { isNotFoundError, useSession } from '../hooks/use-session'
-import { blocksToMessages } from '../lib/blocks-to-messages'
-import { isForeignSessionId } from '../lib/providers'
 import { useSessionDetail } from '../hooks/use-session-detail'
-import type { SessionOwnership } from '@claude-view/shared/types/generated/SessionOwnership'
+import { blocksToMessages } from '../lib/blocks-to-messages'
 import {
-  type ExportMetadata,
   downloadHtml,
+  type ExportMetadata,
   exportToPdf,
   generateStandaloneHtml,
 } from '../lib/export-html'
 import { copyToClipboard, downloadMarkdown, generateMarkdown } from '../lib/export-markdown'
 import { TOAST_DURATION } from '../lib/notify'
+import { isForeignSessionId } from '../lib/providers'
 import { cn } from '../lib/utils'
+import { useActiveSessions } from '../store/live-session-store'
 import { useMonitorStore } from '../store/monitor-store'
 import { CommitsPanel } from './CommitsPanel'
+import { ModelSelector } from './chat/ModelSelector'
 import { ErrorBoundary } from './ErrorBoundary'
-import { FilesTouchedPanel, buildFilesTouched } from './FilesTouchedPanel'
+import { buildFilesTouched, FilesTouchedPanel } from './FilesTouchedPanel'
 import { EmptyState, ErrorState, Skeleton } from './LoadingStates'
+import { DisplayModeToggle } from './live/DisplayModeToggle'
+import { SessionDetailPanel } from './live/SessionDetailPanel'
+import { historyToPanelData } from './live/session-panel-data'
 import { SearchInput } from './SearchInput'
 import { SessionMetricsBar } from './SessionMetricsBar'
 import { ShareModal } from './ShareModal'
-import { ModelSelector } from './chat/ModelSelector'
-import { ConversationThread } from '@claude-view/shared/components/conversation/ConversationThread'
-import { ThinkingIndicator } from '@claude-view/shared/components/conversation/ThinkingIndicator'
-import { chatRegistry } from '@claude-view/shared/components/conversation/blocks/chat/registry'
-import { developerRegistry } from '@claude-view/shared/components/conversation/blocks/developer/registry'
-import { SessionDetailPanel } from './live/SessionDetailPanel'
-import { DisplayModeToggle } from './live/DisplayModeToggle'
-import { historyToPanelData } from './live/session-panel-data'
-import { useActiveSessions } from '../store/live-session-store'
 
 export function ConversationView() {
   const { sessionId } = useParams()

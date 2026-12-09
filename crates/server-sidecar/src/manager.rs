@@ -141,10 +141,10 @@ impl SidecarManager {
         let Ok(mut guard) = self.child.lock() else {
             return None;
         };
-        if let Some(ref mut child) = *guard {
-            if matches!(child.try_wait(), Ok(None)) {
-                return Some(child.id());
-            }
+        if let Some(ref mut child) = *guard
+            && matches!(child.try_wait(), Ok(None))
+        {
+            return Some(child.id());
         }
         None
     }

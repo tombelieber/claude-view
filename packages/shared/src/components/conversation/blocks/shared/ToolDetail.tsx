@@ -1,6 +1,6 @@
-import type { ToolExecution } from '../../../../types/blocks'
 import { Check, ChevronDown, ChevronRight, Loader2, Wrench, X } from 'lucide-react'
 import { useState } from 'react'
+import type { ToolExecution } from '../../../../types/blocks'
 
 interface ToolDetailProps {
   execution: ToolExecution

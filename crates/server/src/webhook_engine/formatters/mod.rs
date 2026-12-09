@@ -63,7 +63,7 @@ pub fn build_payload(
     session: &LiveSession,
     base_url: Option<&str>,
 ) -> WebhookPayload {
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let raw_uuid = uuid::Uuid::new_v4().to_string().replace('-', "");
     let event_id = format!("evt_{}", &raw_uuid[..16]);
 

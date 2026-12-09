@@ -3,7 +3,7 @@
 
 use super::types::{DailyTrendPoint, TimeRange};
 use crate::Database;
-use chrono::{Local, NaiveDate};
+use jiff::ZonedDateTime;
 
 /// Fill gaps in sparse trend data so every date in [from, to] has an entry.
 /// Days with no sessions get a zero-value DailyTrendPoint.
@@ -17,10 +17,10 @@ pub(crate) fn fill_date_gaps(
     if sparse.is_empty() {
         return sparse;
     }
-    let Ok(mut start) = NaiveDate::parse_from_str(from, "%Y-%m-%d") else {
+    let Ok(mut start) = jiff::civil::Date::strptime("%Y-%m-%d", from) else {
         return sparse;
     };
-    let Ok(end) = NaiveDate::parse_from_str(to, "%Y-%m-%d") else {
+    let Ok(end) = jiff::civil::Date::strptime("%Y-%m-%d", to) else {
         return sparse;
     };
     if start > end {
@@ -29,11 +29,11 @@ pub(crate) fn fill_date_gaps(
 
     // For very wide ranges (e.g. "All" starting from 1970), only fill from
     // the first actual data point to avoid thousands of empty entries.
-    let span_days = (end - start).num_days();
-    if span_days > 366 {
-        if let Ok(first) = NaiveDate::parse_from_str(&sparse[0].date, "%Y-%m-%d") {
-            start = first;
-        }
+    let span_days = end.duration_since(start).as_secs() / 86_400;
+    if span_days > 366
+        && let Ok(first) = jiff::civil::Date::strptime("%Y-%m-%d", &sparse[0].date)
+    {
+        start = first;
     }
 
     // Build a lookup from date string -> existing data point
@@ -43,7 +43,7 @@ pub(crate) fn fill_date_gaps(
     let mut result = Vec::new();
     let mut current = start;
     while current <= end {
-        let date_str = current.format("%Y-%m-%d").to_string();
+        let date_str = current.strftime("%Y-%m-%d").to_string();
         let point = by_date.remove(&date_str).unwrap_or(DailyTrendPoint {
             date: date_str,
             lines_added: 0,
@@ -54,7 +54,8 @@ pub(crate) fn fill_date_gaps(
             cost_cents: 0,
         });
         result.push(point);
-        current += chrono::Duration::days(1);
+        let Ok(next) = current.tomorrow() else { break };
+        current = next;
     }
     result
 }
@@ -82,26 +83,26 @@ impl Database {
     ) -> (String, String) {
         match range {
             TimeRange::Today => {
-                let today = Local::now().format("%Y-%m-%d").to_string();
+                let today = ZonedDateTime::now().strftime("%Y-%m-%d").to_string();
                 (today.clone(), today)
             }
             TimeRange::Custom => {
                 let from = from_date.unwrap_or("1970-01-01").to_string();
                 let to = to_date
                     .map(|s| s.to_string())
-                    .unwrap_or_else(|| Local::now().format("%Y-%m-%d").to_string());
+                    .unwrap_or_else(|| ZonedDateTime::now().strftime("%Y-%m-%d").to_string());
                 (from, to)
             }
             TimeRange::All => (
                 "1970-01-01".to_string(),
-                Local::now().format("%Y-%m-%d").to_string(),
+                ZonedDateTime::now().strftime("%Y-%m-%d").to_string(),
             ),
             _ => {
                 let days = range.days_back().unwrap_or(7);
-                let from = (Local::now() - chrono::Duration::days(days))
-                    .format("%Y-%m-%d")
+                let from = (ZonedDateTime::now() - jiff::SignedDuration::from_hours(days * 24))
+                    .strftime("%Y-%m-%d")
                     .to_string();
-                let to = Local::now().format("%Y-%m-%d").to_string();
+                let to = ZonedDateTime::now().strftime("%Y-%m-%d").to_string();
                 (from, to)
             }
         }

@@ -1,7 +1,7 @@
 import * as Popover from '@radix-ui/react-popover'
 import { Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { type PromptFilters, defaultPromptFilters } from '../../hooks/use-prompt-filters'
+import { defaultPromptFilters, type PromptFilters } from '../../hooks/use-prompt-filters'
 import { formatModelName } from '../../lib/format-model'
 import { cn } from '../../lib/utils'
 

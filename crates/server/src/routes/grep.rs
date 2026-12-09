@@ -37,10 +37,11 @@ pub fn collect_jsonl_files(
                 let dir_name = entry.file_name().to_string_lossy().to_string();
                 let resolved = resolve_project_path_with_cwd(&dir_name, None);
 
-                if let Some(proj) = project_filter {
-                    if resolved.display_name != proj && resolved.full_path != proj {
-                        continue;
-                    }
+                if let Some(proj) = project_filter
+                    && resolved.display_name != proj
+                    && resolved.full_path != proj
+                {
+                    continue;
                 }
 
                 if let Ok(sessions) = std::fs::read_dir(&project_dir) {
@@ -52,10 +53,10 @@ pub fn collect_jsonl_files(
                                 .map(|s| s.to_string_lossy().to_string())
                                 .unwrap_or_default();
                             // If session_ids filter provided, skip files not in the set
-                            if let Some(ids) = session_ids {
-                                if !ids.contains(&session_id) {
-                                    continue;
-                                }
+                            if let Some(ids) = session_ids
+                                && !ids.contains(&session_id)
+                            {
+                                continue;
                             }
                             let modified_at = path
                                 .metadata()

@@ -1,8 +1,8 @@
-import type { PlanApproval } from '../../../../types/sidecar-protocol'
 import { ChevronDown, ClipboardCheck, FileText, Shield, ShieldCheck } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Markdown } from './Markdown'
+import type { PlanApproval } from '../../../../types/sidecar-protocol'
 import { InteractiveCardShell } from './InteractiveCardShell'
+import { Markdown } from './Markdown'
 
 export interface PlanApprovalCardProps {
   plan: PlanApproval

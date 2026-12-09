@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "include": ["src", ".astro/types.d.ts"],
   "compilerOptions": {
-    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+    "target": "ES2024",
+    "lib": ["ES2025", "DOM", "DOM.Iterable"]
   }
 }

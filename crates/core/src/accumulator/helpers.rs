@@ -111,12 +111,13 @@ pub(crate) fn derive_cache_status(last_cache_hit_at: Option<i64>) -> CacheStatus
 
 /// Parse an ISO 8601 / RFC 3339 timestamp to a Unix epoch second.
 pub(crate) fn parse_timestamp_to_unix(ts: &str) -> Option<i64> {
-    chrono::DateTime::parse_from_rfc3339(ts)
+    ts.parse::<jiff::Timestamp>()
         .ok()
-        .map(|dt| dt.timestamp())
+        .map(|dt| dt.as_second())
         .or_else(|| {
-            chrono::NaiveDateTime::parse_from_str(ts, "%Y-%m-%dT%H:%M:%S")
+            jiff::civil::DateTime::strptime("%Y-%m-%dT%H:%M:%S", ts)
                 .ok()
-                .map(|ndt| ndt.and_utc().timestamp())
+                .and_then(|ndt| jiff::tz::TimeZone::UTC.to_timestamp(ndt).ok())
+                .map(jiff::Timestamp::as_second)
         })
 }

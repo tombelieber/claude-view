@@ -1,17 +1,17 @@
 import { useCallback, useState } from 'react'
 import {
-  normalizePermissionRequest,
   normalizeAskQuestion,
-  normalizePlanApproval,
   normalizeElicitation,
+  normalizePermissionRequest,
+  normalizePlanApproval,
 } from '../../../../lib/interaction-normalizers'
-import { PermissionCard } from './PermissionCard'
 import { AskUserQuestionCard } from './AskUserQuestionCard'
-import { PlanApprovalCard } from './PlanApprovalCard'
-import { ElicitationCard } from './ElicitationCard'
-import { CompactInteractionPreview } from './CompactInteractionPreview'
 import type { PendingInteractionMeta } from './CompactInteractionPreview'
+import { CompactInteractionPreview } from './CompactInteractionPreview'
+import { ElicitationCard } from './ElicitationCard'
 import { InteractionError } from './InteractionError'
+import { PermissionCard } from './PermissionCard'
+import { PlanApprovalCard } from './PlanApprovalCard'
 
 // Re-export so consumers can import types from this file
 export type { PendingInteractionMeta } from './CompactInteractionPreview'

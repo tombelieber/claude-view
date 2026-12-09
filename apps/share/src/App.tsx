@@ -4,8 +4,8 @@ import * as Sentry from '@sentry/react'
 import { PanelRight } from 'lucide-react'
 import posthog from 'posthog-js'
 import { useEffect, useState } from 'react'
-import { SharedConversationView } from './SharedConversationView'
 import { decryptShareBlob } from './crypto'
+import { SharedConversationView } from './SharedConversationView'
 
 type DisplayMode = 'chat' | 'developer'
 

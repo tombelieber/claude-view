@@ -72,12 +72,11 @@ impl SessionAccumulator {
         // -----------------------------------------------------------------
         // Track last cache hit time (always update for accurate cache status)
         // -----------------------------------------------------------------
-        if line.cache_read_tokens.map(|v| v > 0).unwrap_or(false)
-            || line.cache_creation_tokens.map(|v| v > 0).unwrap_or(false)
+        if (line.cache_read_tokens.map(|v| v > 0).unwrap_or(false)
+            || line.cache_creation_tokens.map(|v| v > 0).unwrap_or(false))
+            && let Some(ref ts) = line.timestamp
         {
-            if let Some(ref ts) = line.timestamp {
-                self.last_cache_hit_at = parse_timestamp_to_unix(ts);
-            }
+            self.last_cache_hit_at = parse_timestamp_to_unix(ts);
         }
 
         // -----------------------------------------------------------------
@@ -180,10 +179,10 @@ impl SessionAccumulator {
         }
 
         // Slug tracking (set-once: first line wins)
-        if self.slug.is_none() {
-            if let Some(ref s) = line.slug {
-                self.slug = Some(s.clone());
-            }
+        if self.slug.is_none()
+            && let Some(ref s) = line.slug
+        {
+            self.slug = Some(s.clone());
         }
 
         // User message tracking (skip meta messages for content)
@@ -198,17 +197,17 @@ impl SessionAccumulator {
         }
 
         // Session start time from first timestamp
-        if self.started_at.is_none() {
-            if let Some(ref ts) = line.timestamp {
-                self.started_at = parse_timestamp_to_unix(ts);
-            }
+        if self.started_at.is_none()
+            && let Some(ref ts) = line.timestamp
+        {
+            self.started_at = parse_timestamp_to_unix(ts);
         }
 
         // Team name tracking (from top-level `teamName` JSONL field)
-        if self.team_name.is_none() {
-            if let Some(ref tn) = line.team_name {
-                self.team_name = Some(tn.clone());
-            }
+        if self.team_name.is_none()
+            && let Some(ref tn) = line.team_name
+        {
+            self.team_name = Some(tn.clone());
         }
     }
 
@@ -328,37 +327,35 @@ impl SessionAccumulator {
         }
 
         // Sub-agent progress tracking (early agentId + current activity)
-        if let Some(ref progress) = line.sub_agent_progress {
-            if let Some(agent) = self
+        if let Some(ref progress) = line.sub_agent_progress
+            && let Some(agent) = self
                 .sub_agents
                 .iter_mut()
                 .find(|a| a.tool_use_id == progress.parent_tool_use_id)
-            {
-                if agent.agent_id.is_none() {
-                    agent.agent_id = Some(progress.agent_id.clone());
-                }
-                if agent.status == SubAgentStatus::Running {
-                    agent.current_activity = progress.current_tool.clone();
-                }
+        {
+            if agent.agent_id.is_none() {
+                agent.agent_id = Some(progress.agent_id.clone());
+            }
+            if agent.status == SubAgentStatus::Running {
+                agent.current_activity = progress.current_tool.clone();
             }
         }
 
         // Background agent completion via <task-notification>
-        if let Some(ref notif) = line.sub_agent_notification {
-            if let Some(agent) = self
+        if let Some(ref notif) = line.sub_agent_notification
+            && let Some(agent) = self
                 .sub_agents
                 .iter_mut()
                 .find(|a| a.agent_id.as_deref() == Some(&notif.agent_id))
-            {
-                if notif.status == "completed" {
-                    agent.status = SubAgentStatus::Complete;
-                } else {
-                    agent.status = SubAgentStatus::Error;
-                    agent.error_reason = Some(notif.status.clone());
-                }
-                agent.completed_at = line.timestamp.as_deref().and_then(parse_timestamp_to_unix);
-                agent.current_activity = None;
+        {
+            if notif.status == "completed" {
+                agent.status = SubAgentStatus::Complete;
+            } else {
+                agent.status = SubAgentStatus::Error;
+                agent.error_reason = Some(notif.status.clone());
             }
+            agent.completed_at = line.timestamp.as_deref().and_then(parse_timestamp_to_unix);
+            agent.current_activity = None;
         }
     }
 

@@ -39,7 +39,7 @@ export function updateModelCacheFromSession(models: ModelInfo[]): void {
   const oldIds = cache ? cache.models.map((m) => m.value).sort() : []
 
   if (JSON.stringify(newIds) !== JSON.stringify(oldIds)) {
-    // biome-ignore lint/suspicious/noConsoleLog: sidecar server logging convention
+    // biome-ignore lint/suspicious/noConsole: sidecar server logging convention
     console.log(
       `[model-cache] Updated from session: ${models.length} models (was ${cache?.models.length ?? 0})`,
     )

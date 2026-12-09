@@ -1,6 +1,5 @@
 import { Check, Copy, Download } from 'lucide-react'
-import { useCallback } from 'react'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 interface ReportContentProps {
   markdown: string

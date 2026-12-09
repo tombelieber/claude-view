@@ -168,10 +168,10 @@ pub fn build_tiers(resp: &AnthropicUsageResponse) -> Vec<UsageTier> {
 
     push_unknown_siblings(&mut tiers, &resp.extra_windows);
 
-    if let Some(extra) = resp.extra_usage.as_ref() {
-        if let Some(tier) = build_extra_tier(extra) {
-            tiers.push(tier);
-        }
+    if let Some(extra) = resp.extra_usage.as_ref()
+        && let Some(tier) = build_extra_tier(extra)
+    {
+        tiers.push(tier);
     }
 
     tiers

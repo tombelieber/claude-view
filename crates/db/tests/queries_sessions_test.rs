@@ -1,7 +1,6 @@
 #![allow(deprecated)]
 //! Integration tests for Database session query methods.
 
-use chrono::Utc;
 use claude_view_core::SessionInfo;
 use claude_view_db::Database;
 
@@ -133,7 +132,7 @@ async fn test_remove_stale_sessions() {
 #[tokio::test]
 async fn test_active_count_calculation() {
     let db = Database::new_in_memory().await.unwrap();
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
 
     // Session within the 5-minute window (active)
     let s_active = SessionInfo {
@@ -170,7 +169,7 @@ async fn test_active_count_calculation() {
 #[tokio::test]
 async fn test_list_projects_returns_camelcase_json() {
     let db = Database::new_in_memory().await.unwrap();
-    let now = Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
 
     let s1 = make_session("sess-1", "project-a", now);
     db.insert_session(&s1, "project-a", "Project A")

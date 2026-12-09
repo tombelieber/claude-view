@@ -1,6 +1,6 @@
+import type { SessionSourceInfo } from '@claude-view/shared/types/generated/SessionSourceInfo'
 import * as ContextMenu from '@radix-ui/react-context-menu'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import type { SessionSourceInfo } from '@claude-view/shared/types/generated/SessionSourceInfo'
 import {
   Archive,
   Code2,
@@ -23,12 +23,12 @@ import { getDisplayLongestTaskSeconds, getDisplayTaskTimeSeconds } from '../lib/
 import { cn } from '../lib/utils'
 import { cleanPreviewText, getSessionTitle } from '../utils/get-session-title'
 import { CategoryBadge } from './CategoryBadge'
-import { WeightIndicator } from './WeightIndicator'
-import { WorkTypeBadge } from './WorkTypeBadge'
 import { TeamMemberPills } from './live/TeamMemberPills'
 import { ProviderBadge } from './shared/ProviderBadge'
 import { SourceBadge } from './shared/SourceBadge'
-import { SessionSpinner, formatDurationCompact, pickPastVerb } from './spinner'
+import { formatDurationCompact, pickPastVerb, SessionSpinner } from './spinner'
+import { WeightIndicator } from './WeightIndicator'
+import { WorkTypeBadge } from './WorkTypeBadge'
 
 /** Map raw JSONL entrypoint string to SessionSourceInfo for SourceBadge (historical sessions only). */
 function sourceFromEntrypoint(entrypoint: string | null | undefined): SessionSourceInfo | null {
@@ -96,14 +96,14 @@ function formatDatePrefix(timestamp: number): string {
 
   if (diffDays === 0) {
     return 'Today'
-  } else if (diffDays === 1) {
-    return 'Yesterday'
-  } else {
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-    })
   }
+  if (diffDays === 1) {
+    return 'Yesterday'
+  }
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  })
 }
 
 /**
@@ -155,19 +155,20 @@ function formatRelativeTime(timestamp: number): string {
 
   if (diffDays === 0) {
     return `Today, ${timeStr}`
-  } else if (diffDays === 1) {
+  }
+  if (diffDays === 1) {
     return `Yesterday, ${timeStr}`
-  } else if (diffDays < 7) {
+  }
+  if (diffDays < 7) {
     const dayName = date.toLocaleDateString('en-US', { weekday: 'long' })
     return `${dayName}, ${timeStr}`
-  } else {
-    return (
-      date.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-      }) + `, ${timeStr}`
-    )
   }
+  return (
+    date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+    }) + `, ${timeStr}`
+  )
 }
 
 export function SessionCard({

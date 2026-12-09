@@ -23,7 +23,7 @@ const BENCH_ITERATIONS: usize = 10;
 
 async fn seed_database(db: &Database) -> Result<(), Box<dyn std::error::Error>> {
     let pool = db.pool();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let one_week = 7 * 86400;
 
     println!(
@@ -172,7 +172,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     seed_database(&db).await?;
     println!();
 
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let one_week = 7 * 86400;
     let curr_start = now - one_week;
     let curr_end = now;

@@ -11,9 +11,9 @@
 
 [package]
 edition = "2021"
-rust-version = "1.75"
+rust-version = "1.88"
 name = "utoipa-swagger-ui"
-version = "9.0.2"
+version = "10.0.2"
 authors = ["Juha Kukkonen <juha7kukkonen@gmail.com>"]
 build = "build.rs"
 autolib = false
@@ -31,6 +31,7 @@ keywords = [
 categories = ["web-programming"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/juhaku/utoipa"
+resolver = "3"
 
 [package.metadata.docs.rs]
 features = [
@@ -38,7 +39,6 @@ features = [
     "axum",
     "rocket",
     "vendored",
-    "cache",
 ]
 no-default-features = true
 rustdoc-args = [
@@ -50,11 +50,17 @@ rustdoc-args = [
 cache = [
     "dep:dirs",
     "dep:sha2",
+    "dep:base16ct",
 ]
 debug = []
-debug-embed = ["rust-embed/debug-embed"]
 default = ["url"]
+gzip = ["dep:flate2"]
+minified = []
 reqwest = ["dep:reqwest"]
+rocket = [
+    "dep:rocket",
+    "dep:time",
+]
 url = ["dep:url"]
 vendored = ["dep:utoipa-swagger-ui-vendored"]
 
@@ -69,13 +75,13 @@ optional = true
 default-features = false
 
 [dependencies.axum]
-version = "0.8.0"
+version = "0.8.4"
 features = ["json"]
 optional = true
 default-features = false
 
 [dependencies.base64]
-version = "0.22.1"
+version = "0.23.1"
 
 [dependencies.mime_guess]
 version = "2.0"
@@ -84,9 +90,6 @@ version = "2.0"
 version = "0.5"
 features = ["json"]
 optional = true
-
-[dependencies.rust-embed]
-version = "8"
 
 [dependencies.serde]
 version = "1.0"
@@ -98,16 +101,20 @@ features = [
 [dependencies.serde_json]
 version = "1.0"
 
+[dependencies.time]
+version = ">=0.3, <0.3.52"
+optional = true
+
 [dependencies.utoipa]
-version = "5.0.0"
+version = "6.0.0"
 features = ["macros"]
 default-features = false
 
 [dev-dependencies.http]
-version = "1.2"
+version = "1.4"
 
 [dev-dependencies.similar]
-version = "2.5"
+version = "3.1"
 
 [dev-dependencies.tokio]
 version = "1"
@@ -116,24 +123,32 @@ features = ["macros"]
 [dev-dependencies.tower]
 version = "0.5"
 
+[build-dependencies.base16ct]
+version = "1.0.0"
+optional = true
+
 [build-dependencies.dirs]
-version = "6.0"
+version = "7.0"
+optional = true
+
+[build-dependencies.flate2]
+version = "1"
 optional = true
 
 [build-dependencies.regex]
-version = "1.7"
+version = "1.12"
 
 [build-dependencies.reqwest]
-version = "0.12"
+version = "0.13"
 features = [
     "blocking",
-    "rustls-tls",
+    "rustls",
 ]
 optional = true
 default-features = false
 
 [build-dependencies.sha2]
-version = "0.10"
+version = "0.11"
 optional = true
 
 [build-dependencies.url]
@@ -141,13 +156,16 @@ version = "2"
 optional = true
 
 [build-dependencies.utoipa-swagger-ui-vendored]
-version = "0.1"
+version = "0.2"
 optional = true
 
 [build-dependencies.zip]
-version = "9.0.0"
+version = "9.0"
 features = ["deflate"]
 default-features = false
+
+[lints.clippy]
+large_stack_arrays = "deny"
 
 [lints.rust.unexpected_cfgs]
 level = "warn"

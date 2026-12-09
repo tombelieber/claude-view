@@ -343,10 +343,10 @@ fn extract_content(content: Option<&Value>) -> Extracted {
                         }
                     }
                     Some("thinking") => {
-                        if let Some(t) = block.get("thinking").and_then(Value::as_str) {
-                            if !t.trim().is_empty() {
-                                ex.thinking_parts.push(t.to_string());
-                            }
+                        if let Some(t) = block.get("thinking").and_then(Value::as_str)
+                            && !t.trim().is_empty()
+                        {
+                            ex.thinking_parts.push(t.to_string());
                         }
                     }
                     Some("tool_use") => {
@@ -419,10 +419,10 @@ fn observation_display(observation: Option<&Value>) -> String {
     }
     let mut parts: Vec<&str> = Vec::new();
     for key in ["command", "detail"] {
-        if let Some(s) = obs.get(key).and_then(Value::as_str) {
-            if !s.is_empty() {
-                parts.push(s);
-            }
+        if let Some(s) = obs.get(key).and_then(Value::as_str)
+            && !s.is_empty()
+        {
+            parts.push(s);
         }
     }
     let display = parts.join("\n").trim().to_string();
@@ -585,10 +585,9 @@ fn normalize_session_path(path: &Path) -> anyhow::Result<PathBuf> {
         .and_then(|p| p.file_name())
         .and_then(|n| n.to_str())
         == Some("events")
+        && let Some(dir) = path.parent().and_then(Path::parent)
     {
-        if let Some(dir) = path.parent().and_then(Path::parent) {
-            return Ok(dir.to_path_buf());
-        }
+        return Ok(dir.to_path_buf());
     }
     anyhow::bail!("openhands: not a conversation dir: {}", path.display())
 }

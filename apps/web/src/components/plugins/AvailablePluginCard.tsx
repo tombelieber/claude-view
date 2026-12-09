@@ -2,8 +2,8 @@ import { ExternalLink } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '../../lib/utils'
 import type { AvailablePlugin } from '../../types/generated'
-import { PluginDetailDialog } from './PluginDetailDialog'
 import { marketplaceDotColor } from './marketplace-colors'
+import { PluginDetailDialog } from './PluginDetailDialog'
 
 interface AvailablePluginCardProps {
   plugin: AvailablePlugin

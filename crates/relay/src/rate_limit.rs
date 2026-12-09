@@ -60,8 +60,8 @@ impl RateLimiter {
             });
             bucket.value().clone()
         };
-        let result = arc.lock().await.try_consume();
-        result
+
+        arc.lock().await.try_consume()
     }
 
     pub async fn evict_stale(&self, max_idle: Duration) {

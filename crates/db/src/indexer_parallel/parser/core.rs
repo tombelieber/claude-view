@@ -96,77 +96,76 @@ pub fn parse_bytes(data: &[u8]) -> ParseResult {
         diag.lines_total += 1;
 
         // Extract gitBranch (appears on every JSONL line, grab from the first match)
-        if result.git_branch.is_none() {
-            if let Some(pos) = git_branch_finder.find(line) {
-                let start = pos + b"\"gitBranch\":\"".len();
-                if let Some(branch) = extract_quoted_string(&line[start..]) {
-                    if !branch.is_empty() {
-                        result.git_branch = Some(branch);
-                    }
-                }
+        if result.git_branch.is_none()
+            && let Some(pos) = git_branch_finder.find(line)
+        {
+            let start = pos + b"\"gitBranch\":\"".len();
+            if let Some(branch) = extract_quoted_string(&line[start..])
+                && !branch.is_empty()
+            {
+                result.git_branch = Some(branch);
             }
         }
 
         // Extract cwd (appears on user, progress, system lines -- grab first match)
-        if result.cwd.is_none() {
-            if let Some(pos) = cwd_finder.find(line) {
-                let start = pos + b"\"cwd\":\"".len();
-                if let Some(end) = line[start..].iter().position(|&b| b == b'"') {
-                    if let Ok(s) = std::str::from_utf8(&line[start..start + end]) {
-                        if !s.is_empty() {
-                            result.cwd = Some(s.to_string());
-                        }
-                    }
-                }
+        if result.cwd.is_none()
+            && let Some(pos) = cwd_finder.find(line)
+        {
+            let start = pos + b"\"cwd\":\"".len();
+            if let Some(end) = line[start..].iter().position(|&b| b == b'"')
+                && let Ok(s) = std::str::from_utf8(&line[start..start + end])
+                && !s.is_empty()
+            {
+                result.cwd = Some(s.to_string());
             }
         }
 
         // Extract slug (top-level field on every JSONL line -- grab first match)
-        if result.slug.is_none() {
-            if let Some(pos) = slug_finder.find(line) {
-                let start = pos + b"\"slug\":\"".len();
-                if let Some(slug_val) = extract_quoted_string(&line[start..]) {
-                    if !slug_val.is_empty() {
-                        result.slug = Some(slug_val);
-                    }
-                }
+        if result.slug.is_none()
+            && let Some(pos) = slug_finder.find(line)
+        {
+            let start = pos + b"\"slug\":\"".len();
+            if let Some(slug_val) = extract_quoted_string(&line[start..])
+                && !slug_val.is_empty()
+            {
+                result.slug = Some(slug_val);
             }
         }
 
         // Extract entrypoint (first line that has it -- cli, claude-vscode, sdk-ts)
-        if result.entrypoint.is_none() {
-            if let Some(pos) = entrypoint_finder.find(line) {
-                let start = pos + b"\"entrypoint\":\"".len();
-                if let Some(ep) = extract_quoted_string(&line[start..]) {
-                    if !ep.is_empty() {
-                        result.entrypoint = Some(ep);
-                    }
-                }
+        if result.entrypoint.is_none()
+            && let Some(pos) = entrypoint_finder.find(line)
+        {
+            let start = pos + b"\"entrypoint\":\"".len();
+            if let Some(ep) = extract_quoted_string(&line[start..])
+                && !ep.is_empty()
+            {
+                result.entrypoint = Some(ep);
             }
         }
 
         // Observability trace IDs (preparatory -- Claude CLI doesn't emit yet).
         // Extract from the first line that contains them.
-        if result.claude_view_trace_id.is_none() {
-            if let Some(pos) = cv_trace_id_finder.find(line) {
-                let start = pos + b"\"claude_view_trace_id\":\"".len();
-                if let Some(tid) = extract_quoted_string(&line[start..]) {
-                    if !tid.is_empty() {
-                        tracing::Span::current().record("trace_id", &tid);
-                        result.claude_view_trace_id = Some(tid);
-                    }
-                }
+        if result.claude_view_trace_id.is_none()
+            && let Some(pos) = cv_trace_id_finder.find(line)
+        {
+            let start = pos + b"\"claude_view_trace_id\":\"".len();
+            if let Some(tid) = extract_quoted_string(&line[start..])
+                && !tid.is_empty()
+            {
+                tracing::Span::current().record("trace_id", &tid);
+                result.claude_view_trace_id = Some(tid);
             }
         }
-        if result.claude_view_cli_session_id.is_none() {
-            if let Some(pos) = cv_cli_session_id_finder.find(line) {
-                let start = pos + b"\"claude_view_cli_session_id\":\"".len();
-                if let Some(cid) = extract_quoted_string(&line[start..]) {
-                    if !cid.is_empty() {
-                        tracing::Span::current().record("cli_session_id", &cid);
-                        result.claude_view_cli_session_id = Some(cid);
-                    }
-                }
+        if result.claude_view_cli_session_id.is_none()
+            && let Some(pos) = cv_cli_session_id_finder.find(line)
+        {
+            let start = pos + b"\"claude_view_cli_session_id\":\"".len();
+            if let Some(cid) = extract_quoted_string(&line[start..])
+                && !cid.is_empty()
+            {
+                tracing::Span::current().record("cli_session_id", &cid);
+                result.claude_view_cli_session_id = Some(cid);
             }
         }
 

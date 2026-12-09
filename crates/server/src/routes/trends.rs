@@ -169,7 +169,7 @@ mod tests {
     #[tokio::test]
     async fn test_trends_includes_data_scope_meta() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         insert_trend_session(&db, "trends-meta-primary", now - 120, false).await;
         insert_trend_session(&db, "trends-meta-sidechain", now - 60, true).await;
 

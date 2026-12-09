@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { ProjectSummary, SessionsPage } from '../types/generated'
 
 // Re-export for backward compatibility with existing imports
-export type { ProjectSummary, SessionsPage, SessionInfo, ProjectInfo } from '../types/generated'
+export type { ProjectInfo, ProjectSummary, SessionInfo, SessionsPage } from '../types/generated'
 
 async function fetchProjectSummaries(): Promise<ProjectSummary[]> {
   const response = await fetch('/api/projects')

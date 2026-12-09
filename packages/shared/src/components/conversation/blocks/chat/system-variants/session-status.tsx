@@ -1,5 +1,5 @@
-import type { SessionStatus } from '../../../../../types/sidecar-protocol'
 import { Activity } from 'lucide-react'
+import type { SessionStatus } from '../../../../../types/sidecar-protocol'
 import { StatusBadge } from '../../shared/StatusBadge'
 
 interface Props {

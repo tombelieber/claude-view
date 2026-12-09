@@ -1,8 +1,8 @@
 import {
   type BundledLanguage,
   type BundledTheme,
-  type HighlighterGeneric,
   createHighlighter,
+  type HighlighterGeneric,
 } from 'shiki'
 
 let highlighter: HighlighterGeneric<BundledLanguage, BundledTheme> | null = null

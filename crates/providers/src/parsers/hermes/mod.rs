@@ -126,23 +126,21 @@ fn parse_state_session(db: &Path, raw_id: &str) -> anyhow::Result<Vec<ForeignSes
 
     let mut chosen: Option<(TranscriptDoc, PathBuf)> = None;
     let json_path = sessions_dir.join(format!("session_{raw_id}.json"));
-    if json_path.is_file() {
-        if let Ok(doc) = transcript::parse_json(&json_path) {
-            if !doc.msgs.is_empty() && msg::quality(&doc.msgs) >= state_score {
-                chosen = Some((doc, json_path));
-            }
-        }
+    if json_path.is_file()
+        && let Ok(doc) = transcript::parse_json(&json_path)
+        && !doc.msgs.is_empty()
+        && msg::quality(&doc.msgs) >= state_score
+    {
+        chosen = Some((doc, json_path));
     }
     if chosen.is_none() {
         let jsonl_path = sessions_dir.join(format!("{raw_id}.jsonl"));
-        if jsonl_path.is_file() {
-            if let Ok(doc) = transcript::parse_jsonl(&jsonl_path) {
-                if !doc.msgs.is_empty()
-                    && (msg::quality(&doc.msgs) >= state_score || state_msgs.is_empty())
-                {
-                    chosen = Some((doc, jsonl_path));
-                }
-            }
+        if jsonl_path.is_file()
+            && let Ok(doc) = transcript::parse_jsonl(&jsonl_path)
+            && !doc.msgs.is_empty()
+            && (msg::quality(&doc.msgs) >= state_score || state_msgs.is_empty())
+        {
+            chosen = Some((doc, jsonl_path));
         }
     }
 
@@ -228,12 +226,12 @@ fn resolve_layout(root: &Path) -> (Option<PathBuf>, PathBuf) {
     if in_root.is_file() {
         return (Some(in_root), root.join("sessions"));
     }
-    if root.file_name().is_some_and(|n| n == "sessions") {
-        if let Some(parent) = root.parent() {
-            let sibling = parent.join("state.db");
-            if sibling.is_file() {
-                return (Some(sibling), root.to_path_buf());
-            }
+    if root.file_name().is_some_and(|n| n == "sessions")
+        && let Some(parent) = root.parent()
+    {
+        let sibling = parent.join("state.db");
+        if sibling.is_file() {
+            return (Some(sibling), root.to_path_buf());
         }
     }
     // No state.db; Go also probes a nested `sessions/` dir for transcripts.

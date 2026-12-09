@@ -123,7 +123,7 @@ fn family_nearest_pricing<'a>(
     if candidates.is_empty() {
         return None;
     }
-    candidates.sort_by(|a, b| a.0.cmp(&b.0));
+    candidates.sort_by_key(|a| a.0);
 
     // Highest version <= requested (nearest preceding), else lowest known.
     candidates
@@ -151,13 +151,13 @@ pub fn resolve_pricing<'a>(
             kind: MatchKind::Exact,
         });
     }
-    if let Some(resolved) = resolve_model_alias(model_id) {
-        if let Some(p) = pricing.get(resolved) {
-            return Some(PricingMatch {
-                pricing: p,
-                kind: MatchKind::Alias,
-            });
-        }
+    if let Some(resolved) = resolve_model_alias(model_id)
+        && let Some(p) = pricing.get(resolved)
+    {
+        return Some(PricingMatch {
+            pricing: p,
+            kind: MatchKind::Alias,
+        });
     }
     // Prefix matching: a table key is a prefix of model_id (dated variant of a base id).
     if let Some((_, p)) = pricing

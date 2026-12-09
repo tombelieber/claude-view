@@ -30,7 +30,13 @@ interface HelpItem {
   external?: boolean
 }
 
-function HelpMenu({ onClose, onNavigate }: { onClose: () => void; onNavigate: (path: string) => void }) {
+function HelpMenu({
+  onClose,
+  onNavigate,
+}: {
+  onClose: () => void
+  onNavigate: (path: string) => void
+}) {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -63,7 +69,9 @@ function HelpMenu({ onClose, onNavigate }: { onClose: () => void; onNavigate: (p
         onClose()
         // Defer scroll until Settings page mounts
         setTimeout(() => {
-          document.getElementById('keyboard-shortcuts')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          document
+            .getElementById('keyboard-shortcuts')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
         }, 100)
       },
     },
@@ -113,10 +121,11 @@ function HelpMenu({ onClose, onNavigate }: { onClose: () => void; onNavigate: (p
     </div>
   )
 }
+
 import { AuthPill } from './AuthPill'
 import { HealthIndicator } from './HealthIndicator'
-import { UserMenu } from './UserMenu'
 import { NotificationSoundPopover } from './live/NotificationSoundPopover'
+import { UserMenu } from './UserMenu'
 
 const THEME_LABELS = { light: 'Light', dark: 'Dark', system: 'System' } as const
 const THEME_ICONS = { light: Sun, dark: Moon, system: Monitor } as const

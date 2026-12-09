@@ -210,19 +210,18 @@ pub fn compute_stats(lines: &[StatsLine]) -> SessionStats {
         // First non-empty gitBranch wins. JSONL writes this on every line but
         // it only changes across resumes; the first occurrence is authoritative
         // for the session's branch at start.
-        if stats.git_branch.is_none() {
-            if let Some(ref b) = line.git_branch {
-                if !b.is_empty() {
-                    stats.git_branch = Some(b.clone());
-                }
-            }
+        if stats.git_branch.is_none()
+            && let Some(ref b) = line.git_branch
+            && !b.is_empty()
+        {
+            stats.git_branch = Some(b.clone());
         }
 
         // Capture is_sidechain from the first line that has it set.
-        if stats.is_sidechain == 0 {
-            if let Some(true) = line.is_sidechain {
-                stats.is_sidechain = 1;
-            }
+        if stats.is_sidechain == 0
+            && let Some(true) = line.is_sidechain
+        {
+            stats.is_sidechain = 1;
         }
 
         let Some(ref msg) = line.message else {
@@ -248,28 +247,25 @@ pub fn compute_stats(lines: &[StatsLine]) -> SessionStats {
                                 if let Some(name) = block.get("name").and_then(|n| n.as_str()) {
                                     tool_names.push(invocation_key(name, block.get("input")));
                                     // Track skills invoked
-                                    if name == "Skill" {
-                                        if let Some(skill_name) = block
+                                    if name == "Skill"
+                                        && let Some(skill_name) = block
                                             .get("input")
                                             .and_then(|v| v.get("skill"))
                                             .and_then(|v| v.as_str())
-                                        {
-                                            if !skill_name.is_empty() {
-                                                skills_set.insert(skill_name.to_string());
-                                            }
-                                        }
+                                        && !skill_name.is_empty()
+                                    {
+                                        skills_set.insert(skill_name.to_string());
                                     }
                                     // Track file edits for reedited_files_count
-                                    if name == "Edit" || name == "Write" {
-                                        if let Some(file_path) = block
+                                    if (name == "Edit" || name == "Write")
+                                        && let Some(file_path) = block
                                             .get("input")
                                             .and_then(|v| v.get("file_path"))
                                             .and_then(|v| v.as_str())
-                                        {
-                                            *file_edit_counts
-                                                .entry(file_path.to_string())
-                                                .or_default() += 1;
-                                        }
+                                    {
+                                        *file_edit_counts
+                                            .entry(file_path.to_string())
+                                            .or_default() += 1;
                                     }
                                 }
                             }
@@ -277,10 +273,10 @@ pub fn compute_stats(lines: &[StatsLine]) -> SessionStats {
                                 thinking_count += 1;
                             }
                             Some("text") => {
-                                if let Some(t) = block.get("text").and_then(|t| t.as_str()) {
-                                    if !t.is_empty() {
-                                        text_content = Some(truncate(t, 200));
-                                    }
+                                if let Some(t) = block.get("text").and_then(|t| t.as_str())
+                                    && !t.is_empty()
+                                {
+                                    text_content = Some(truncate(t, 200));
                                 }
                             }
                             _ => {}
@@ -450,10 +446,10 @@ fn extract_user_text(content: &serde_json::Value) -> String {
         serde_json::Value::String(s) => s.clone(),
         serde_json::Value::Array(arr) => {
             for block in arr {
-                if block.get("type").and_then(|t| t.as_str()) == Some("text") {
-                    if let Some(t) = block.get("text").and_then(|t| t.as_str()) {
-                        return t.to_string();
-                    }
+                if block.get("type").and_then(|t| t.as_str()) == Some("text")
+                    && let Some(t) = block.get("text").and_then(|t| t.as_str())
+                {
+                    return t.to_string();
                 }
             }
             String::new()
@@ -472,11 +468,8 @@ fn truncate(s: &str, max_chars: usize) -> String {
 }
 
 fn parse_duration_seconds(first: &str, last: &str) -> u32 {
-    let parse = |s: &str| -> Option<i64> {
-        chrono::DateTime::parse_from_rfc3339(s)
-            .ok()
-            .map(|dt| dt.timestamp())
-    };
+    let parse =
+        |s: &str| -> Option<i64> { s.parse::<jiff::Timestamp>().ok().map(|dt| dt.as_second()) };
     match (parse(first), parse(last)) {
         (Some(a), Some(b)) => (b - a).max(0) as u32,
         _ => 0,

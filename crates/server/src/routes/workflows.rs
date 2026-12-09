@@ -205,10 +205,10 @@ pub async fn list_workflows(
             .flatten()
         {
             let path = entry.path();
-            if path.extension().and_then(|e| e.to_str()) == Some("yaml") {
-                if let Some(s) = to_summary(&path, source) {
-                    summaries.push(s);
-                }
+            if path.extension().and_then(|e| e.to_str()) == Some("yaml")
+                && let Some(s) = to_summary(&path, source)
+            {
+                summaries.push(s);
             }
         }
     }

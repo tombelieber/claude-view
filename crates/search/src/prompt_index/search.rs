@@ -238,8 +238,8 @@ impl PromptSearchIndex {
                 .unwrap_or(0);
             let has_paste_str = get_text(self.has_paste_field);
 
-            let snippet = snippet_gen.as_ref().and_then(|gen| {
-                let s = gen.snippet_from_doc(&retrieved);
+            let snippet = snippet_gen.as_ref().and_then(|generator| {
+                let s = generator.snippet_from_doc(&retrieved);
                 let html = s.to_html();
                 if html.is_empty() {
                     None

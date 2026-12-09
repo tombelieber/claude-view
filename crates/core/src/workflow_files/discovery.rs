@@ -44,61 +44,61 @@ pub(crate) fn discover_workflow_artifacts(claude_home: &Path) -> Vec<WorkflowArt
             }
 
             let workflows_dir = session_path.join("workflows");
-            if workflows_dir.is_dir() {
-                if let Ok(entries) = fs::read_dir(&workflows_dir) {
-                    for entry in entries.flatten() {
-                        let path = entry.path();
-                        if path.is_file() && is_workflow_summary_path(&path) {
-                            let Some(run_id) = path
-                                .file_stem()
-                                .and_then(|stem| stem.to_str())
-                                .map(str::to_string)
-                            else {
-                                continue;
-                            };
-                            if validate_run_id(&run_id).is_err() {
-                                continue;
-                            }
-                            let key = (project_dir.clone(), session_id.clone(), run_id.clone());
-                            artifacts
-                                .entry(key)
-                                .and_modify(|artifact| artifact.summary_path = Some(path.clone()))
-                                .or_insert_with(|| WorkflowArtifact {
-                                    project_dir: project_dir.clone(),
-                                    session_id: session_id.clone(),
-                                    run_id,
-                                    summary_path: Some(path.clone()),
-                                    run_dir: None,
-                                });
-                        }
-                    }
-                }
-            }
-
-            let subagent_root = session_path.join("subagents").join("workflows");
-            if subagent_root.is_dir() {
-                if let Ok(entries) = fs::read_dir(&subagent_root) {
-                    for entry in entries.flatten() {
-                        let run_dir = entry.path();
-                        if !run_dir.is_dir() {
+            if workflows_dir.is_dir()
+                && let Ok(entries) = fs::read_dir(&workflows_dir)
+            {
+                for entry in entries.flatten() {
+                    let path = entry.path();
+                    if path.is_file() && is_workflow_summary_path(&path) {
+                        let Some(run_id) = path
+                            .file_stem()
+                            .and_then(|stem| stem.to_str())
+                            .map(str::to_string)
+                        else {
                             continue;
-                        }
-                        let run_id = entry.file_name().to_string_lossy().to_string();
+                        };
                         if validate_run_id(&run_id).is_err() {
                             continue;
                         }
                         let key = (project_dir.clone(), session_id.clone(), run_id.clone());
                         artifacts
                             .entry(key)
-                            .and_modify(|artifact| artifact.run_dir = Some(run_dir.clone()))
+                            .and_modify(|artifact| artifact.summary_path = Some(path.clone()))
                             .or_insert_with(|| WorkflowArtifact {
                                 project_dir: project_dir.clone(),
                                 session_id: session_id.clone(),
                                 run_id,
-                                summary_path: None,
-                                run_dir: Some(run_dir.clone()),
+                                summary_path: Some(path.clone()),
+                                run_dir: None,
                             });
                     }
+                }
+            }
+
+            let subagent_root = session_path.join("subagents").join("workflows");
+            if subagent_root.is_dir()
+                && let Ok(entries) = fs::read_dir(&subagent_root)
+            {
+                for entry in entries.flatten() {
+                    let run_dir = entry.path();
+                    if !run_dir.is_dir() {
+                        continue;
+                    }
+                    let run_id = entry.file_name().to_string_lossy().to_string();
+                    if validate_run_id(&run_id).is_err() {
+                        continue;
+                    }
+                    let key = (project_dir.clone(), session_id.clone(), run_id.clone());
+                    artifacts
+                        .entry(key)
+                        .and_modify(|artifact| artifact.run_dir = Some(run_dir.clone()))
+                        .or_insert_with(|| WorkflowArtifact {
+                            project_dir: project_dir.clone(),
+                            session_id: session_id.clone(),
+                            run_id,
+                            summary_path: None,
+                            run_dir: Some(run_dir.clone()),
+                        });
                 }
             }
         }

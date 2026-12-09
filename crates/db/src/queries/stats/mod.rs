@@ -309,8 +309,8 @@ impl<'r> sqlx::FromRow<'r, sqlx::sqlite::SqliteRow> for FullSessionStatsRow {
 impl From<&FullSessionStatsRow> for claude_view_core::session_stats::SessionStats {
     fn from(row: &FullSessionStatsRow) -> Self {
         fn unix_to_rfc3339(ts: Option<i64>) -> Option<String> {
-            ts.and_then(|t| chrono::DateTime::from_timestamp(t, 0))
-                .map(|dt| dt.to_rfc3339_opts(chrono::SecondsFormat::Secs, true))
+            ts.and_then(|t| jiff::Timestamp::from_second(t).ok())
+                .map(|dt| dt.strftime("%Y-%m-%dT%H:%M:%SZ").to_string())
         }
         Self {
             total_input_tokens: row.total_input_tokens.max(0) as u64,
@@ -402,7 +402,7 @@ impl Database {
                 LIMIT ?4"#
         );
 
-        let rows = sqlx::query_as::<_, StatsCatalogRow>(&sql)
+        let rows = sqlx::query_as::<_, StatsCatalogRow>(sqlx::AssertSqlSafe(sql))
             .bind(filter.project_id.as_deref())
             .bind(filter.min_last_ts)
             .bind(filter.max_last_ts)
@@ -482,7 +482,7 @@ impl Database {
                 LIMIT ?4"#
         );
 
-        let rows = sqlx::query_as::<_, FullSessionStatsRow>(&sql)
+        let rows = sqlx::query_as::<_, FullSessionStatsRow>(sqlx::AssertSqlSafe(sql))
             .bind(filter.project_id.as_deref())
             .bind(filter.min_last_ts)
             .bind(filter.max_last_ts)

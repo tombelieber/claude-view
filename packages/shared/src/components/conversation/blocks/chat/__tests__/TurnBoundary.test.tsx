@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { ChatTurnBoundary } from '../TurnBoundary'
 import type { TurnBoundaryBlock } from '../../../../../types/blocks'
+import { ChatTurnBoundary } from '../TurnBoundary'
 
 function makeBlock(overrides: Partial<TurnBoundaryBlock> = {}): TurnBoundaryBlock {
   return {

@@ -19,13 +19,11 @@ export const memoryGeneratedTools: ToolDef[] = [
     name: 'memory_get_memory_file',
     description: 'read a single memory file.',
     inputSchema: z.object({
-      path: z.string().optional(),
-    }),
+    path: z.string().optional(),
+  }),
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     handler: async (client, args) => {
-      const result = await client.request('GET', '/api/memory/file', {
-        params: { path: args.path },
-      })
+      const result = await client.request('GET', '/api/memory/file', { params: { path: args.path } })
       return JSON.stringify(result, null, 2)
     },
   },
@@ -33,15 +31,12 @@ export const memoryGeneratedTools: ToolDef[] = [
     name: 'memory_get_project_memories',
     description: 'returns memories for a specific project.',
     inputSchema: z.object({
-      project: z.string(),
-    }),
+    project: z.string(),
+  }),
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     handler: async (client, args) => {
-      const result = await client.request(
-        'GET',
-        `/api/memory/${encodeURIComponent(String(args.project))}`,
-      )
+      const result = await client.request('GET', `/api/memory/${encodeURIComponent(String(args.project))}`)
       return JSON.stringify(result, null, 2)
     },
-  },
+  }
 ]

@@ -3,7 +3,6 @@
 
 use crate::queries::action_log::insert_action_log_tx;
 use crate::{Database, DbResult};
-use chrono::Utc;
 
 impl Database {
     /// Update session topology fields discovered via content classification.
@@ -100,7 +99,7 @@ impl Database {
         longest_task_preview: Option<&str>,
         total_cost_usd: Option<f64>,
     ) -> DbResult<()> {
-        let deep_indexed_at = Utc::now().timestamp();
+        let deep_indexed_at = jiff::Timestamp::now().as_second();
 
         sqlx::query(
             r#"
@@ -233,7 +232,7 @@ impl Database {
         confidence: f64,
         source: &str,
     ) -> DbResult<()> {
-        let classified_at_ms = Utc::now().timestamp_millis();
+        let classified_at_ms = jiff::Timestamp::now().as_millisecond();
         let payload = serde_json::json!({
             "l1": category_l1,
             "l2": category_l2,

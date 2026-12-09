@@ -32,10 +32,7 @@ export function SessionRollupBar({
   const display = formatValue ? formatValue(value) : `${pct.toFixed(1)}%`
 
   const fillColor = color === 'purple' ? 'bg-purple-500 dark:bg-purple-400' : barColor(pct)
-  const labelColor =
-    color === 'purple'
-      ? 'text-purple-600 dark:text-purple-400'
-      : textColor(pct)
+  const labelColor = color === 'purple' ? 'text-purple-600 dark:text-purple-400' : textColor(pct)
 
   return (
     <div className="flex items-center gap-2">
@@ -56,9 +53,7 @@ export function SessionRollupBar({
           style={{ width: `${Math.min(pct, 100)}%` }}
         />
       </div>
-      <span className={`text-xs tabular-nums font-medium shrink-0 ${labelColor}`}>
-        {display}
-      </span>
+      <span className={`text-xs tabular-nums font-medium shrink-0 ${labelColor}`}>{display}</span>
       {suffix && (
         <span className="text-xs text-gray-400 dark:text-gray-500 shrink-0">{suffix}</span>
       )}

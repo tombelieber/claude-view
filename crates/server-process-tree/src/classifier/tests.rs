@@ -138,7 +138,7 @@ fn unparented_detection() {
 
 #[test]
 fn staleness_active_high_cpu() {
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let processes = vec![make_raw(
         600,
         1,
@@ -154,7 +154,7 @@ fn staleness_active_high_cpu() {
 
 #[test]
 fn staleness_likely_stale() {
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let processes = vec![make_raw(
         700,
         1,
@@ -172,7 +172,7 @@ fn staleness_likely_stale() {
 
 #[test]
 fn staleness_idle_has_parent() {
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let processes = vec![make_raw(
         800,
         500,
@@ -338,7 +338,7 @@ fn test_is_self_flag_set_for_real_own_pid() {
         "/Users/test/.cargo/bin/claude-view serve",
         0.5,
         50_000_000,
-        chrono::Utc::now().timestamp() - 100,
+        jiff::Timestamp::now().as_second() - 100,
     )];
     let snap = classify_process_list(&processes, real_own_pid);
     assert_eq!(snap.ecosystem.len(), 1);

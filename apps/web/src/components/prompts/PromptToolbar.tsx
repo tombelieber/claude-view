@@ -1,11 +1,11 @@
 import { Check, ChevronDown, Filter, RotateCcw, SortDesc } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import {
+  countActivePromptFilters,
+  defaultPromptFilters,
   type PromptFilters,
   type PromptGroupBy,
   type PromptSort,
-  countActivePromptFilters,
-  defaultPromptFilters,
 } from '../../hooks/use-prompt-filters'
 import { cn } from '../../lib/utils'
 import { PromptFilterPopover } from './PromptFilterPopover'

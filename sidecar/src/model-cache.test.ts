@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
 import { query } from '@anthropic-ai/claude-agent-sdk'
+import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@anthropic-ai/claude-agent-sdk', () => ({
   query: vi.fn(() => ({
@@ -9,6 +9,7 @@ vi.mock('@anthropic-ai/claude-agent-sdk', () => ({
 }))
 
 vi.mock('./cli-path.js', () => ({ findClaudeExecutable: () => '/test/claude' }))
+
 import {
   getCacheState,
   startModelCacheRefresh,

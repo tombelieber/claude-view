@@ -1,11 +1,11 @@
-import { useMediaQuery } from '@/hooks/use-media-query'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { useEffect, useState } from 'react'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import {
-  SPINNER_FRAMES,
   formatDurationCompact,
   formatModelShort,
   formatTokensCompact,
+  SPINNER_FRAMES,
 } from './constants'
 
 // ---------------------------------------------------------------------------

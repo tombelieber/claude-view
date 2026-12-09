@@ -13,9 +13,9 @@
  * Skills WITHOUT a .tmpl file keep their SKILL.md untouched.
  */
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { HAND_WRITTEN_TAGS, SKIP_OPERATION_IDS, SSE_OPERATION_IDS, makeToolName } from './shared.js'
+import { HAND_WRITTEN_TAGS, makeToolName, SKIP_OPERATION_IDS, SSE_OPERATION_IDS } from './shared.js'
 
 // ---------------------------------------------------------------------------
 // Paths

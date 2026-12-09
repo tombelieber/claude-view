@@ -32,7 +32,7 @@ use crate::{Database, DbResult};
 /// no trait objects) — the unwrap_or falls back to `'{}'` for
 /// belt-and-braces.
 pub async fn upsert_session_stats(db: &Database, delta: &StatsDelta) -> DbResult<()> {
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let first_ts = delta
         .stats
         .first_message_at
@@ -201,7 +201,5 @@ pub async fn upsert_session_stats(db: &Database, delta: &StatsDelta) -> DbResult
 /// Best-effort RFC3339 → unix-seconds conversion. Returns None on parse
 /// failure; the legacy path stores NULL in the same case.
 fn rfc3339_to_unix(s: &str) -> Option<i64> {
-    chrono::DateTime::parse_from_rfc3339(s)
-        .ok()
-        .map(|dt| dt.timestamp())
+    s.parse::<jiff::Timestamp>().ok().map(|dt| dt.as_second())
 }

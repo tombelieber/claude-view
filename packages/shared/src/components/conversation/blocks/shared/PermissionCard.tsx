@@ -1,6 +1,6 @@
-import type { PermissionRequest } from '../../../../types/sidecar-protocol'
 import { ShieldAlert } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import type { PermissionRequest } from '../../../../types/sidecar-protocol'
 import { InteractiveCardShell } from './InteractiveCardShell'
 
 /** Human-friendly "time waiting for your decision" label. */

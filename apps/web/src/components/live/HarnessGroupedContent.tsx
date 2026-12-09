@@ -1,13 +1,13 @@
 import { useMemo } from 'react'
-import { BranchHeader, ProjectHeader } from './KanbanSwimLaneHeader'
 import { HarnessPhaseRow } from './HarnessPhaseRow'
 import {
-  type PhaseColumn,
   getSessionPhase,
   isDesignPhase,
+  type PhaseColumn,
   sortNeedsYouFirst,
   splitByPhase,
 } from './harness-phase-groups'
+import { BranchHeader, ProjectHeader } from './KanbanSwimLaneHeader'
 import type { ProjectGroup } from './use-kanban-grouping'
 import { branchCollapseKey, projectCollapseKey } from './use-kanban-grouping'
 import type { LiveSession } from './use-live-sessions'

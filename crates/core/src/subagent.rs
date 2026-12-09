@@ -52,7 +52,7 @@ pub struct SubAgentInfo {
 
     /// Unix timestamp (seconds) when the sub-agent was spawned.
     /// Parsed from the ISO 8601 `timestamp` field on the JSONL line
-    /// via `chrono::DateTime::parse_from_rfc3339`.
+    /// via `jiff::Timestamp`.
     #[ts(type = "number")]
     pub started_at: i64,
 

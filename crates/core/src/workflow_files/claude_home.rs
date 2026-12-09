@@ -116,10 +116,10 @@ fn bounded_dir_stats(path: &Path) -> (u64, u64) {
         .take(MAX_CLAUDE_HOME_WALK)
     {
         count += 1;
-        if entry.file_type().is_file() {
-            if let Ok(metadata) = entry.metadata() {
-                size = size.saturating_add(metadata.len());
-            }
+        if entry.file_type().is_file()
+            && let Ok(metadata) = entry.metadata()
+        {
+            size = size.saturating_add(metadata.len());
         }
     }
     (count, size)

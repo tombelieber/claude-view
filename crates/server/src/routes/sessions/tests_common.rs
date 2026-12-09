@@ -100,12 +100,16 @@ impl CatalogFixture {
         //     predict when writing time-range filter tests.
         let first_ts_epoch: i64 = session.modified_at;
         let last_ts_epoch = first_ts_epoch + session.duration_seconds as i64;
-        let first_ts = chrono::DateTime::from_timestamp(first_ts_epoch, 0)
+        let first_ts = jiff::Timestamp::from_second(first_ts_epoch)
+            .ok()
             .expect("first_ts")
-            .to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
-        let last_ts = chrono::DateTime::from_timestamp(last_ts_epoch, 0)
+            .strftime("%Y-%m-%dT%H:%M:%SZ")
+            .to_string();
+        let last_ts = jiff::Timestamp::from_second(last_ts_epoch)
+            .ok()
             .expect("last_ts")
-            .to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+            .strftime("%Y-%m-%dT%H:%M:%SZ")
+            .to_string();
 
         // Choose a primary model. `insert_session` does not persist
         // `primary_model`, so tests that filter by model rely on what's

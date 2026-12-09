@@ -9,7 +9,7 @@
  * packages/shared are used automatically.
  */
 
-import { type ComponentType, type ReactNode, createContext, useContext } from 'react'
+import { type ComponentType, createContext, type ReactNode, useContext } from 'react'
 import { CodeBlock as DefaultCodeBlock } from '../components/CodeBlock'
 import { CompactCodeBlock as DefaultCompactCodeBlock } from '../components/CompactCodeBlock'
 

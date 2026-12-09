@@ -59,7 +59,7 @@ pub struct WebhookSecrets {
 /// Uses 32 cryptographically random bytes encoded as base64.
 pub fn generate_signing_secret() -> String {
     let mut rng = rand::thread_rng();
-    let bytes: Vec<u8> = (0..32).map(|_| rng.gen::<u8>()).collect();
+    let bytes: Vec<u8> = (0..32).map(|_| rng.r#gen::<u8>()).collect();
     let encoded = base64::engine::general_purpose::STANDARD.encode(&bytes);
     format!("whsec_{encoded}")
 }

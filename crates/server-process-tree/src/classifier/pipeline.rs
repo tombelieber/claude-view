@@ -12,7 +12,7 @@ use super::rules::{is_anthropic_claude, is_claude_view_binary, is_node_running_c
 // =============================================================================
 
 pub fn classify_process_list(processes: &[RawProcessInfo], own_pid: u32) -> ProcessTreeSnapshot {
-    let now_secs = chrono::Utc::now().timestamp().max(0) as u64;
+    let now_secs = jiff::Timestamp::now().as_second().max(0) as u64;
 
     let mut ecosystem_pids: HashSet<u32> = HashSet::new();
     let mut classified: HashMap<u32, ClassifiedProcess> = HashMap::new();
@@ -207,7 +207,7 @@ pub fn classify_process_list(processes: &[RawProcessInfo], own_pid: u32) -> Proc
     });
 
     ProcessTreeSnapshot {
-        timestamp: chrono::Utc::now().timestamp(),
+        timestamp: jiff::Timestamp::now().as_second(),
         ecosystem,
         children,
         totals,

@@ -151,10 +151,10 @@ where
             .as_ref()
             .expect("discovered repo");
         let before = fingerprint(repo);
-        if let (Some(state), Some(previous)) = (&before, cache.entries.get(&git_dir)) {
-            if previous.unchanged(state, &inputs) {
-                continue;
-            }
+        if let (Some(state), Some(previous)) = (&before, cache.entries.get(&git_dir))
+            && previous.unchanged(state, &inputs)
+        {
+            continue;
         }
         // Remove stale success before any fallible work: errors must retry.
         cache.entries.remove(&git_dir);
@@ -191,10 +191,10 @@ where
         }
         // Only publish cache state after all DB work succeeds, and only if the
         // repo stayed stable throughout the scan (a concurrent commit retries).
-        if let Some(state) = before {
-            if fingerprint(repo).as_ref() == Some(&state) {
-                successful_inputs.push((git_dir, state, inputs));
-            }
+        if let Some(state) = before
+            && fingerprint(repo).as_ref() == Some(&state)
+        {
+            successful_inputs.push((git_dir, state, inputs));
         }
     }
 

@@ -1,9 +1,9 @@
-import { act, render, screen, fireEvent } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { SessionInteractionCard } from '../SessionInteractionCard'
 import { CompactInteractionPreview } from '../CompactInteractionPreview'
 import { InteractionError } from '../InteractionError'
-import type { PendingInteractionMeta, FullInteractionBlock } from '../SessionInteractionCard'
+import type { FullInteractionBlock, PendingInteractionMeta } from '../SessionInteractionCard'
+import { SessionInteractionCard } from '../SessionInteractionCard'
 
 // ---------------------------------------------------------------------------
 // Factories

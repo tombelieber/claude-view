@@ -140,20 +140,18 @@ pub(crate) fn handle_assistant_line(
         }
 
         // Extract token usage -- only for first content block per API response
-        if count_usage_block {
-            if let Some(ref usage) = message.usage {
-                if let Some(v) = usage.input_tokens {
-                    deep.total_input_tokens += v;
-                }
-                if let Some(v) = usage.output_tokens {
-                    deep.total_output_tokens += v;
-                }
-                if let Some(v) = usage.cache_read_input_tokens {
-                    deep.cache_read_tokens += v;
-                }
-                if let Some(v) = usage.cache_creation_input_tokens {
-                    deep.cache_creation_tokens += v;
-                }
+        if count_usage_block && let Some(ref usage) = message.usage {
+            if let Some(v) = usage.input_tokens {
+                deep.total_input_tokens += v;
+            }
+            if let Some(v) = usage.output_tokens {
+                deep.total_output_tokens += v;
+            }
+            if let Some(v) = usage.cache_read_input_tokens {
+                deep.cache_read_tokens += v;
+            }
+            if let Some(v) = usage.cache_creation_input_tokens {
+                deep.cache_creation_tokens += v;
             }
         }
 
@@ -254,10 +252,9 @@ pub(crate) fn handle_assistant_line(
                                         .as_ref()
                                         .and_then(|i| i.get("skill"))
                                         .and_then(|v| v.as_str())
+                                        && !skill_name.is_empty()
                                     {
-                                        if !skill_name.is_empty() {
-                                            deep.skills_used.push(skill_name.to_string());
-                                        }
+                                        deep.skills_used.push(skill_name.to_string());
                                     }
                                 }
                                 _ => {}
@@ -266,15 +263,14 @@ pub(crate) fn handle_assistant_line(
                             // Extract file paths
                             if let Some(fp) =
                                 block.input.as_ref().and_then(extract_tool_input_file_path)
+                                && !fp.is_empty()
                             {
-                                if !fp.is_empty() {
-                                    diag.file_paths_extracted += 1;
-                                    deep.files_touched.push(fp.to_string());
-                                    match name {
-                                        "Read" => files_read_all.push(fp.to_string()),
-                                        "Edit" | "Write" => files_edited_all.push(fp.to_string()),
-                                        _ => {}
-                                    }
+                                diag.file_paths_extracted += 1;
+                                deep.files_touched.push(fp.to_string());
+                                match name {
+                                    "Read" => files_read_all.push(fp.to_string()),
+                                    "Edit" | "Write" => files_edited_all.push(fp.to_string()),
+                                    _ => {}
                                 }
                             }
 
@@ -336,107 +332,105 @@ pub(crate) fn handle_assistant_value(
     }
 
     // Extract token usage from .message.usage -- only for first block
-    if count_usage_block {
-        if let Some(usage) = usage_value {
-            if let Some(v) = usage.get("input_tokens").and_then(|v| v.as_u64()) {
-                deep.total_input_tokens += v;
-            }
-            if let Some(v) = usage.get("output_tokens").and_then(|v| v.as_u64()) {
-                deep.total_output_tokens += v;
-            }
-            if let Some(v) = usage
-                .get("cache_read_input_tokens")
-                .and_then(|v| v.as_u64())
-            {
-                deep.cache_read_tokens += v;
-            }
-            if let Some(v) = usage
-                .get("cache_creation_input_tokens")
-                .and_then(|v| v.as_u64())
-            {
-                deep.cache_creation_tokens += v;
-            }
+    if count_usage_block && let Some(usage) = usage_value {
+        if let Some(v) = usage.get("input_tokens").and_then(|v| v.as_u64()) {
+            deep.total_input_tokens += v;
+        }
+        if let Some(v) = usage.get("output_tokens").and_then(|v| v.as_u64()) {
+            deep.total_output_tokens += v;
+        }
+        if let Some(v) = usage
+            .get("cache_read_input_tokens")
+            .and_then(|v| v.as_u64())
+        {
+            deep.cache_read_tokens += v;
+        }
+        if let Some(v) = usage
+            .get("cache_creation_input_tokens")
+            .and_then(|v| v.as_u64())
+        {
+            deep.cache_creation_tokens += v;
         }
     }
 
     // Extract turn data (model + tokens) for turns table
-    if let Some(message) = value.get("message") {
-        if let Some(model) = message.get("model").and_then(|m| m.as_str()) {
-            // M4: Normalize model ID to canonical family name
-            let model_id = normalize_model_id(model);
-            if !models_seen.contains(&model_id) {
-                models_seen.push(model_id.clone());
-            }
-
-            let usage = message.get("usage");
-            let uuid = value
-                .get("uuid")
-                .and_then(|v| v.as_str())
-                .unwrap_or("")
-                .to_string();
-            let parent_uuid = value
-                .get("parentUuid")
-                .and_then(|v| v.as_str())
-                .map(|s| s.to_string());
-            let content_type = message
-                .get("content")
-                .and_then(|c| c.as_array())
-                .and_then(|arr| arr.first())
-                .and_then(|block| block.get("type"))
-                .and_then(|t| t.as_str())
-                .unwrap_or("text")
-                .to_string();
-            let timestamp = super::helpers::extract_timestamp_from_value(value);
-
-            // Duplicate/no-usage blocks keep token fields as NULL (unknown/not-counted),
-            // not synthetic zero.
-            let (inp, outp, cr, cc, cc_5m, cc_1hr) = if count_usage_block {
-                (
-                    usage
-                        .and_then(|u| u.get("input_tokens"))
-                        .and_then(|v| v.as_u64()),
-                    usage
-                        .and_then(|u| u.get("output_tokens"))
-                        .and_then(|v| v.as_u64()),
-                    usage
-                        .and_then(|u| u.get("cache_read_input_tokens"))
-                        .and_then(|v| v.as_u64()),
-                    usage
-                        .and_then(|u| u.get("cache_creation_input_tokens"))
-                        .and_then(|v| v.as_u64()),
-                    usage
-                        .and_then(|u| u.get("cache_creation"))
-                        .and_then(|c| c.get("ephemeral_5m_input_tokens"))
-                        .and_then(|v| v.as_u64()),
-                    usage
-                        .and_then(|u| u.get("cache_creation"))
-                        .and_then(|c| c.get("ephemeral_1h_input_tokens"))
-                        .and_then(|v| v.as_u64()),
-                )
-            } else {
-                (None, None, None, None, None, None)
-            };
-
-            turns.push(claude_view_core::RawTurn {
-                uuid,
-                parent_uuid,
-                seq: assistant_count - 1,
-                model_id,
-                content_type,
-                input_tokens: inp,
-                output_tokens: outp,
-                cache_read_tokens: cr,
-                cache_creation_tokens: cc,
-                cache_creation_5m_tokens: cc_5m,
-                cache_creation_1hr_tokens: cc_1hr,
-                service_tier: usage
-                    .and_then(|u| u.get("service_tier"))
-                    .and_then(|v| v.as_str())
-                    .map(|s| s.to_string()),
-                timestamp,
-            });
-            diag.turns_extracted += 1;
+    if let Some(message) = value.get("message")
+        && let Some(model) = message.get("model").and_then(|m| m.as_str())
+    {
+        // M4: Normalize model ID to canonical family name
+        let model_id = normalize_model_id(model);
+        if !models_seen.contains(&model_id) {
+            models_seen.push(model_id.clone());
         }
+
+        let usage = message.get("usage");
+        let uuid = value
+            .get("uuid")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let parent_uuid = value
+            .get("parentUuid")
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_string());
+        let content_type = message
+            .get("content")
+            .and_then(|c| c.as_array())
+            .and_then(|arr| arr.first())
+            .and_then(|block| block.get("type"))
+            .and_then(|t| t.as_str())
+            .unwrap_or("text")
+            .to_string();
+        let timestamp = super::helpers::extract_timestamp_from_value(value);
+
+        // Duplicate/no-usage blocks keep token fields as NULL (unknown/not-counted),
+        // not synthetic zero.
+        let (inp, outp, cr, cc, cc_5m, cc_1hr) = if count_usage_block {
+            (
+                usage
+                    .and_then(|u| u.get("input_tokens"))
+                    .and_then(|v| v.as_u64()),
+                usage
+                    .and_then(|u| u.get("output_tokens"))
+                    .and_then(|v| v.as_u64()),
+                usage
+                    .and_then(|u| u.get("cache_read_input_tokens"))
+                    .and_then(|v| v.as_u64()),
+                usage
+                    .and_then(|u| u.get("cache_creation_input_tokens"))
+                    .and_then(|v| v.as_u64()),
+                usage
+                    .and_then(|u| u.get("cache_creation"))
+                    .and_then(|c| c.get("ephemeral_5m_input_tokens"))
+                    .and_then(|v| v.as_u64()),
+                usage
+                    .and_then(|u| u.get("cache_creation"))
+                    .and_then(|c| c.get("ephemeral_1h_input_tokens"))
+                    .and_then(|v| v.as_u64()),
+            )
+        } else {
+            (None, None, None, None, None, None)
+        };
+
+        turns.push(claude_view_core::RawTurn {
+            uuid,
+            parent_uuid,
+            seq: assistant_count - 1,
+            model_id,
+            content_type,
+            input_tokens: inp,
+            output_tokens: outp,
+            cache_read_tokens: cr,
+            cache_creation_tokens: cc,
+            cache_creation_5m_tokens: cc_5m,
+            cache_creation_1hr_tokens: cc_1hr,
+            service_tier: usage
+                .and_then(|u| u.get("service_tier"))
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string()),
+            timestamp,
+        });
+        diag.turns_extracted += 1;
     }
 
     // Extract tool_use blocks from content
@@ -468,24 +462,23 @@ pub(crate) fn handle_assistant_value(
                             "Skill" => {
                                 if let Some(skill_name) =
                                     input.and_then(|i| i.get("skill")).and_then(|v| v.as_str())
+                                    && !skill_name.is_empty()
                                 {
-                                    if !skill_name.is_empty() {
-                                        deep.skills_used.push(skill_name.to_string());
-                                    }
+                                    deep.skills_used.push(skill_name.to_string());
                                 }
                             }
                             _ => {}
                         }
 
-                        if let Some(fp) = input.and_then(extract_tool_input_file_path) {
-                            if !fp.is_empty() {
-                                diag.file_paths_extracted += 1;
-                                deep.files_touched.push(fp.to_string());
-                                match name {
-                                    "Read" => files_read_all.push(fp.to_string()),
-                                    "Edit" | "Write" => files_edited_all.push(fp.to_string()),
-                                    _ => {}
-                                }
+                        if let Some(fp) = input.and_then(extract_tool_input_file_path)
+                            && !fp.is_empty()
+                        {
+                            diag.file_paths_extracted += 1;
+                            deep.files_touched.push(fp.to_string());
+                            match name {
+                                "Read" => files_read_all.push(fp.to_string()),
+                                "Edit" | "Write" => files_edited_all.push(fp.to_string()),
+                                _ => {}
                             }
                         }
 

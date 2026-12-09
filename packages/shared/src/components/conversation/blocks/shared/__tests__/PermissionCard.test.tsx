@@ -1,6 +1,6 @@
-import type { PermissionRequest } from '../../../../../types/sidecar-protocol'
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { PermissionRequest } from '../../../../../types/sidecar-protocol'
 import { PermissionCard } from '../PermissionCard'
 
 // --- Mock sonner toast ---

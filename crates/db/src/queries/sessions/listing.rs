@@ -2,7 +2,7 @@
 // Session listing and lookup queries.
 
 use crate::{Database, DbResult};
-use chrono::Utc;
+
 use claude_view_core::{ProjectInfo, SessionInfo};
 use std::collections::HashMap;
 
@@ -15,7 +15,7 @@ impl Database {
     /// `active_count` is calculated as sessions with `last_message_at` within
     /// the last 5 minutes (300 seconds).
     pub async fn list_projects(&self) -> DbResult<Vec<ProjectInfo>> {
-        let now = Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         let active_threshold = now - 300;
 
         // All token/model data is denormalized on session_stats.

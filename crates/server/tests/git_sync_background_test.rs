@@ -33,7 +33,7 @@ async fn periodic_sync_cache_and_manual_refresh_reach_http_status() {
     let db = Database::new(&tmp.path().join("fixture.db")).await.unwrap();
     git(tmp.path(), &["init", "-b", "main"]);
     git(tmp.path(), &["commit", "--allow-empty", "-m", "first"]);
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     sqlx::query("INSERT INTO session_stats (session_id, source_content_hash, source_size, parser_version, stats_version, indexed_at, project_id, project_path, first_message_at, last_message_at, file_path) VALUES ('fixture', X'00', 0, 1, 4, 0, 'fixture', ?, ?, ?, '/tmp/fixture.jsonl')")
         .bind(tmp.path().to_str().unwrap()).bind(now-60).bind(now+60).execute(db.pool()).await.unwrap();
     let app = claude_view_server::create_app_with_telemetry_path(

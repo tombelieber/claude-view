@@ -103,15 +103,15 @@ pub fn remove_cache_data() -> Vec<String> {
 /// Remove lock files from data_dir/locks/.
 pub fn remove_lock_files() -> Vec<String> {
     let mut removed = Vec::new();
-    if let Some(dir) = lock_dir() {
-        if let Ok(entries) = std::fs::read_dir(&dir) {
-            for entry in entries.flatten() {
-                let path = entry.path();
-                if path.extension().map(|e| e == "lock").unwrap_or(false)
-                    && std::fs::remove_file(&path).is_ok()
-                {
-                    removed.push(format!("Removed {}", path.display()));
-                }
+    if let Some(dir) = lock_dir()
+        && let Ok(entries) = std::fs::read_dir(&dir)
+    {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().map(|e| e == "lock").unwrap_or(false)
+                && std::fs::remove_file(&path).is_ok()
+            {
+                removed.push(format!("Removed {}", path.display()));
             }
         }
     }
@@ -135,39 +135,45 @@ pub fn remove_lock_files() -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use std::env;
-    use std::sync::Mutex;
+    mod test_env {
+        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../test_env.rs"));
+    }
 
-    // Serialize all tests that mutate CLAUDE_VIEW_DATA_DIR — env vars are process-global.
-    static ENV_LOCK: Mutex<()> = Mutex::new(());
+    use super::*;
 
     #[test]
     fn test_data_dir_uses_env_var_absolute() {
-        let _guard = ENV_LOCK.lock().unwrap();
-        env::set_var("CLAUDE_VIEW_DATA_DIR", "/tmp/test-claude-view-data");
+        if let Some(mut command) = test_env::command() {
+            command.env("CLAUDE_VIEW_DATA_DIR", "/tmp/test-claude-view-data");
+            test_env::run(command);
+            return;
+        }
         let dir = data_dir();
         assert_eq!(dir, PathBuf::from("/tmp/test-claude-view-data"));
-        env::remove_var("CLAUDE_VIEW_DATA_DIR");
     }
 
     #[test]
     fn test_data_dir_resolves_relative_path() {
-        let _guard = ENV_LOCK.lock().unwrap();
-        env::set_var("CLAUDE_VIEW_DATA_DIR", "./.data");
+        if let Some(mut command) = test_env::command() {
+            command.env("CLAUDE_VIEW_DATA_DIR", "./.data");
+            test_env::run(command);
+            return;
+        }
         let dir = data_dir();
         assert!(
             dir.is_absolute(),
             "relative path should be resolved to absolute"
         );
         assert!(dir.ends_with(".data"));
-        env::remove_var("CLAUDE_VIEW_DATA_DIR");
     }
 
     #[test]
     fn test_data_dir_falls_back_to_home_dot_claude_view() {
-        let _guard = ENV_LOCK.lock().unwrap();
-        env::remove_var("CLAUDE_VIEW_DATA_DIR");
+        if let Some(mut command) = test_env::command() {
+            command.env_remove("CLAUDE_VIEW_DATA_DIR");
+            test_env::run(command);
+            return;
+        }
         let dir = data_dir();
         assert!(
             dir.ends_with(".claude-view"),
@@ -178,44 +184,55 @@ mod tests {
 
     #[test]
     fn test_db_path_derives_from_data_dir() {
-        let _guard = ENV_LOCK.lock().unwrap();
-        env::set_var("CLAUDE_VIEW_DATA_DIR", "/tmp/test-cv");
+        if let Some(mut command) = test_env::command() {
+            command.env("CLAUDE_VIEW_DATA_DIR", "/tmp/test-cv");
+            test_env::run(command);
+            return;
+        }
         let path = db_path().unwrap();
         assert_eq!(path, PathBuf::from("/tmp/test-cv/claude-view.db"));
-        env::remove_var("CLAUDE_VIEW_DATA_DIR");
     }
 
     #[test]
     fn test_obsolete_session_search_index_dir_derives_from_data_dir() {
-        let _guard = ENV_LOCK.lock().unwrap();
-        env::set_var("CLAUDE_VIEW_DATA_DIR", "/tmp/test-cv");
+        if let Some(mut command) = test_env::command() {
+            command.env("CLAUDE_VIEW_DATA_DIR", "/tmp/test-cv");
+            test_env::run(command);
+            return;
+        }
         let path = obsolete_session_search_index_dir().unwrap();
         assert_eq!(path, PathBuf::from("/tmp/test-cv/search-index"));
-        env::remove_var("CLAUDE_VIEW_DATA_DIR");
     }
 
     #[test]
     fn test_lock_dir_derives_from_data_dir() {
-        let _guard = ENV_LOCK.lock().unwrap();
-        env::set_var("CLAUDE_VIEW_DATA_DIR", "/tmp/test-cv");
+        if let Some(mut command) = test_env::command() {
+            command.env("CLAUDE_VIEW_DATA_DIR", "/tmp/test-cv");
+            test_env::run(command);
+            return;
+        }
         let path = lock_dir().unwrap();
         assert_eq!(path, PathBuf::from("/tmp/test-cv/locks"));
-        env::remove_var("CLAUDE_VIEW_DATA_DIR");
     }
 
     #[test]
     fn test_config_dir_follows_data_dir_override() {
-        let _guard = ENV_LOCK.lock().unwrap();
-        env::set_var("CLAUDE_VIEW_DATA_DIR", "/tmp/test-cv-sandbox");
+        if let Some(mut command) = test_env::command() {
+            command.env("CLAUDE_VIEW_DATA_DIR", "/tmp/test-cv-sandbox");
+            test_env::run(command);
+            return;
+        }
         let dir = config_dir();
         assert_eq!(dir, PathBuf::from("/tmp/test-cv-sandbox"));
-        env::remove_var("CLAUDE_VIEW_DATA_DIR");
     }
 
     #[test]
     fn test_config_dir_falls_back_to_home_dot_claude_view() {
-        let _guard = ENV_LOCK.lock().unwrap();
-        env::remove_var("CLAUDE_VIEW_DATA_DIR");
+        if let Some(mut command) = test_env::command() {
+            command.env_remove("CLAUDE_VIEW_DATA_DIR");
+            test_env::run(command);
+            return;
+        }
         let dir = config_dir();
         assert!(
             dir.ends_with(".claude-view"),
@@ -226,17 +243,22 @@ mod tests {
 
     #[test]
     fn test_archive_dir_derives_from_config_dir() {
-        let _guard = ENV_LOCK.lock().unwrap();
-        env::set_var("CLAUDE_VIEW_DATA_DIR", "/tmp/test-cv");
+        if let Some(mut command) = test_env::command() {
+            command.env("CLAUDE_VIEW_DATA_DIR", "/tmp/test-cv");
+            test_env::run(command);
+            return;
+        }
         let path = archive_dir();
         assert_eq!(path, PathBuf::from("/tmp/test-cv/archives"));
-        env::remove_var("CLAUDE_VIEW_DATA_DIR");
     }
 
     #[test]
     fn test_workflows_dirs_derive_from_config_dir() {
-        let _guard = ENV_LOCK.lock().unwrap();
-        env::set_var("CLAUDE_VIEW_DATA_DIR", "/tmp/test-cv");
+        if let Some(mut command) = test_env::command() {
+            command.env("CLAUDE_VIEW_DATA_DIR", "/tmp/test-cv");
+            test_env::run(command);
+            return;
+        }
         assert_eq!(
             workflows_official_dir(),
             PathBuf::from("/tmp/test-cv/workflows/official")
@@ -245,15 +267,16 @@ mod tests {
             workflows_user_dir(),
             PathBuf::from("/tmp/test-cv/workflows/user")
         );
-        env::remove_var("CLAUDE_VIEW_DATA_DIR");
     }
 
     #[test]
     fn log_dir_is_under_data_dir() {
-        let _guard = ENV_LOCK.lock().unwrap();
-        env::set_var("CLAUDE_VIEW_DATA_DIR", "/tmp/cv-test-log-dir-xyz");
+        if let Some(mut command) = test_env::command() {
+            command.env("CLAUDE_VIEW_DATA_DIR", "/tmp/cv-test-log-dir-xyz");
+            test_env::run(command);
+            return;
+        }
         let dir = log_dir();
         assert_eq!(dir, PathBuf::from("/tmp/cv-test-log-dir-xyz/logs"));
-        env::remove_var("CLAUDE_VIEW_DATA_DIR");
     }
 }

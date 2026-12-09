@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { ChatNoticeBlock } from '../NoticeBlock'
 import type { NoticeBlock } from '../../../../../types/blocks'
+import { ChatNoticeBlock } from '../NoticeBlock'
 
 function makeNotice(overrides: Partial<NoticeBlock>): NoticeBlock {
   return {

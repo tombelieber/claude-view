@@ -1,6 +1,6 @@
 {
   "name": "@claude-view/landing",
-  "version": "0.0.0",
+  "version": "0.46.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,15 +17,15 @@
     "astro": "^5",
     "@astrojs/starlight": "^0.37",
     "@astrojs/sitemap": "^3",
-    "tailwindcss": "^4.1",
-    "@tailwindcss/vite": "^4.1",
-    "@tailwindcss/typography": "^0.5.15"
+    "tailwindcss": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tailwindcss/typography": "^0.5.19"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9",
-    "@cloudflare/workers-types": "^4.20260301.1",
-    "typescript": "^5.7",
-    "vitest": "^4.0.18",
-    "wrangler": "^4.69.0"
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261208.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.172.1"
   }
 }

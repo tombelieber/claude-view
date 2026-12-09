@@ -1,1 +1,1 @@
-export { XmlCard, detectXmlType, extractXmlBlocks } from '@claude-view/shared/components/XmlCard'
+export { detectXmlType, extractXmlBlocks, XmlCard } from '@claude-view/shared/components/XmlCard'

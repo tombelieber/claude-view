@@ -51,13 +51,12 @@ const ACK_TIMEOUT: Duration = Duration::from_secs(3);
 /// is no `live_manager` (test factories) the lazy-recovery step is skipped and the
 /// decision is POSTed directly.
 pub async fn deliver(state: &AppState, session_id: &str, req: &InteractRequest) -> DeliveryOutcome {
-    if let Some(live_manager) = state.live_manager.as_ref() {
-        if let Err(e) = live_manager
+    if let Some(live_manager) = state.live_manager.as_ref()
+        && let Err(e) = live_manager
             .ensure_session_control_alive(session_id, "interact")
             .await
-        {
-            return DeliveryOutcome::Failed(format!("control channel unavailable: {e}"));
-        }
+    {
+        return DeliveryOutcome::Failed(format!("control channel unavailable: {e}"));
     }
 
     post_decision(

@@ -1,10 +1,10 @@
 import { EventEmitter } from 'node:events'
 import { describe, expect, it, vi } from 'vitest'
+import { MessageBridge } from './message-bridge.js'
+import { PermissionHandler } from './permission-handler.js'
+import type { ControlSession } from './session-registry.js'
 import { SessionRegistry } from './session-registry.js'
 import { StreamAccumulator } from './stream-accumulator.js'
-import { PermissionHandler } from './permission-handler.js'
-import { MessageBridge } from './message-bridge.js'
-import type { ControlSession } from './session-registry.js'
 
 function makeStubSession(overrides: Partial<ControlSession> = {}): ControlSession {
   const abort = new AbortController()
@@ -81,7 +81,9 @@ describe('Prompt handler emitter cleanup (routes.ts prompt endpoint)', () => {
         cleanup()
       }
     }
-    const timeout = setTimeout(() => { cleanup() }, 120_000)
+    const timeout = setTimeout(() => {
+      cleanup()
+    }, 120_000)
     const cleanup = () => {
       clearTimeout(timeout)
       emitter.removeListener('message', onMessage)

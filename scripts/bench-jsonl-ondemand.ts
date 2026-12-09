@@ -15,10 +15,10 @@
  * Usage:  bun scripts/bench-jsonl-ondemand.ts
  */
 
-import { readdirSync, statSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { homedir } from 'node:os'
 import { Database } from 'bun:sqlite'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 
 type FileSample = { path: string; bytes: number; hasSubagents: boolean }
 type ParseResult = {
@@ -35,7 +35,7 @@ const BUCKETS: Array<[string, number, number]> = [
   ['100 KB-1 MB', 100_000, 1_000_000],
   ['1-10 MB', 1_000_000, 10_000_000],
   ['10-100 MB', 10_000_000, 100_000_000],
-  ['>= 100 MB', 100_000_000, Infinity],
+  ['>= 100 MB', 100_000_000, Number.POSITIVE_INFINITY],
 ]
 
 const bucketOf = (bytes: number): string =>

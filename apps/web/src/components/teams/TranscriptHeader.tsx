@@ -1,6 +1,6 @@
-import type { TranscriptSpeaker } from '../../types/generated/TranscriptSpeaker'
 import { formatModelName } from '../../lib/format-model'
 import { cn } from '../../lib/utils'
+import type { TranscriptSpeaker } from '../../types/generated/TranscriptSpeaker'
 
 const DOT_COLOR_MAP: Record<string, string> = {
   blue: 'bg-blue-500',

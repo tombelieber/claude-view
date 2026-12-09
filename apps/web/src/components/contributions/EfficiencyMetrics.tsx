@@ -12,8 +12,10 @@ import {
 } from 'recharts'
 import { formatCostUsd, formatNumber } from '../../lib/format-utils'
 import { cn } from '../../lib/utils'
-import type { EfficiencyMetrics as EfficiencyMetricsType } from '../../types/generated'
-import type { DailyTrendPoint } from '../../types/generated'
+import type {
+  DailyTrendPoint,
+  EfficiencyMetrics as EfficiencyMetricsType,
+} from '../../types/generated'
 import { InsightLine } from './InsightLine'
 
 type CostMetric = 'commit' | 'session' | 'line'

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
-  normalizePermissionRequest,
   normalizeAskQuestion,
-  normalizePlanApproval,
   normalizeElicitation,
+  normalizePermissionRequest,
+  normalizePlanApproval,
 } from '../interaction-normalizers'
 
 // Suppress console.error in tests — we assert on return value, not log output

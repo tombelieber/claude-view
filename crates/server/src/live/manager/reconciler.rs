@@ -228,10 +228,10 @@ impl LiveSessionManager {
     async fn register_pids_with_death_watcher(&self) {
         let sessions = self.sessions.read().await;
         for (id, session) in sessions.iter() {
-            if session.status != SessionStatus::Done {
-                if let Some(pid) = session.hook.pid {
-                    self._death_watcher.watch(pid, id.clone()).await;
-                }
+            if session.status != SessionStatus::Done
+                && let Some(pid) = session.hook.pid
+            {
+                self._death_watcher.watch(pid, id.clone()).await;
             }
         }
     }

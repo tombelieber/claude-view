@@ -147,8 +147,7 @@ pub async fn send_push_notification(
     }
 
     // PostHog: track push notification sent (best-effort).
-    if let (Some(ref ph_client), Some(ref api_key)) = (&state.posthog_http, &state.posthog_api_key)
-    {
+    if let (Some(ph_client), Some(api_key)) = (&state.posthog_http, &state.posthog_api_key) {
         let ph_client = ph_client.clone();
         let api_key = api_key.clone();
         tokio::spawn(async move {

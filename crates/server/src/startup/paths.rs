@@ -24,14 +24,13 @@ pub fn get_static_dir() -> Option<PathBuf> {
         return None;
     }
 
-    if let Ok(exe) = std::env::current_exe() {
-        if let Ok(canonical) = exe.canonicalize() {
-            if let Some(exe_dir) = canonical.parent() {
-                let bin_dist = exe_dir.join("dist");
-                if bin_dist.exists() {
-                    return Some(bin_dist);
-                }
-            }
+    if let Ok(exe) = std::env::current_exe()
+        && let Ok(canonical) = exe.canonicalize()
+        && let Some(exe_dir) = canonical.parent()
+    {
+        let bin_dist = exe_dir.join("dist");
+        if bin_dist.exists() {
+            return Some(bin_dist);
         }
     }
 

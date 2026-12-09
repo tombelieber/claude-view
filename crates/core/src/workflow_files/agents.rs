@@ -6,7 +6,6 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use chrono::DateTime;
 use serde_json::Value;
 
 use super::fsjson::{json_string, read_text_capped};
@@ -196,10 +195,10 @@ fn content_block_events(
             Some("tool_result") => {
                 let tool_use_id = json_string(item, "tool_use_id");
                 let mut tool_names = Vec::new();
-                if let Some(tool_use_id) = item.get("tool_use_id").and_then(Value::as_str) {
-                    if let Some(name) = tool_name_by_id.get(tool_use_id) {
-                        push_unique(&mut tool_names, name);
-                    }
+                if let Some(tool_use_id) = item.get("tool_use_id").and_then(Value::as_str)
+                    && let Some(name) = tool_name_by_id.get(tool_use_id)
+                {
+                    push_unique(&mut tool_names, name);
                 }
                 let preview = tool_result_preview(item).unwrap_or_default();
                 events.push(WorkflowAgentEvent {
@@ -365,9 +364,10 @@ fn timestamp_ms(value: &Value) -> Option<i64> {
         })
         .or_else(|| {
             json_string(value, "timestamp").and_then(|timestamp| {
-                DateTime::parse_from_rfc3339(&timestamp)
+                timestamp
+                    .parse::<jiff::Timestamp>()
                     .ok()
-                    .map(|parsed| parsed.timestamp_millis())
+                    .map(|parsed| parsed.as_millisecond())
             })
         })
 }

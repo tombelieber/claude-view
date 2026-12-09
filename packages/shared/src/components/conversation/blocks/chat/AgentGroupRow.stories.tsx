@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import type { ProgressBlock } from '../../../../types/blocks'
 import { agentGroupBlocks } from '../../../../stories/fixtures'
+import type { ProgressBlock } from '../../../../types/blocks'
 import { ChatAgentGroupRow } from './AgentGroupRow'
 
 const meta = {

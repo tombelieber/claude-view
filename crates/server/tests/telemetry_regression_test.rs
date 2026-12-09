@@ -1,8 +1,11 @@
 //! Regression tests for telemetry. These document invariants that must hold.
+mod test_env {
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../test_env.rs"));
+}
+
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use claude_view_db::Database;
-use serial_test::serial;
 use tower::ServiceExt;
 
 /// Invariant: /api/config always includes a telemetry field.
@@ -93,8 +96,12 @@ fn milestone_dedup_prevents_duplicate_firing() {
 
 /// Invariant: CLAUDE_VIEW_TELEMETRY=0 always overrides file-level opt-in.
 #[test]
-#[serial]
 fn env_var_kill_switch_overrides_file_opt_in() {
+    if let Some(mut command) = test_env::command() {
+        command.env("CLAUDE_VIEW_TELEMETRY", "0");
+        test_env::run(command);
+        return;
+    }
     use claude_view_core::telemetry_config::*;
     let dir = tempfile::TempDir::new().unwrap();
     let path = dir.path().join("telemetry.json");
@@ -103,9 +110,7 @@ fn env_var_kill_switch_overrides_file_opt_in() {
         ..TelemetryConfig::new_undecided()
     };
     write_telemetry_config(&path, &config).unwrap();
-    std::env::set_var("CLAUDE_VIEW_TELEMETRY", "0");
     let status = resolve_telemetry_status(Some("phc_test"), &path);
-    std::env::remove_var("CLAUDE_VIEW_TELEMETRY");
     assert_eq!(
         status,
         TelemetryStatus::Disabled,

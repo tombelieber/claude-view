@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { ParsedSession } from '../types/generated'
 
 // Re-export for backward compatibility with existing imports
-export type { ToolCall, Message } from '../types/generated'
+export type { Message, ToolCall } from '../types/generated'
 
 // Alias ParsedSession to SessionData for backward compatibility
 export type SessionData = ParsedSession

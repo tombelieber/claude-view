@@ -55,7 +55,7 @@ pub async fn get_insights_trends(
         )));
     }
 
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let oldest_timestamp = match state.db.get_oldest_session_date(None, None).await {
         Ok(value) => value,
         Err(e) => {
@@ -168,11 +168,13 @@ pub async fn get_insights_trends(
         classification_required,
         activity_heatmap,
         heatmap_insight,
-        period_start: chrono::DateTime::from_timestamp(from, 0)
-            .map(|dt| dt.format("%Y-%m-%d").to_string())
+        period_start: jiff::Timestamp::from_second(from)
+            .ok()
+            .map(|dt| dt.strftime("%Y-%m-%d").to_string())
             .unwrap_or_default(),
-        period_end: chrono::DateTime::from_timestamp(to, 0)
-            .map(|dt| dt.format("%Y-%m-%d").to_string())
+        period_end: jiff::Timestamp::from_second(to)
+            .ok()
+            .map(|dt| dt.strftime("%Y-%m-%d").to_string())
             .unwrap_or_default(),
         total_sessions,
         meta: InsightsTrendsMeta {

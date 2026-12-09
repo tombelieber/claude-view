@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/utils'
-import { COMMANDS, type SlashCommand, filterCommands } from './commands'
+import { COMMANDS, filterCommands, type SlashCommand } from './commands'
 
 interface SlashCommandPopoverProps {
   input: string

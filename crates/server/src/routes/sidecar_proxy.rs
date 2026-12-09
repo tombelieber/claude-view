@@ -297,10 +297,10 @@ async fn relay_websocket(
                     break;
                 }
             };
-            if let Some(tung_msg) = axum_to_tungstenite(msg) {
-                if sidecar_tx.send(tung_msg).await.is_err() {
-                    break;
-                }
+            if let Some(tung_msg) = axum_to_tungstenite(msg)
+                && sidecar_tx.send(tung_msg).await.is_err()
+            {
+                break;
             }
         }
     };
@@ -328,10 +328,10 @@ async fn relay_websocket(
             }
 
             // Always forward the original message to the browser
-            if let Some(axum_msg) = tungstenite_to_axum(msg) {
-                if client_tx.send(axum_msg).await.is_err() {
-                    break;
-                }
+            if let Some(axum_msg) = tungstenite_to_axum(msg)
+                && client_tx.send(axum_msg).await.is_err()
+            {
+                break;
             }
         }
     };
@@ -364,7 +364,7 @@ async fn tap_interaction_events(
         *last_request_id = Some(meta.request_id.clone());
 
         let ctx = state.mutation_context();
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         coordinator
             .handle(
                 &ctx,
@@ -385,29 +385,29 @@ async fn tap_interaction_events(
     }
 
     // Check for turn_complete / turn_error — clears any pending interaction
-    if interaction_tap::is_turn_end(text) {
-        if let Some(req_id) = last_request_id.take() {
-            tracing::debug!(
+    if interaction_tap::is_turn_end(text)
+        && let Some(req_id) = last_request_id.take()
+    {
+        tracing::debug!(
+            session_id,
+            request_id = %req_id,
+            "Turn ended, clearing pending interaction"
+        );
+        let ctx = state.mutation_context();
+        let now = jiff::Timestamp::now().as_second();
+        coordinator
+            .handle(
+                &ctx,
                 session_id,
-                request_id = %req_id,
-                "Turn ended, clearing pending interaction"
-            );
-            let ctx = state.mutation_context();
-            let now = chrono::Utc::now().timestamp();
-            coordinator
-                .handle(
-                    &ctx,
-                    session_id,
-                    SessionMutation::Interaction(InteractionAction::Clear { request_id: req_id }),
-                    None,
-                    now,
-                    None,
-                    None,
-                    None,
-                    None,
-                )
-                .await;
-        }
+                SessionMutation::Interaction(InteractionAction::Clear { request_id: req_id }),
+                None,
+                now,
+                None,
+                None,
+                None,
+                None,
+            )
+            .await;
     }
 }
 

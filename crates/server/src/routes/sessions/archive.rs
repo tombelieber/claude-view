@@ -75,11 +75,11 @@ pub async fn archive_session_handler(
             let dest = dest_dir.join(file_name);
             match tokio::fs::rename(&src, &dest).await {
                 Ok(()) => {
-                    if let Some(dest_str) = dest.to_str() {
-                        if let Err(e) = state.db.update_session_file_path(&id, dest_str).await {
-                            tracing::error!(session_id = %id, error = %e, "failed to update session file path in DB after move");
-                            // Note: file has been moved but DB not updated — this is a data integrity issue
-                        }
+                    if let Some(dest_str) = dest.to_str()
+                        && let Err(e) = state.db.update_session_file_path(&id, dest_str).await
+                    {
+                        tracing::error!(session_id = %id, error = %e, "failed to update session file path in DB after move");
+                        // Note: file has been moved but DB not updated — this is a data integrity issue
                     }
                 }
                 Err(e) => {
@@ -185,13 +185,12 @@ pub async fn bulk_archive_handler(
         }
         if let Some(file_name) = src.file_name() {
             let dest = dest_dir.join(file_name);
-            if let Ok(()) = tokio::fs::rename(&src, &dest).await {
-                if let Some(dest_str) = dest.to_str() {
-                    if let Err(e) = state.db.update_session_file_path(id, dest_str).await {
-                        tracing::error!(session_id = %id, error = %e, "failed to update session file path in DB after move");
-                        // Note: file has been moved but DB not updated — this is a data integrity issue
-                    }
-                }
+            if let Ok(()) = tokio::fs::rename(&src, &dest).await
+                && let Some(dest_str) = dest.to_str()
+                && let Err(e) = state.db.update_session_file_path(id, dest_str).await
+            {
+                tracing::error!(session_id = %id, error = %e, "failed to update session file path in DB after move");
+                // Note: file has been moved but DB not updated — this is a data integrity issue
             }
         }
     }

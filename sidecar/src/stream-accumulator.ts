@@ -1,7 +1,19 @@
 // sidecar/src/stream-accumulator.ts
 // Server-side accumulator: converts sequenced protocol events into ConversationBlock state.
-// Copied from packages/shared/src/lib/stream-accumulator.ts with local type imports.
+// Copied from packages/shared/src/lib/stream-accumulator.ts with sidecar-specific state handling.
 
+import type {
+  ActionCategory,
+  AssistantBlock,
+  ConversationBlock,
+  InteractionBlock,
+  NoticeBlock,
+  ProgressBlock,
+  SystemBlock,
+  ToolExecution,
+  TurnBoundaryBlock,
+  UserBlock,
+} from '@claude-view/shared/types/blocks'
 import type {
   AskQuestion,
   AssistantError,
@@ -15,13 +27,12 @@ import type {
   ErrorEvent,
   FilesSaved,
   HookEvent,
-  ModelUsageInfo,
   PermissionRequest,
   PlanApproval,
   PromptSuggestion,
   RateLimit,
-  ServerEvent,
   SequencedEvent,
+  ServerEvent,
   SessionClosed,
   SessionInit,
   StreamDelta,
@@ -38,188 +49,7 @@ import type {
   UserMessageEcho,
 } from './protocol.js'
 
-// ── Progress types — mirrored from packages/shared/src/types/generated/ ─
-// These MUST match the frontend's ProgressData discriminated union.
-// If Rust types change (ts-rs regenerates), update these to match.
-// Without typed data, the frontend casts blocks blindly → runtime crashes.
-type ProgressVariant = 'bash' | 'agent' | 'mcp' | 'hook' | 'task_queue' | 'search' | 'query'
-type ActionCategory = 'builtin' | 'mcp' | 'agent' | 'hook'
-type BashProgressData = {
-  type: 'bash'
-  output: string
-  fullOutput: string
-  elapsedTimeSeconds: number
-  totalLines: number
-  totalBytes: number
-  taskId?: string | null
-}
-type AgentProgressData = {
-  type: 'agent'
-  prompt: string
-  agentId?: string
-  message?: string
-}
-type McpProgressData = { type: 'mcp'; serverName: string; toolName: string }
-type HookProgressData = {
-  type: 'hook'
-  hookName: string
-  hookType: string
-  statusMessage?: string
-}
-type TaskQueueProgressData = { type: 'task_queue'; queueSize: number }
-type SearchProgressData = { type: 'search'; query: string }
-type QueryProgressData = { type: 'query'; query: string }
-type ProgressData =
-  | BashProgressData
-  | AgentProgressData
-  | McpProgressData
-  | HookProgressData
-  | TaskQueueProgressData
-  | SearchProgressData
-  | QueryProgressData
-
-// ── Block types (inlined for sidecar isolation) ─────────────────────────
-
-export type UserBlock = {
-  type: 'user'
-  id: string
-  text: string
-  timestamp: number
-  status?: 'optimistic' | 'sending' | 'sent' | 'failed'
-  localId?: string
-  rawJson?: Record<string, unknown> | null
-}
-
-export type AssistantBlock = {
-  type: 'assistant'
-  id: string
-  segments: AssistantSegment[]
-  thinking?: string
-  streaming: boolean
-  timestamp?: number
-  rawJson?: Record<string, unknown> | null
-}
-
-export type AssistantSegment =
-  | { kind: 'text'; text: string; parentToolUseId?: string | null }
-  | { kind: 'tool'; execution: ToolExecution }
-
-export type ToolExecution = {
-  toolName: string
-  toolInput: Record<string, unknown>
-  toolUseId: string
-  parentToolUseId?: string | null
-  result?: { output: string; isError: boolean; isReplay: boolean }
-  progress?: { elapsedSeconds: number }
-  summary?: string
-  status: 'running' | 'complete' | 'error'
-}
-
-export type InteractionBlock = {
-  type: 'interaction'
-  id: string
-  variant: 'permission' | 'question' | 'plan' | 'elicitation'
-  requestId: string
-  resolved: boolean
-  data: PermissionRequest | AskQuestion | PlanApproval | Elicitation
-}
-
-export type TurnBoundaryBlock = {
-  type: 'turn_boundary'
-  id: string
-  success: boolean
-  totalCostUsd: number
-  numTurns: number
-  durationMs: number
-  durationApiMs?: number
-  usage: Record<string, number>
-  modelUsage: Record<string, ModelUsageInfo>
-  permissionDenials: { toolName: string; toolUseId: string; toolInput: Record<string, unknown> }[]
-  result?: string
-  structuredOutput?: unknown
-  stopReason: string | null
-  fastModeState?: 'off' | 'cooldown' | 'on'
-  error?: {
-    subtype:
-      | 'error_during_execution'
-      | 'error_max_turns'
-      | 'error_max_budget_usd'
-      | 'error_max_structured_output_retries'
-    messages: string[]
-  }
-}
-
-export type NoticeBlock = {
-  type: 'notice'
-  id: string
-  variant:
-    | 'assistant_error'
-    | 'rate_limit'
-    | 'context_compacted'
-    | 'auth_status'
-    | 'session_closed'
-    | 'error'
-    | 'prompt_suggestion'
-    | 'session_resumed'
-  data:
-    | AssistantError
-    | RateLimit
-    | ContextCompacted
-    | AuthStatus
-    | SessionClosed
-    | ErrorEvent
-    | PromptSuggestion
-    | null
-}
-
-export type SystemBlock = {
-  type: 'system'
-  id: string
-  variant:
-    | 'session_init'
-    | 'session_status'
-    | 'elicitation_complete'
-    | 'hook_event'
-    | 'task_started'
-    | 'task_progress'
-    | 'task_notification'
-    | 'files_saved'
-    | 'command_output'
-    | 'stream_delta'
-    | 'unknown'
-  data:
-    | SessionInit
-    | { type: 'session_status'; status: 'compacting' | null; permissionMode?: string }
-    | ElicitationComplete
-    | HookEvent
-    | TaskStarted
-    | TaskProgressEvent
-    | TaskNotification
-    | FilesSaved
-    | CommandOutput
-    | StreamDelta
-    | UnknownSdkEvent
-  rawJson?: Record<string, unknown> | null
-}
-
-export type ProgressBlock = {
-  type: 'progress'
-  id: string
-  variant: ProgressVariant
-  category: ActionCategory
-  data: ProgressData
-  ts: number
-  parentToolUseId?: string
-}
-
-export type ConversationBlock =
-  | UserBlock
-  | AssistantBlock
-  | InteractionBlock
-  | TurnBoundaryBlock
-  | NoticeBlock
-  | SystemBlock
-  | ProgressBlock
+export type { AssistantBlock, ConversationBlock } from '@claude-view/shared/types/blocks'
 
 // ── StreamAccumulator ───────────────────────────────────────────────────
 
@@ -737,9 +567,9 @@ export class StreamAccumulator {
   }
 
   private pushProgress(
-    variant: ProgressVariant,
+    variant: ProgressBlock['variant'],
     category: ActionCategory,
-    data: ProgressData,
+    data: ProgressBlock['data'],
     parentToolUseId?: string,
   ): void {
     const block: ProgressBlock = {

@@ -11,11 +11,14 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import type { DayActivity, ProjectActivity as ClientProjectActivity } from '../lib/activity-utils'
+import type {
+  ActivitySummary as ClientActivitySummary,
+  ProjectActivity as ClientProjectActivity,
+  DayActivity,
+} from '../lib/activity-utils'
 import { aggregateByDay } from '../lib/activity-utils'
-import type { ActivitySummary as ClientActivitySummary } from '../lib/activity-utils'
 import type { SessionInfo } from '../types/generated/SessionInfo'
-import { useServerActivity, type RichActivityResponse } from './use-server-activity'
+import { type RichActivityResponse, useServerActivity } from './use-server-activity'
 
 export interface CombinedActivityData {
   /** Server-computed summary (no 10K client loop) */

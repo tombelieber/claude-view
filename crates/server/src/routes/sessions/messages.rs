@@ -249,7 +249,7 @@ pub async fn get_session_rich(
     // Mark them as Error so the UI doesn't show a green "running" dot.
     crate::live::mutation::apply_lifecycle::finalize_orphaned_subagents(
         &mut rich_data.sub_agents,
-        chrono::Utc::now().timestamp(),
+        jiff::Timestamp::now().as_second(),
     );
 
     Ok(Json(rich_data))

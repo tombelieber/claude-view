@@ -5,8 +5,7 @@
  */
 export type ProfileSummary = {
   /**
-   * Short name used in the `profiles` filter param: `default` for
-   * `~/.claude`, otherwise the suffix (`~/.claude-work` -> `work`).
+   * Stable config-directory identity used by the `profiles` filter.
    */
   id: string
   displayName: string

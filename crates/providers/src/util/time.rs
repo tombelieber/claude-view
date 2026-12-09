@@ -5,7 +5,11 @@
 // float, unix millis as int, and SQL-style "YYYY-MM-DD HH:MM:SS[.ffffff]".
 // Everything normalizes to epoch seconds (f64, fractional part preserved).
 
-use chrono::{DateTime, NaiveDateTime, TimeZone};
+use jiff::{
+    civil::DateTime,
+    tz::{AmbiguousOffset, TimeZone},
+    Timestamp,
+};
 
 /// Parse a timestamp string. Returns epoch seconds or `None`.
 ///
@@ -18,8 +22,8 @@ pub fn parse_timestamp(s: &str, assume_local: bool) -> Option<f64> {
         return None;
     }
     // RFC3339 (with offset or Z), any sub-second precision.
-    if let Ok(dt) = DateTime::parse_from_rfc3339(s) {
-        return Some(to_epoch(dt.timestamp(), dt.timestamp_subsec_nanos()));
+    if let Ok(dt) = s.parse::<Timestamp>() {
+        return Some(dt.as_duration().as_secs_f64());
     }
     // Naive variants: ISO 'T' separator or SQL space separator.
     for fmt in [
@@ -27,29 +31,27 @@ pub fn parse_timestamp(s: &str, assume_local: bool) -> Option<f64> {
         "%Y-%m-%d %H:%M:%S%.f",
         "%Y-%m-%d %H:%M:%S",
     ] {
-        if let Ok(naive) = NaiveDateTime::parse_from_str(s, fmt) {
+        if let Ok(naive) = DateTime::strptime(fmt, s) {
             return naive_to_epoch(naive, assume_local);
         }
     }
     None
 }
 
-fn naive_to_epoch(naive: NaiveDateTime, assume_local: bool) -> Option<f64> {
-    if assume_local {
-        chrono::Local
-            .from_local_datetime(&naive)
-            .earliest()
-            .map(|dt| to_epoch(dt.timestamp(), dt.timestamp_subsec_nanos()))
+fn naive_to_epoch(naive: DateTime, assume_local: bool) -> Option<f64> {
+    let zone = if assume_local {
+        TimeZone::system()
     } else {
-        Some(to_epoch(
-            naive.and_utc().timestamp(),
-            naive.and_utc().timestamp_subsec_nanos(),
-        ))
+        TimeZone::UTC
+    };
+    let candidate = zone.to_ambiguous_timestamp(naive);
+    if matches!(candidate.offset(), AmbiguousOffset::Gap { .. }) {
+        return None;
     }
-}
-
-fn to_epoch(secs: i64, nanos: u32) -> f64 {
-    secs as f64 + f64::from(nanos) / 1e9
+    candidate
+        .earlier()
+        .ok()
+        .map(|ts| ts.as_duration().as_secs_f64())
 }
 
 /// Epoch milliseconds (int or float JSON number) → epoch seconds.

@@ -1,23 +1,13 @@
-import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, devices } from '@playwright/test'
 
 const webDir = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(webDir, '../..')
-
-function resolveCommonRoot() {
-  const gitCommonDir = execSync('git rev-parse --git-common-dir', {
-    cwd: repoRoot,
-    encoding: 'utf8',
-  }).trim()
-  const absoluteGitCommonDir = path.isAbsolute(gitCommonDir)
-    ? gitCommonDir
-    : path.resolve(repoRoot, gitCommonDir)
-  return path.resolve(absoluteGitCommonDir, '..')
-}
-
-const commonRoot = resolveCommonRoot()
+const rustPort = process.env.CLAUDE_VIEW_PORT ?? '47892'
+const sidecarPort = process.env.SIDECAR_PORT ?? '3001'
+const webPort = process.env.VITE_PORT ?? '5173'
+const external = process.env.PW_EXTERNAL_STACK === '1'
 
 export default defineConfig({
   testDir: './e2e',
@@ -28,7 +18,9 @@ export default defineConfig({
   reporter: 'html',
   timeout: 180000,
   use: {
-    baseURL: process.env.PW_BASE_URL ?? 'http://localhost:5173',
+    baseURL:
+      process.env.PW_BASE_URL ??
+      (external ? `http://127.0.0.1:${rustPort}` : `http://localhost:${webPort}`),
     trace: 'on-first-retry',
     actionTimeout: 15000,
   },
@@ -38,23 +30,20 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: [
-    {
-      command: `cd ${repoRoot} && ./scripts/cq run -p claude-view-server`,
-      env: {
-        STATIC_DIR: path.resolve(webDir, 'dist'),
-        CARGO_INCREMENTAL: '0',
-        CARGO_TARGET_DIR: path.join(commonRoot, 'target-playwright'),
+  webServer: external
+    ? undefined
+    : {
+        command:
+          'exec bun tools/dev-harness.mts --json --rust-port "$CLAUDE_VIEW_PORT" --sidecar-port "$SIDECAR_PORT" --web-port "$VITE_PORT"',
+        cwd: repoRoot,
+        env: {
+          CLAUDE_VIEW_SKIP_HOOKS: '1',
+          CLAUDE_VIEW_PORT: rustPort,
+          SIDECAR_PORT: sidecarPort,
+          VITE_PORT: webPort,
+        },
+        wait: { stdout: /^\{"mode":"dev",/m },
+        gracefulShutdown: { signal: 'SIGTERM', timeout: 10000 },
+        timeout: 300000,
       },
-      url: 'http://localhost:47892/api/health',
-      reuseExistingServer: !process.env.CI,
-      timeout: 300000,
-    },
-    {
-      command: 'cd ../../sidecar && bun run src/index.ts',
-      url: 'http://localhost:3001/health',
-      reuseExistingServer: !process.env.CI,
-      timeout: 30000,
-    },
-  ],
 })

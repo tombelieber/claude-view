@@ -64,17 +64,17 @@ impl BlockAccumulator {
         self.line_index += 1;
 
         // Extract forkedFrom from first entry that has it
-        if self.forked_from.is_none() {
-            if let Some(fk) = entry.get("forkedFrom") {
-                self.forked_from = Some(fk.clone());
-            }
+        if self.forked_from.is_none()
+            && let Some(fk) = entry.get("forkedFrom")
+        {
+            self.forked_from = Some(fk.clone());
         }
 
         // Extract entrypoint from first entry that has it
-        if self.entrypoint.is_none() {
-            if let Some(ep) = entry.get("entrypoint").and_then(|e| e.as_str()) {
-                self.entrypoint = Some(ep.to_string());
-            }
+        if self.entrypoint.is_none()
+            && let Some(ep) = entry.get("entrypoint").and_then(|e| e.as_str())
+        {
+            self.entrypoint = Some(ep.to_string());
         }
 
         let entry_type = entry.get("type").and_then(|t| t.as_str()).unwrap_or("");
@@ -104,14 +104,14 @@ impl BlockAccumulator {
         self.flush_current_assistant();
 
         // Emit partial TurnBoundary if we have duration but no hook summary
-        if self.boundary_acc.has_duration() {
-            if let Some(block) = self.boundary_acc.build_partial(self.make_id("tb")) {
-                self.blocks.push(ConversationBlock::TurnBoundary(block));
-            }
+        if self.boundary_acc.has_duration()
+            && let Some(block) = self.boundary_acc.build_partial(self.make_id("tb"))
+        {
+            self.blocks.push(ConversationBlock::TurnBoundary(block));
         }
 
         // Emit transcript blocks from all builders
-        let builders: Vec<_> = self.transcript_builders.drain(..).collect();
+        let builders: Vec<_> = std::mem::take(&mut self.transcript_builders);
         for (i, builder) in builders.into_iter().enumerate() {
             if !builder.is_empty() {
                 let id = format!("transcript-{}-{}", self.line_index, i);
@@ -189,9 +189,9 @@ impl BlockAccumulator {
     pub(crate) fn extract_timestamp(&self, entry: &Value) -> Option<f64> {
         entry.get("timestamp").and_then(|t| {
             if let Some(s) = t.as_str() {
-                chrono::DateTime::parse_from_rfc3339(s)
+                s.parse::<jiff::Timestamp>()
                     .ok()
-                    .map(|dt| dt.timestamp() as f64 + dt.timestamp_subsec_millis() as f64 / 1000.0)
+                    .map(|dt| dt.as_millisecond() as f64 / 1000.0)
             } else {
                 t.as_f64()
             }

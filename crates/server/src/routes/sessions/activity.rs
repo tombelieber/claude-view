@@ -65,26 +65,26 @@ pub async fn get_session_hook_events(
     // hook=0 for any session that hasn't ended yet.
     {
         let sessions = state.live_sessions.read().await;
-        if let Some(session) = sessions.get(&session_id) {
-            if !session.hook.hook_events.is_empty() {
-                let json_events: Vec<serde_json::Value> = session
-                    .hook
-                    .hook_events
-                    .iter()
-                    .map(|e| {
-                        serde_json::json!({
-                            "timestamp": e.timestamp,
-                            "eventName": e.event_name,
-                            "toolName": e.tool_name,
-                            "label": e.label,
-                            "group": e.group,
-                            "context": e.context,
-                            "source": e.source,
-                        })
+        if let Some(session) = sessions.get(&session_id)
+            && !session.hook.hook_events.is_empty()
+        {
+            let json_events: Vec<serde_json::Value> = session
+                .hook
+                .hook_events
+                .iter()
+                .map(|e| {
+                    serde_json::json!({
+                        "timestamp": e.timestamp,
+                        "eventName": e.event_name,
+                        "toolName": e.tool_name,
+                        "label": e.label,
+                        "group": e.group,
+                        "context": e.context,
+                        "source": e.source,
                     })
-                    .collect();
-                return Json(serde_json::json!({ "hookEvents": json_events }));
-            }
+                })
+                .collect();
+            return Json(serde_json::json!({ "hookEvents": json_events }));
         }
     }
 

@@ -1,6 +1,6 @@
-import type { ConversationBlock } from '../../types/blocks'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import type { ConversationBlock } from '../../types/blocks'
 import { ConversationThread, getBlockFineCategories } from './ConversationThread'
 import type { BlockRenderers } from './types'
 

@@ -448,13 +448,7 @@ function FilterDropdownButton({
   )
 }
 
-function FilterPill({
-  label,
-  onRemove,
-}: {
-  label: string
-  onRemove: () => void
-}) {
+function FilterPill({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
     <span className="inline-flex items-center px-2 py-0.5 text-xs rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30">
       {label}

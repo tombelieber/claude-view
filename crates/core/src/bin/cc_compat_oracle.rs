@@ -205,15 +205,14 @@ fn scan_file(path: &Path, scan: &mut Scan) {
         if let Some(t) = v.get("type").and_then(|t| t.as_str()) {
             *scan.record_type_counts.entry(t.to_string()).or_insert(0) += 1;
         }
-        if let Some(ver) = v.get("version").and_then(|x| x.as_str()) {
-            if scan
+        if let Some(ver) = v.get("version").and_then(|x| x.as_str())
+            && scan
                 .newest_version
                 .as_deref()
                 .map(|cur| version_gt(ver, cur))
                 .unwrap_or(true)
-            {
-                scan.newest_version = Some(ver.to_string());
-            }
+        {
+            scan.newest_version = Some(ver.to_string());
         }
         // Content-block types live under message.content[] (array form only).
         if let Some(arr) = v
@@ -236,12 +235,12 @@ fn scan_file(path: &Path, scan: &mut Scan) {
                 // `extract_tool_results`' traversal) — never a deep walk, which
                 // would over-collect junk `type` keys out of `tool_use.input`
                 // payloads (base64/url/message/shutdown_request/…).
-                if bt == "tool_result" {
-                    if let Some(inner) = block.get("content").and_then(|c| c.as_array()) {
-                        for nested in inner {
-                            if let Some(nbt) = nested.get("type").and_then(|t| t.as_str()) {
-                                scan.content_block_types.insert(nbt.to_string());
-                            }
+                if bt == "tool_result"
+                    && let Some(inner) = block.get("content").and_then(|c| c.as_array())
+                {
+                    for nested in inner {
+                        if let Some(nbt) = nested.get("type").and_then(|t| t.as_str()) {
+                            scan.content_block_types.insert(nbt.to_string());
                         }
                     }
                 }

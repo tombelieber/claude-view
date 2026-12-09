@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { ToolChip } from '../ToolChip'
 import type { ToolExecution } from '../../../../../types/blocks'
+import { ToolChip } from '../ToolChip'
 
 function makeExecution(overrides: Partial<ToolExecution> = {}): ToolExecution {
   return {

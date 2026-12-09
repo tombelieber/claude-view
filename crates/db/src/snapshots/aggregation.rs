@@ -4,7 +4,7 @@
 use super::helpers::usd_opt_to_cents;
 use super::types::{AggregatedContributions, TimeRange};
 use crate::{Database, DbResult};
-use chrono::Local;
+use jiff::ZonedDateTime;
 
 impl Database {
     /// Upsert a contribution snapshot.
@@ -144,17 +144,17 @@ impl Database {
             TimeRange::All => self.get_all_contributions(project_id, branch).await,
             TimeRange::Custom => {
                 let from = from_date.unwrap_or("1970-01-01");
-                let to_default = Local::now().format("%Y-%m-%d").to_string();
+                let to_default = ZonedDateTime::now().strftime("%Y-%m-%d").to_string();
                 let to = to_date.unwrap_or(&to_default);
                 self.get_contributions_in_range(from, to, project_id, branch)
                     .await
             }
             _ => {
                 let days = range.days_back().unwrap_or(7);
-                let from = (Local::now() - chrono::Duration::days(days))
-                    .format("%Y-%m-%d")
+                let from = (ZonedDateTime::now() - jiff::SignedDuration::from_hours(days * 24))
+                    .strftime("%Y-%m-%d")
                     .to_string();
-                let to = Local::now().format("%Y-%m-%d").to_string();
+                let to = ZonedDateTime::now().strftime("%Y-%m-%d").to_string();
                 self.get_contributions_in_range(&from, &to, project_id, branch)
                     .await
             }
@@ -167,7 +167,7 @@ impl Database {
         project_id: Option<&str>,
         branch: Option<&str>,
     ) -> DbResult<AggregatedContributions> {
-        let today = Local::now().format("%Y-%m-%d").to_string();
+        let today = ZonedDateTime::now().strftime("%Y-%m-%d").to_string();
         let today_start = format!("{} 00:00:00", today);
 
         let row: (i64, i64, i64, i64, i64, i64, Option<f64>) = if let Some(pid) = project_id {

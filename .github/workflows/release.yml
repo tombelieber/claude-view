@@ -73,7 +73,8 @@ jobs:
           persist-credentials: false
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@4be9e76fd7c4901c61fb841f559994984270fce7  # stable
+        # Rustup installs the toolchain and components specified in rust-toolchain.toml.
+        run: rustup toolchain install
 
       - name: Require the shared OSS ingestion key
         shell: bash
@@ -97,7 +98,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e  # v6.4.0
         with:
-          node-version: "24"
+          node-version: "26"
 
       - name: Verify version matches tag
         if: github.ref_type == 'tag'
@@ -135,10 +136,7 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
       - name: Build sidecar
-        run: |
-          cd sidecar
-          bun install --frozen-lockfile
-          npm run build
+        run: bun run build:sidecar
 
       - name: Build Rust binary (dist profile)
         run: cargo build --profile dist -p claude-view-server --no-default-features --features dist
@@ -375,7 +373,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e  # v6.4.0
         with:
-          node-version: "24"
+          node-version: "26"
           registry-url: "https://registry.npmjs.org"
 
       - name: Setup Bun
@@ -411,7 +409,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e  # v6.4.0
         with:
-          node-version: "24"
+          node-version: "26"
 
       - name: Wait for npm registry propagation
         if: github.event_name == 'push'

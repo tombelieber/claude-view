@@ -154,14 +154,14 @@ pub fn resolve_team_sidechains(
                         count += 1;
 
                         // Parse early lines only: first timestamp + first assistant model
-                        if first_ts.is_none() || model.is_none() {
-                            if let Ok(e) = serde_json::from_str::<MinimalEntry>(&line) {
-                                if first_ts.is_none() {
-                                    first_ts = e.timestamp.clone();
-                                }
-                                if model.is_none() && e.entry_type.as_deref() == Some("assistant") {
-                                    model = e.message.and_then(|m| m.model);
-                                }
+                        if (first_ts.is_none() || model.is_none())
+                            && let Ok(e) = serde_json::from_str::<MinimalEntry>(&line)
+                        {
+                            if first_ts.is_none() {
+                                first_ts = e.timestamp.clone();
+                            }
+                            if model.is_none() && e.entry_type.as_deref() == Some("assistant") {
+                                model = e.message.and_then(|m| m.model);
                             }
                         }
 
@@ -183,10 +183,10 @@ pub fn resolve_team_sidechains(
         // Compute duration from ISO 8601 timestamps
         let duration_seconds = match (&started_at, &ended_at) {
             (Some(start), Some(end)) => {
-                let s = chrono::DateTime::parse_from_rfc3339(start).ok();
-                let e = chrono::DateTime::parse_from_rfc3339(end).ok();
+                let s = start.parse::<jiff::Timestamp>().ok();
+                let e = end.parse::<jiff::Timestamp>().ok();
                 match (s, e) {
-                    (Some(s), Some(e)) => e.signed_duration_since(s).num_seconds().max(0) as u32,
+                    (Some(s), Some(e)) => e.duration_since(s).as_secs().max(0) as u32,
                     _ => 0,
                 }
             }

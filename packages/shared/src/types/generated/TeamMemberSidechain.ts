@@ -6,7 +6,7 @@ import type { TokenUsage } from './TokenUsage'
  */
 export type TeamMemberSidechain = {
   /**
-   * Hex agent ID — used with `/api/sessions/{sid}/subagents/{hex}/messages`.
+   * Hex agent ID -- used with `/api/sessions/{sid}/subagents/{hex}/messages`.
    */
   hexId: string
   /**
@@ -34,7 +34,7 @@ export type TeamMemberSidechain = {
    */
   endedAt: string | null
   /**
-   * Duration in seconds (derived from started_at → ended_at).
+   * Duration in seconds (derived from started_at -> ended_at).
    */
   durationSeconds: number
   /**

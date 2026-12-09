@@ -61,15 +61,15 @@ pub fn extract_session_todos(
     let mut results = Vec::new();
 
     // Main agent: latest TodoWrite in the primary JSONL.
-    if let Some(items) = latest_todos_in_file(main_jsonl, is_compressed) {
-        if !items.is_empty() {
-            results.push(AgentTodos {
-                is_main_agent: true,
-                session_id: session_id.to_string(),
-                agent_id: session_id.to_string(),
-                items,
-            });
-        }
+    if let Some(items) = latest_todos_in_file(main_jsonl, is_compressed)
+        && !items.is_empty()
+    {
+        results.push(AgentTodos {
+            is_main_agent: true,
+            session_id: session_id.to_string(),
+            agent_id: session_id.to_string(),
+            items,
+        });
     }
 
     // Subagents: <session>/subagents/agent-<hex>.jsonl. The directory
@@ -77,15 +77,15 @@ pub fn extract_session_todos(
     for (agent_id, path) in subagent_jsonls(main_jsonl, session_id) {
         // Subagent files on disk are never gzip-compressed (only the
         // archived primary session JSONL is), so read as plain.
-        if let Some(items) = latest_todos_in_file(&path, false) {
-            if !items.is_empty() {
-                results.push(AgentTodos {
-                    is_main_agent: false,
-                    session_id: session_id.to_string(),
-                    agent_id,
-                    items,
-                });
-            }
+        if let Some(items) = latest_todos_in_file(&path, false)
+            && !items.is_empty()
+        {
+            results.push(AgentTodos {
+                is_main_agent: false,
+                session_id: session_id.to_string(),
+                agent_id,
+                items,
+            });
         }
     }
 

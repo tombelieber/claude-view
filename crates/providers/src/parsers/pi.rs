@@ -279,19 +279,19 @@ fn handle_assistant(
             for block in items {
                 match block.get("type").and_then(Value::as_str) {
                     Some("text") => {
-                        if let Some(t) = block.get("text").and_then(Value::as_str) {
-                            if !t.is_empty() {
-                                segments.push(blocks::text_segment(t.to_string()));
-                            }
+                        if let Some(t) = block.get("text").and_then(Value::as_str)
+                            && !t.is_empty()
+                        {
+                            segments.push(blocks::text_segment(t.to_string()));
                         }
                     }
                     Some("thinking") => {
                         // Redacted blocks carry an empty `thinking` field —
                         // emit nothing for them (no fabrication).
-                        if let Some(t) = block.get("thinking").and_then(Value::as_str) {
-                            if !t.is_empty() {
-                                thinking_parts.push(t.to_string());
-                            }
+                        if let Some(t) = block.get("thinking").and_then(Value::as_str)
+                            && !t.is_empty()
+                        {
+                            thinking_parts.push(t.to_string());
                         }
                     }
                     Some("toolCall") => {

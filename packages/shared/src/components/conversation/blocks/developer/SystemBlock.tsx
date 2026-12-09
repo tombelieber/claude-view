@@ -28,13 +28,13 @@ import { LocalCommandEventCard } from '../../../LocalCommandEventCard'
 import { MessageQueueEventCard } from '../../../MessageQueueEventCard'
 import { Markdown } from '../shared/Markdown'
 import { DurationBadge } from './DurationBadge'
-import { EventCard } from './EventCard'
 import { RENDERED_KEYS as API_ERROR_KEYS, ApiErrorDetail } from './details/ApiErrorDetail'
 import { RENDERED_KEYS as HOOK_KEYS, HookMetadataDetail } from './details/HookMetadataDetail'
 import { RENDERED_KEYS as LINEAGE_KEYS, MessageLineageDetail } from './details/MessageLineageDetail'
 import { RawEnvelopeDetail } from './details/RawEnvelopeDetail'
 import { RENDERED_KEYS as RETRY_KEYS, RetryDetail } from './details/RetryDetail'
 import { RENDERED_KEYS as STOP_KEYS, StopReasonDetail } from './details/StopReasonDetail'
+import { EventCard } from './EventCard'
 
 const SYSTEM_RENDERED_KEYS = [
   ...RETRY_KEYS,

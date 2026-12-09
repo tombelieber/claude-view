@@ -1,6 +1,6 @@
 import { ChevronDown, Clock, FileText, GitCommitHorizontal, Wrench } from 'lucide-react'
-import { useState } from 'react'
 import type { ElementType, ReactNode } from 'react'
+import { useState } from 'react'
 import type { ShareSessionMetadata } from '../types/message'
 import { cn } from '../utils/cn'
 import { formatDuration } from '../utils/format-duration'

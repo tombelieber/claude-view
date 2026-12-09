@@ -74,13 +74,7 @@ function StatCard({
 // Coverage Bar
 // ============================================================================
 
-function CoverageBar({
-  withFacets,
-  withoutFacets,
-}: {
-  withFacets: number
-  withoutFacets: number
-}) {
+function CoverageBar({ withFacets, withoutFacets }: { withFacets: number; withoutFacets: number }) {
   const total = withFacets + withoutFacets
   const pct = total > 0 ? (withFacets / total) * 100 : 0
 

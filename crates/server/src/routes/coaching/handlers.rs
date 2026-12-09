@@ -92,7 +92,7 @@ pub async fn apply_rule(
     })?;
 
     // Build file content
-    let date = chrono::Utc::now().format("%Y-%m-%d").to_string();
+    let date = jiff::Timestamp::now().strftime("%Y-%m-%d").to_string();
     let confidence = confidence_label(req.impact_score);
     let impact_pct = (req.impact_score * 100.0).round() as i64;
     let content = format!(

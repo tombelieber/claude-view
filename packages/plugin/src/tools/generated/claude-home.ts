@@ -14,5 +14,5 @@ export const claudehomeGeneratedTools: ToolDef[] = [
       const result = await client.request('GET', '/api/claude-home')
       return JSON.stringify(result, null, 2)
     },
-  },
+  }
 ]

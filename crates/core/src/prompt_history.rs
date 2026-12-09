@@ -1,6 +1,5 @@
 //! Parser for ~/.claude/history.jsonl — the user's prompt history log.
 
-use chrono::{Datelike, Timelike};
 use regex_lite::Regex;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -238,9 +237,12 @@ pub fn compute_stats(entries: &[PromptEntry]) -> PromptStats {
             min_ts = min_ts.min(entry.timestamp_ms);
             max_ts = max_ts.max(entry.timestamp_ms);
             let secs = (entry.timestamp_ms / 1000) as i64;
-            if let Some(dt) = chrono::DateTime::from_timestamp(secs, 0) {
+            if let Some(dt) = jiff::Timestamp::from_second(secs)
+                .ok()
+                .map(|ts| jiff::tz::TimeZone::UTC.to_datetime(ts))
+            {
                 let hour = dt.hour() as usize;
-                let dow = dt.weekday().num_days_from_monday() as usize;
+                let dow = dt.weekday().since(jiff::civil::Weekday::Monday) as usize;
                 hourly[hour] += 1;
                 daily[dow] += 1;
             }
@@ -265,13 +267,13 @@ pub fn compute_stats(entries: &[PromptEntry]) -> PromptStats {
     let peak_hour = hourly
         .iter()
         .enumerate()
-        .max_by_key(|(_, &c)| c)
+        .max_by_key(|(_, count)| *count)
         .map(|(h, _)| h as u8)
         .unwrap_or(0);
     let peak_day = daily
         .iter()
         .enumerate()
-        .max_by_key(|(_, &c)| c)
+        .max_by_key(|(_, count)| *count)
         .map(|(d, _)| d as u8)
         .unwrap_or(0);
 
@@ -279,7 +281,7 @@ pub fn compute_stats(entries: &[PromptEntry]) -> PromptStats {
         .into_iter()
         .map(|(name, count)| ProjectCount { name, count })
         .collect();
-    top_projects.sort_by(|a, b| b.count.cmp(&a.count));
+    top_projects.sort_by_key(|row| std::cmp::Reverse(row.count));
     top_projects.truncate(15);
 
     PromptStats {

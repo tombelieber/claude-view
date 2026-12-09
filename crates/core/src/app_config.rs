@@ -34,31 +34,11 @@ impl AppConfig {
 
 #[cfg(test)]
 mod tests {
+    mod test_env {
+        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../test_env.rs"));
+    }
+
     use super::*;
-    use std::ffi::OsString;
-
-    struct EnvGuard {
-        key: &'static str,
-        previous: Option<OsString>,
-    }
-
-    impl EnvGuard {
-        fn set(key: &'static str, value: &std::path::Path) -> Self {
-            let previous = std::env::var_os(key);
-            std::env::set_var(key, value);
-            Self { key, previous }
-        }
-    }
-
-    impl Drop for EnvGuard {
-        fn drop(&mut self) {
-            if let Some(previous) = &self.previous {
-                std::env::set_var(self.key, previous);
-            } else {
-                std::env::remove_var(self.key);
-            }
-        }
-    }
 
     #[test]
     fn default_has_system_monitor_on() {
@@ -79,15 +59,18 @@ mod tests {
     }
 
     #[test]
-    #[serial_test::serial]
     fn load_ignores_removed_search_feature() {
-        let dir = tempfile::tempdir().unwrap();
-        std::fs::write(
-            dir.path().join("config.toml"),
-            "[features]\nsearch = true\nsystem_monitor = true\n",
-        )
-        .unwrap();
-        let _guard = EnvGuard::set("CLAUDE_VIEW_DATA_DIR", dir.path());
+        if let Some(mut command) = test_env::command() {
+            let dir = tempfile::tempdir().unwrap();
+            std::fs::write(
+                dir.path().join("config.toml"),
+                "[features]\nsearch = true\nsystem_monitor = true\n",
+            )
+            .unwrap();
+            command.env("CLAUDE_VIEW_DATA_DIR", dir.path());
+            test_env::run(command);
+            return;
+        }
         let config = AppConfig::load();
 
         assert!(config.features.system_monitor);

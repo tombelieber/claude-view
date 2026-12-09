@@ -1,3 +1,4 @@
+import { AlertCircle, Info, Loader2 } from 'lucide-react'
 import type { NoticeBlock as NoticeBlockType } from '../../../../types/blocks'
 import type {
   AssistantError,
@@ -8,7 +9,6 @@ import type {
   RateLimit,
   SessionClosed,
 } from '../../../../types/sidecar-protocol'
-import { AlertCircle, Info, Loader2 } from 'lucide-react'
 import { StatusBadge } from '../shared/StatusBadge'
 
 interface NoticeBlockProps {

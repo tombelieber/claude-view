@@ -29,9 +29,9 @@ async fn setup_db() -> SqlitePool {
         // Multi-statement migrations (with BEGIN/COMMIT) use raw_sql()
         let is_multi = migration.contains("BEGIN;") || migration.contains("BEGIN\n");
         let result = if is_multi {
-            sqlx::raw_sql(migration).execute(&pool).await.map(|_| ())
+            sqlx::raw_sql(*migration).execute(&pool).await.map(|_| ())
         } else {
-            sqlx::query(migration).execute(&pool).await.map(|_| ())
+            sqlx::query(*migration).execute(&pool).await.map(|_| ())
         };
         match result {
             Ok(_) => {}
@@ -530,7 +530,7 @@ async fn test_migration49_classification_jobs_drop_estimate_preserves_data() {
         .iter()
         .find(|m| m.contains("classification_jobs_v2"))
         .expect("migration 49 (classification_jobs drop estimate) not found");
-    sqlx::raw_sql(migration_49)
+    sqlx::raw_sql(*migration_49)
         .execute(&pool)
         .await
         .map(|_| ())
@@ -702,7 +702,7 @@ async fn test_migration40_index_runs_integrity_counter_check_constraints() {
         let sql = format!(
             "INSERT INTO index_runs (started_at, type, status, {column}) VALUES ('2026-02-05T12:00:00Z', 'full', 'running', -1)"
         );
-        let result = sqlx::query(&sql).execute(&pool).await;
+        let result = sqlx::query(sqlx::AssertSqlSafe(sql)).execute(&pool).await;
         assert!(
             result.is_err(),
             "Negative value should be rejected for {}",
@@ -1842,11 +1842,11 @@ async fn test_migration63_dead_tables_dropped() {
         "fluency_scores",
         "pricing_cache",
     ] {
-        let cols: Vec<(String,)> =
-            sqlx::query_as(&format!("SELECT name FROM pragma_table_info('{}')", tbl))
-                .fetch_all(&pool)
-                .await
-                .unwrap();
+        let cols: Vec<(String,)> = sqlx::query_as("SELECT name FROM pragma_table_info(?1)")
+            .bind(tbl)
+            .fetch_all(&pool)
+            .await
+            .unwrap();
         assert!(
             cols.is_empty(),
             "Migration 63 should have dropped table `{}`",
@@ -2757,7 +2757,7 @@ async fn config_dir_upgrade_preserves_legacy_and_nested_paths() {
         .iter()
         .position(|sql| sql.contains("ADD COLUMN config_dir"))
         .unwrap();
-    for sql in &migrations[..split] {
+    for &sql in &migrations[..split] {
         if let Err(error) = sqlx::raw_sql(sql).execute(&pool).await {
             assert!(
                 error.to_string().contains("duplicate column name"),
@@ -2779,7 +2779,7 @@ async fn config_dir_upgrade_preserves_legacy_and_nested_paths() {
     ] {
         seed_session_stats(&pool, id, "proj", path, "legacy preview").await;
     }
-    for sql in &migrations[split..] {
+    for &sql in &migrations[split..] {
         sqlx::raw_sql(sql).execute(&pool).await.unwrap();
     }
     let rows: Vec<(String, String, String)> = sqlx::query_as(

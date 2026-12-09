@@ -1,5 +1,5 @@
-import type { TeamTranscriptBlock } from '../../../../types/blocks'
 import { Users } from 'lucide-react'
+import type { TeamTranscriptBlock } from '../../../../types/blocks'
 import { CollapsibleJson } from '../shared/CollapsibleJson'
 import { StatusBadge } from '../shared/StatusBadge'
 

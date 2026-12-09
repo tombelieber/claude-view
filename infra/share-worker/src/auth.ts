@@ -1,5 +1,5 @@
 // src/auth.ts
-import { type JWTPayload, createRemoteJWKSet, jwtVerify } from 'jose'
+import { createRemoteJWKSet, type JWTPayload, jwtVerify } from 'jose'
 
 export interface AuthUser {
   userId: string

@@ -124,10 +124,10 @@ pub struct ResourceSnapshot {
 /// Strips macOS helper suffixes like "Google Chrome Helper (Renderer)" → "Google Chrome".
 pub fn normalize_process_name(name: &str) -> String {
     // Strip " Helper (XXX)" suffix (Chrome, Electron apps)
-    if let Some(base) = name.strip_suffix(')') {
-        if let Some(pos) = base.rfind(" Helper") {
-            return name[..pos].to_string();
-        }
+    if let Some(base) = name.strip_suffix(')')
+        && let Some(pos) = base.rfind(" Helper")
+    {
+        return name[..pos].to_string();
     }
     // Strip bare " Helper" suffix
     if let Some(base) = name.strip_suffix(" Helper") {
@@ -270,7 +270,7 @@ pub fn collect_snapshot(
         .collect();
 
     ResourceSnapshot {
-        timestamp: chrono::Utc::now().timestamp(),
+        timestamp: jiff::Timestamp::now().as_second(),
         cpu_percent,
         memory_used_bytes,
         memory_total_bytes,

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   dispatchKeys,
-  translateSelectOption,
-  translateMultiSelect,
   translateFreeText,
+  translateMultiSelect,
   translatePlanApproval,
+  translateSelectOption,
 } from '../../lib/tmux-keys'
 
 export type CardDelegationState = 'idle' | 'sending' | 'sent' | 'resolved'

@@ -28,7 +28,7 @@ describe('dockview-theme.css — sash styling', () => {
   })
 
   it('has active (dragging) state with green accent', () => {
-    expect(css).toMatch(/\.dv-sash.*:active[\s\S]*#3FB950/)
+    expect(css).toMatch(/\.dv-sash.*:active[\s\S]*#3FB950/i)
   })
 
   it('has dark mode sash overrides', () => {
@@ -53,11 +53,11 @@ describe('dockview-theme.css — light/dark mode', () => {
   })
 
   it('defines dark mode panel body as GitHub dark', () => {
-    expect(css).toContain('--dv-group-view-background-color: #0D1117')
+    expect(css).toMatch(/--dv-group-view-background-color: #0D1117/i)
   })
 
   it('active tab underline is blue in both modes', () => {
-    const matches = css.match(/--dv-active-tab-border-bottom-color: #3B82F6/g)
+    const matches = css.match(/--dv-active-tab-border-bottom-color: #3B82F6/gi)
     expect(matches?.length).toBeGreaterThanOrEqual(2)
   })
 })

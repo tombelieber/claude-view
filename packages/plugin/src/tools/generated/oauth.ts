@@ -34,5 +34,5 @@ export const oauthGeneratedTools: ToolDef[] = [
       const result = await client.request('POST', '/api/oauth/usage/refresh')
       return JSON.stringify(result, null, 2)
     },
-  },
+  }
 ]

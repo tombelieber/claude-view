@@ -106,17 +106,15 @@ impl SessionCoordinator {
         // When transcript_path is None (e.g. upsert via cwd without
         // transcript_path in payload), fall back to the accumulator's
         // cached file_path — the file watcher may have already seen it.
-        if !session_exists {
-            if let Some(mgr) = ctx.live_manager {
-                if let Some(tp) = transcript_path {
-                    mgr.process_jsonl_update(std::path::Path::new(tp)).await;
-                } else {
-                    // Fallback: check if the watcher already discovered this
-                    // session's JSONL (accumulator has file_path from initial_scan)
-                    let fallback_path = mgr.accumulator_file_path(session_id).await;
-                    if let Some(ref fp) = fallback_path {
-                        mgr.process_jsonl_update(fp).await;
-                    }
+        if !session_exists && let Some(mgr) = ctx.live_manager {
+            if let Some(tp) = transcript_path {
+                mgr.process_jsonl_update(std::path::Path::new(tp)).await;
+            } else {
+                // Fallback: check if the watcher already discovered this
+                // session's JSONL (accumulator has file_path from initial_scan)
+                let fallback_path = mgr.accumulator_file_path(session_id).await;
+                if let Some(ref fp) = fallback_path {
+                    mgr.process_jsonl_update(fp).await;
                 }
             }
         }
@@ -228,10 +226,10 @@ impl SessionCoordinator {
             }
             // Common post-mutation bookkeeping
             let post = common_post_mutation(&mutation, pid, now);
-            if let Some(bind_pid) = post.bind_pid {
-                if session.hook.pid.is_none() {
-                    session.hook.pid = Some(bind_pid);
-                }
+            if let Some(bind_pid) = post.bind_pid
+                && session.hook.pid.is_none()
+            {
+                session.hook.pid = Some(bind_pid);
             }
             if let Some(activity_at) = post.update_activity_at {
                 session.hook.last_activity_at = activity_at;

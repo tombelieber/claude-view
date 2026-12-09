@@ -69,10 +69,10 @@ pub(super) fn reconstruct_team_from_jsonl(
 
             // Extract created_at from first line that belongs to our team
             if created_at == 0 && (line_team == team_name || is_team_create_line) {
-                if let Some(ts) = parsed.get("timestamp").and_then(|v| v.as_str()) {
-                    if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(ts) {
-                        created_at = dt.timestamp_millis();
-                    }
+                if let Some(ts) = parsed.get("timestamp").and_then(|v| v.as_str())
+                    && let Ok(dt) = ts.parse::<jiff::Timestamp>()
+                {
+                    created_at = dt.as_millisecond();
                 }
                 lead_session_id = r.session_id.clone();
             }
@@ -91,32 +91,33 @@ pub(super) fn reconstruct_team_from_jsonl(
                 let input = block.get("input");
 
                 // TeamCreate -> description
-                if tool_name == "TeamCreate" && is_team_create_line {
-                    if let Some(inp) = input {
-                        let inp_team = inp.get("team_name").and_then(|v| v.as_str()).unwrap_or("");
-                        if inp_team == team_name {
-                            description = inp
-                                .get("description")
-                                .and_then(|v| v.as_str())
-                                .unwrap_or("")
-                                .to_string();
-                            found_create = true;
-                        }
+                if tool_name == "TeamCreate"
+                    && is_team_create_line
+                    && let Some(inp) = input
+                {
+                    let inp_team = inp.get("team_name").and_then(|v| v.as_str()).unwrap_or("");
+                    if inp_team == team_name {
+                        description = inp
+                            .get("description")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("")
+                            .to_string();
+                        found_create = true;
                     }
                 }
 
                 // Agent/Task spawn with team_name -> team member
-                if tool_name == "Agent" || tool_name == "Task" {
-                    if let Some(inp) = input {
-                        extract_member_from_spawn(
-                            inp,
-                            &parsed,
-                            block,
-                            team_name,
-                            tool_name,
-                            &mut members,
-                        );
-                    }
+                if (tool_name == "Agent" || tool_name == "Task")
+                    && let Some(inp) = input
+                {
+                    extract_member_from_spawn(
+                        inp,
+                        &parsed,
+                        block,
+                        team_name,
+                        tool_name,
+                        &mut members,
+                    );
                 }
             }
         }
@@ -181,10 +182,10 @@ pub(super) fn reconstruct_team_and_inbox_from_jsonl(
             }
 
             if created_at == 0 && (line_team == team_name || is_team_create_line) {
-                if let Some(ts) = parsed.get("timestamp").and_then(|v| v.as_str()) {
-                    if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(ts) {
-                        created_at = dt.timestamp_millis();
-                    }
+                if let Some(ts) = parsed.get("timestamp").and_then(|v| v.as_str())
+                    && let Ok(dt) = ts.parse::<jiff::Timestamp>()
+                {
+                    created_at = dt.as_millisecond();
                 }
                 lead_session_id = r.session_id.clone();
             }
@@ -208,37 +209,39 @@ pub(super) fn reconstruct_team_and_inbox_from_jsonl(
                 let tool_name = block.get("name").and_then(|n| n.as_str()).unwrap_or("");
                 let input = block.get("input");
 
-                if tool_name == "TeamCreate" && is_team_create_line {
-                    if let Some(inp) = input {
-                        let inp_team = inp.get("team_name").and_then(|v| v.as_str()).unwrap_or("");
-                        if inp_team == team_name {
-                            description = inp
-                                .get("description")
-                                .and_then(|v| v.as_str())
-                                .unwrap_or("")
-                                .to_string();
-                            found_create = true;
-                        }
+                if tool_name == "TeamCreate"
+                    && is_team_create_line
+                    && let Some(inp) = input
+                {
+                    let inp_team = inp.get("team_name").and_then(|v| v.as_str()).unwrap_or("");
+                    if inp_team == team_name {
+                        description = inp
+                            .get("description")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("")
+                            .to_string();
+                        found_create = true;
                     }
                 }
 
-                if tool_name == "Agent" || tool_name == "Task" {
-                    if let Some(inp) = input {
-                        extract_member_from_spawn(
-                            inp,
-                            &parsed,
-                            block,
-                            team_name,
-                            tool_name,
-                            &mut members,
-                        );
-                    }
+                if (tool_name == "Agent" || tool_name == "Task")
+                    && let Some(inp) = input
+                {
+                    extract_member_from_spawn(
+                        inp,
+                        &parsed,
+                        block,
+                        team_name,
+                        tool_name,
+                        &mut members,
+                    );
                 }
 
-                if tool_name == "SendMessage" && send_msg_finder.find(line.as_bytes()).is_some() {
-                    if let Some(inp) = input {
-                        extract_inbox_message(inp, &timestamp, &mut messages);
-                    }
+                if tool_name == "SendMessage"
+                    && send_msg_finder.find(line.as_bytes()).is_some()
+                    && let Some(inp) = input
+                {
+                    extract_inbox_message(inp, &timestamp, &mut messages);
                 }
             }
         }

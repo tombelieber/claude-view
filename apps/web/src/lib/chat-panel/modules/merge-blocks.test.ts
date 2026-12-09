@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vitest'
 import type { ConversationBlock } from '@claude-view/shared/types/blocks'
+import { describe, expect, test } from 'vitest'
 import { mergeBlocks } from './merge-blocks'
 
 function userBlock(id: string, text: string): ConversationBlock {

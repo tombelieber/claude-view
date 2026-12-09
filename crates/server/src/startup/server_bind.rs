@@ -114,7 +114,7 @@ pub fn fire_startup_events(telemetry: Option<&TelemetryClient>, telemetry_config
     // opted-out builds have no client or a disabled one).
     let enabled = telemetry.map(|c| c.is_enabled()).unwrap_or(false);
     let mut config = read_telemetry_config(telemetry_config_path);
-    let today = chrono::Utc::now().format("%Y-%m-%d").to_string();
+    let today = jiff::Timestamp::now().strftime("%Y-%m-%d").to_string();
     let plan = plan_startup_telemetry(
         enabled,
         config.enabled,
@@ -144,7 +144,7 @@ pub fn fire_startup_events(telemetry: Option<&TelemetryClient>, telemetry_config
                     "install_source": install_source,
                     "version": version,
                     "platform": platform,
-                    "$set_once": { "installed_at": chrono::Utc::now().to_rfc3339() },
+                    "$set_once": { "installed_at": claude_view_types::timestamp::format_utc(jiff::Timestamp::now()) },
                 }),
             );
         }
@@ -170,13 +170,13 @@ pub fn fire_startup_events(telemetry: Option<&TelemetryClient>, telemetry_config
     }
     if plan.show_notice {
         print_privacy_notice();
-        config.notice_shown_at = Some(chrono::Utc::now().to_rfc3339());
+        config.notice_shown_at = Some(claude_view_types::timestamp::format_utc(
+            jiff::Timestamp::now(),
+        ));
         dirty = true;
     }
-    if dirty {
-        if let Err(e) = write_telemetry_config(telemetry_config_path, &config) {
-            tracing::warn!("failed to persist telemetry startup state: {e}");
-        }
+    if dirty && let Err(e) = write_telemetry_config(telemetry_config_path, &config) {
+        tracing::warn!("failed to persist telemetry startup state: {e}");
     }
 
     // Ping CF Worker for unified install tracking (fire-and-forget).

@@ -3,7 +3,6 @@
 // Extracted from `upsert.rs` in Phase 7.h.3 to stay under the 600-line
 // per-file hard stop (Decompose, Don't Monolith).
 
-use chrono::Utc;
 use claude_view_session_parser::{PARSER_VERSION, STATS_VERSION};
 
 use crate::indexer_parallel::ParsedSession;
@@ -164,7 +163,7 @@ pub async fn execute_upsert_session_stats_from_parsed<'e, E>(
 where
     E: sqlx::Executor<'e, Database = sqlx::Sqlite>,
 {
-    let indexed_at = Utc::now().timestamp();
+    let indexed_at = jiff::Timestamp::now().as_second();
 
     // Which Claude config dir this session was written by. Derived from the
     // path structure alone (no syscalls) so it stays correct regardless of

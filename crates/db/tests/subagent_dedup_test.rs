@@ -130,7 +130,7 @@ fn subagent_tokens_merged_into_parent() {
 #[tokio::test]
 async fn valid_sessions_view_excludes_sidechains() {
     let db = claude_view_db::Database::new_in_memory().await.unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
 
     // Insert a primary session
     sqlx::query(
@@ -216,7 +216,7 @@ async fn valid_sessions_view_excludes_sidechains() {
 #[tokio::test]
 async fn archived_sessions_excluded_from_valid_sessions() {
     let db = claude_view_db::Database::new_in_memory().await.unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
 
     // Insert active session
     sqlx::query(

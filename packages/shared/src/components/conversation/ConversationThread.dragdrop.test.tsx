@@ -1,3 +1,4 @@
+import { act, render } from '@testing-library/react'
 /**
  * Regression tests for dockview drag-drop scroll preservation.
  *
@@ -7,7 +8,6 @@
  * → scrollToBottomSignal prop → scroll restoration + startReached guard.
  */
 import React from 'react'
-import { act, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ConversationBlock } from '../../types/blocks'
 import type { BlockRenderers } from './types'

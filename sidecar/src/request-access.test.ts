@@ -25,13 +25,16 @@ vi.mock('./ws-handler.js', () => ({
 describe('sidecar local request boundary', () => {
   let sidecar: typeof import('./index.js')
   let port: number
-  const signalListeners = new Map<NodeJS.Signals, NodeJS.SignalsListener[]>()
+  const watchedSignals = ['SIGINT', 'SIGTERM'] as const
+  type WatchedSignal = (typeof watchedSignals)[number]
+  type SignalListeners = ReturnType<typeof process.listeners<WatchedSignal>>
+  const signalListeners = new Map<WatchedSignal, SignalListeners>()
 
   beforeAll(async () => {
     const originalPort = process.env.SIDECAR_PORT
     const originalClaudeCode = process.env.CLAUDECODE
     const previousListeners = new Map(
-      (['SIGINT', 'SIGTERM'] as const).map((signal) => [signal, process.listeners(signal)]),
+      watchedSignals.map((signal) => [signal, process.listeners(signal)]),
     )
     process.env.SIDECAR_PORT = '0'
     try {
@@ -171,9 +174,9 @@ describe('sidecar local request boundary', () => {
     beforeAll(async () => {
       const webRoot = fileURLToPath(new URL('../../apps/web/', import.meta.url))
       const webRequire = createRequire(new URL('../../apps/web/package.json', import.meta.url))
-      // Resolve from the web workspace, not the sidecar's transitive Vite 6.
+      // Resolve from the web workspace, not a transitive Vite installation.
       const vite = await import(pathToFileURL(webRequire.resolve('vite')).href)
-      expect(vite.version).toMatch(/^7\./)
+      expect(vite.version).toMatch(/^8\./)
       const loaded = await vite.loadConfigFromFile(
         { command: 'serve', mode: 'test' },
         join(webRoot, 'vite.config.ts'),
@@ -184,7 +187,7 @@ describe('sidecar local request boundary', () => {
         throw new Error('Web chat proxy is not configured')
       }
       cacheDir = await mkdtemp(join(tmpdir(), 'claude-view-vite-proxy-'))
-      devServer = await vite.createServer({
+      const server: import('vite').ViteDevServer = await vite.createServer({
         ...loaded.config,
         configFile: false,
         root: webRoot,
@@ -199,8 +202,13 @@ describe('sidecar local request boundary', () => {
           },
         },
       })
-      await devServer?.listen()
-      proxyPort = (devServer?.httpServer?.address() as AddressInfo).port
+      devServer = server
+      await server.listen()
+      const address = server.httpServer?.address()
+      if (!address || typeof address === 'string') {
+        throw new Error('Web Vite proxy did not bind to a TCP port')
+      }
+      proxyPort = address.port
     })
 
     afterAll(async () => {

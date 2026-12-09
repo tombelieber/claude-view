@@ -1,4 +1,4 @@
-import { bench, describe } from 'vitest'
+import { describe, test } from 'vitest'
 import type { SessionFilters } from '../hooks/use-session-filters'
 import { DEFAULT_FILTERS } from '../hooks/use-session-filters'
 import type { SessionInfo } from '../types/generated/SessionInfo'
@@ -108,23 +108,33 @@ describe('filterSessions performance', () => {
     highReedit: true,
   }
 
-  bench('filter 500 sessions — no filters', () => {
-    filterSessions(sessions500, noFilters)
+  test('filter 500 sessions — no filters', async ({ bench }) => {
+    await bench('filter 500 sessions — no filters', () => {
+      filterSessions(sessions500, noFilters)
+    }).run()
   })
 
-  bench('filter 500 sessions — branch filter', () => {
-    filterSessions(sessions500, branchFilter)
+  test('filter 500 sessions — branch filter', async ({ bench }) => {
+    await bench('filter 500 sessions — branch filter', () => {
+      filterSessions(sessions500, branchFilter)
+    }).run()
   })
 
-  bench('filter 500 sessions — all filters active', () => {
-    filterSessions(sessions500, heavyFilter)
+  test('filter 500 sessions — all filters active', async ({ bench }) => {
+    await bench('filter 500 sessions — all filters active', () => {
+      filterSessions(sessions500, heavyFilter)
+    }).run()
   })
 
-  bench('filter 1000 sessions — no filters', () => {
-    filterSessions(sessions1000, noFilters)
+  test('filter 1000 sessions — no filters', async ({ bench }) => {
+    await bench('filter 1000 sessions — no filters', () => {
+      filterSessions(sessions1000, noFilters)
+    }).run()
   })
 
-  bench('filter 1000 sessions — all filters active', () => {
-    filterSessions(sessions1000, heavyFilter)
+  test('filter 1000 sessions — all filters active', async ({ bench }) => {
+    await bench('filter 1000 sessions — all filters active', () => {
+      filterSessions(sessions1000, heavyFilter)
+    }).run()
   })
 })

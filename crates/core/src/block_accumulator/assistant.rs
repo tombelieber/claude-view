@@ -93,20 +93,20 @@ impl AssistantBlockBuilder {
     ) -> Option<&ToolExecution> {
         // Iterate in reverse — most recent tool_use is most likely match
         for segment in self.segments.iter_mut().rev() {
-            if let AssistantSegment::Tool { execution } = segment {
-                if execution.tool_use_id == tool_use_id {
-                    execution.result = Some(ToolResult {
-                        output: output.to_string(),
-                        is_error,
-                        is_replay: false,
-                    });
-                    execution.status = if is_error {
-                        ToolStatus::Error
-                    } else {
-                        ToolStatus::Complete
-                    };
-                    return Some(execution);
-                }
+            if let AssistantSegment::Tool { execution } = segment
+                && execution.tool_use_id == tool_use_id
+            {
+                execution.result = Some(ToolResult {
+                    output: output.to_string(),
+                    is_error,
+                    is_replay: false,
+                });
+                execution.status = if is_error {
+                    ToolStatus::Error
+                } else {
+                    ToolStatus::Complete
+                };
+                return Some(execution);
             }
         }
         None

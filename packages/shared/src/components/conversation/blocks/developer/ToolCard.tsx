@@ -8,8 +8,8 @@ import { CopyButton } from '../shared/CopyButton'
 import { StatusBadge } from '../shared/StatusBadge'
 import { ContentRenderer } from './ContentRenderer'
 import { DurationBadge } from './DurationBadge'
-import { SimpleJsonView } from './SimpleJsonView'
 import { useJsonMode } from './json-mode-context'
+import { SimpleJsonView } from './SimpleJsonView'
 
 // ── Status dot (ActionLog pattern) ──────────────────────────────────────────
 

@@ -177,14 +177,13 @@ fn register_at(settings_path: &Path, wrapper_path: &Path, port: u16) {
         .get("statusLine")
         .and_then(|s| s.get("command"))
         .and_then(|c| c.as_str())
+        && is_our_command(cmd)
     {
-        if is_our_command(cmd) {
-            tracing::debug!(
-                path = %settings_path.display(),
-                "statusline_injector: wrapper already injected, skipping"
-            );
-            return;
-        }
+        tracing::debug!(
+            path = %settings_path.display(),
+            "statusline_injector: wrapper already injected, skipping"
+        );
+        return;
     }
 
     // Capture the user's existing statusLine command (if any)
@@ -205,10 +204,10 @@ fn register_at(settings_path: &Path, wrapper_path: &Path, port: u16) {
     // Write the wrapper script
     let script_content = build_wrapper_script(port, original_command.as_deref());
 
-    if let Some(parent) = wrapper_path.parent() {
-        if let Err(e) = std::fs::create_dir_all(parent) {
-            tracing::warn!(error = %e, path = %parent.display(), "statusline_injector: failed to create wrapper directory");
-        }
+    if let Some(parent) = wrapper_path.parent()
+        && let Err(e) = std::fs::create_dir_all(parent)
+    {
+        tracing::warn!(error = %e, path = %parent.display(), "statusline_injector: failed to create wrapper directory");
     }
 
     if let Err(e) = std::fs::write(wrapper_path, &script_content) {
@@ -260,10 +259,11 @@ pub fn cleanup() {
     // Older versions wrote a single shared wrapper regardless of config dir.
     // Remove it if nothing points at it any more, so an upgrade does not leave
     // a stray script behind.
-    if let Some(legacy) = wrapper_script_path() {
-        if legacy.exists() && !any_settings_reference(&legacy) {
-            let _ = std::fs::remove_file(&legacy);
-        }
+    if let Some(legacy) = wrapper_script_path()
+        && legacy.exists()
+        && !any_settings_reference(&legacy)
+    {
+        let _ = std::fs::remove_file(&legacy);
     }
 }
 
@@ -338,13 +338,13 @@ fn cleanup_at(settings_path: &Path, wrapper_path: &Path) {
     }
 
     let tmp_path = settings_path.with_extension("json.tmp");
-    if let Ok(serialized) = serde_json::to_string_pretty(&settings) {
-        if std::fs::write(&tmp_path, &serialized).is_ok() {
-            if let Err(e) = std::fs::rename(&tmp_path, settings_path) {
-                tracing::error!(error = %e, path = %settings_path.display(), "statusline_injector: failed to restore settings.json");
-            } else {
-                tracing::info!(path = %settings_path.display(), "Restored original statusLine on shutdown");
-            }
+    if let Ok(serialized) = serde_json::to_string_pretty(&settings)
+        && std::fs::write(&tmp_path, &serialized).is_ok()
+    {
+        if let Err(e) = std::fs::rename(&tmp_path, settings_path) {
+            tracing::error!(error = %e, path = %settings_path.display(), "statusline_injector: failed to restore settings.json");
+        } else {
+            tracing::info!(path = %settings_path.display(), "Restored original statusLine on shutdown");
         }
     }
 

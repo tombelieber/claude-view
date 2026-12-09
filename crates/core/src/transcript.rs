@@ -86,15 +86,14 @@ pub fn parse_teammate_messages(input: &str) -> Vec<TeammateMessageParsed> {
 
 /// Classify body as Protocol (JSON with known `type`) or Message (markdown).
 fn classify_content(body: &str) -> TeammateContent {
-    if let Ok(json) = serde_json::from_str::<serde_json::Value>(body) {
-        if let Some(msg_type) = json.get("type").and_then(|t| t.as_str()) {
-            if PROTOCOL_TYPES.contains(&msg_type) {
-                return TeammateContent::Protocol {
-                    msg_type: msg_type.to_string(),
-                    raw: body.to_string(),
-                };
-            }
-        }
+    if let Ok(json) = serde_json::from_str::<serde_json::Value>(body)
+        && let Some(msg_type) = json.get("type").and_then(|t| t.as_str())
+        && PROTOCOL_TYPES.contains(&msg_type)
+    {
+        return TeammateContent::Protocol {
+            msg_type: msg_type.to_string(),
+            raw: body.to_string(),
+        };
     }
     TeammateContent::Message(body.to_string())
 }

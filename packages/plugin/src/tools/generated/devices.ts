@@ -29,15 +29,12 @@ export const devicesGeneratedTools: ToolDef[] = [
     name: 'devices_delete_device_handler',
     description: 'Delete Device Handler',
     inputSchema: z.object({
-      device_id: z.string(),
-    }),
+    device_id: z.string(),
+  }),
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     handler: async (client, args) => {
-      const result = await client.request(
-        'DELETE',
-        `/api/devices/${encodeURIComponent(String(args.device_id))}`,
-      )
+      const result = await client.request('DELETE', `/api/devices/${encodeURIComponent(String(args.device_id))}`)
       return JSON.stringify(result, null, 2)
     },
-  },
+  }
 ]

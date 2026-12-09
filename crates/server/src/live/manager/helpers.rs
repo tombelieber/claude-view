@@ -76,13 +76,14 @@ pub(super) fn seconds_since_modified_from_timestamp(last_activity_at: i64) -> u6
 
 /// Parse an ISO 8601 timestamp string to a Unix epoch second.
 pub(super) fn parse_timestamp_to_unix(ts: &str) -> Option<i64> {
-    chrono::DateTime::parse_from_rfc3339(ts)
+    ts.parse::<jiff::Timestamp>()
         .ok()
-        .map(|dt| dt.timestamp())
+        .map(|dt| dt.as_second())
         .or_else(|| {
-            chrono::NaiveDateTime::parse_from_str(ts, "%Y-%m-%dT%H:%M:%S")
+            jiff::civil::DateTime::strptime("%Y-%m-%dT%H:%M:%S", ts)
                 .ok()
-                .map(|ndt| ndt.and_utc().timestamp())
+                .and_then(|ndt| jiff::tz::TimeZone::UTC.to_timestamp(ndt).ok())
+                .map(jiff::Timestamp::as_second)
         })
 }
 

@@ -180,7 +180,10 @@ pub fn dominant_phase(labels: &[PhaseLabel]) -> Option<SessionPhase> {
         counts[idx] += 1;
     }
     // Exclude Working from dominant calculation
-    let (max_idx, &max_count) = counts[..6].iter().enumerate().max_by_key(|(_, &c)| c)?;
+    let (max_idx, &max_count) = counts[..6]
+        .iter()
+        .enumerate()
+        .max_by_key(|(_, count)| *count)?;
     if max_count == 0 {
         return None;
     }

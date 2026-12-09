@@ -19,16 +19,14 @@ export const webhooksGeneratedTools: ToolDef[] = [
     name: 'webhooks_create_webhook',
     description: 'create a new webhook (returns signing secret once).',
     inputSchema: z.object({
-      events: z.array(z.unknown()),
-      format: z.string(),
-      name: z.string(),
-      url: z.string(),
-    }),
+    events: z.array(z.unknown()),
+    format: z.string(),
+    name: z.string(),
+    url: z.string(),
+  }),
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     handler: async (client, args) => {
-      const result = await client.request('POST', '/api/webhooks', {
-        body: { events: args.events, format: args.format, name: args.name, url: args.url },
-      })
+      const result = await client.request('POST', '/api/webhooks', { body: { events: args.events, format: args.format, name: args.name, url: args.url } })
       return JSON.stringify(result, null, 2)
     },
   },
@@ -36,14 +34,11 @@ export const webhooksGeneratedTools: ToolDef[] = [
     name: 'webhooks_get_webhook',
     description: 'get a single webhook by ID.',
     inputSchema: z.object({
-      id: z.string(),
-    }),
+    id: z.string(),
+  }),
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     handler: async (client, args) => {
-      const result = await client.request(
-        'GET',
-        `/api/webhooks/${encodeURIComponent(String(args.id))}`,
-      )
+      const result = await client.request('GET', `/api/webhooks/${encodeURIComponent(String(args.id))}`)
       return JSON.stringify(result, null, 2)
     },
   },
@@ -51,28 +46,16 @@ export const webhooksGeneratedTools: ToolDef[] = [
     name: 'webhooks_update_webhook',
     description: 'update an existing webhook (partial update).',
     inputSchema: z.object({
-      id: z.string(),
-      enabled: z.boolean().optional(),
-      events: z.array(z.unknown()).optional(),
-      format: z.string().optional(),
-      name: z.string().optional(),
-      url: z.string().optional(),
-    }),
+    id: z.string(),
+    enabled: z.boolean().optional(),
+    events: z.array(z.unknown()).optional(),
+    format: z.string().optional(),
+    name: z.string().optional(),
+    url: z.string().optional(),
+  }),
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     handler: async (client, args) => {
-      const result = await client.request(
-        'PUT',
-        `/api/webhooks/${encodeURIComponent(String(args.id))}`,
-        {
-          body: {
-            enabled: args.enabled,
-            events: args.events,
-            format: args.format,
-            name: args.name,
-            url: args.url,
-          },
-        },
-      )
+      const result = await client.request('PUT', `/api/webhooks/${encodeURIComponent(String(args.id))}`, { body: { enabled: args.enabled, events: args.events, format: args.format, name: args.name, url: args.url } })
       return JSON.stringify(result, null, 2)
     },
   },
@@ -80,14 +63,11 @@ export const webhooksGeneratedTools: ToolDef[] = [
     name: 'webhooks_delete_webhook',
     description: 'remove a webhook from config and secrets.',
     inputSchema: z.object({
-      id: z.string(),
-    }),
+    id: z.string(),
+  }),
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     handler: async (client, args) => {
-      const result = await client.request(
-        'DELETE',
-        `/api/webhooks/${encodeURIComponent(String(args.id))}`,
-      )
+      const result = await client.request('DELETE', `/api/webhooks/${encodeURIComponent(String(args.id))}`)
       return JSON.stringify(result, null, 2)
     },
   },
@@ -95,15 +75,12 @@ export const webhooksGeneratedTools: ToolDef[] = [
     name: 'webhooks_test_send',
     description: 'send a synthetic test payload.',
     inputSchema: z.object({
-      id: z.string(),
-    }),
+    id: z.string(),
+  }),
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     handler: async (client, args) => {
-      const result = await client.request(
-        'POST',
-        `/api/webhooks/${encodeURIComponent(String(args.id))}/test`,
-      )
+      const result = await client.request('POST', `/api/webhooks/${encodeURIComponent(String(args.id))}/test`)
       return JSON.stringify(result, null, 2)
     },
-  },
+  }
 ]

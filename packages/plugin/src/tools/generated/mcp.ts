@@ -14,5 +14,5 @@ export const mcpGeneratedTools: ToolDef[] = [
       const result = await client.request('GET', '/api/mcp-servers')
       return JSON.stringify(result, null, 2)
     },
-  },
+  }
 ]

@@ -10,7 +10,11 @@ const MockCompactCodeBlock = ({
   code,
   language,
   blockId,
-}: { code: string; language: string; blockId?: string }) => (
+}: {
+  code: string
+  language: string
+  blockId?: string
+}) => (
   <pre data-testid="compact-code-block" data-language={language} data-block-id={blockId}>
     {code}
   </pre>

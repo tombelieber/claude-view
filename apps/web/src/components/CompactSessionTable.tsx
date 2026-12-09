@@ -2,10 +2,10 @@ import * as ContextMenu from '@radix-ui/react-context-menu'
 import { useQuery } from '@tanstack/react-query'
 import {
   type ColumnDef,
-  type SortingState,
   createColumnHelper,
   flexRender,
   getCoreRowModel,
+  type SortingState,
   useReactTable,
 } from '@tanstack/react-table'
 import {

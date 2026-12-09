@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { decodeBase64 } from 'tweetnacl-util'
-import { type PhoneKeys, decryptFromDevice, loadPhoneKeys, signAuthChallenge } from '../crypto/nacl'
+import { decryptFromDevice, loadPhoneKeys, type PhoneKeys, signAuthChallenge } from '../crypto/nacl'
 import type { KeyStorage } from '../crypto/storage'
 import type { LiveSession } from '../types/generated'
 

@@ -1,12 +1,3 @@
-/**
- * Gallery — THE single source of truth for all conversation UI.
- * Renders ALL 7 block types x ALL variants in one scrollable view.
- *
- * Display modes:
- *   1. Chat       — clean bubble UI for end users
- *   2. Developer  — rich detail cards (use { } toggle for JSON mode)
- */
-import type { ConversationBlock } from '../../types/blocks'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { withChatContext } from '../../stories/decorators'
 import {
@@ -25,9 +16,18 @@ import {
   devTurnBoundaryBlocks,
   devUserBlocks,
 } from '../../stories/fixtures-developer'
-import { ConversationThread } from './ConversationThread'
+/**
+ * Gallery — THE single source of truth for all conversation UI.
+ * Renders ALL 7 block types x ALL variants in one scrollable view.
+ *
+ * Display modes:
+ *   1. Chat       — clean bubble UI for end users
+ *   2. Developer  — rich detail cards (use { } toggle for JSON mode)
+ */
+import type { ConversationBlock } from '../../types/blocks'
 import { chatRegistry } from './blocks/chat/registry'
 import { developerRegistry } from './blocks/developer/registry'
+import { ConversationThread } from './ConversationThread'
 import type { BlockRenderers } from './types'
 
 // ── Every single variant, grouped by block type ─────────────────────────────

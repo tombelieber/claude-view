@@ -1,5 +1,5 @@
-import type { LastPrompt } from '../../../../../types/sidecar-protocol'
 import { MessageSquare } from 'lucide-react'
+import type { LastPrompt } from '../../../../../types/sidecar-protocol'
 
 interface Props {
   data: LastPrompt

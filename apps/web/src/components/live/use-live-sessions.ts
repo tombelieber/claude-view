@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
-import { useLiveSessionStore } from '../../store/live-session-store'
-import { sseUrl } from '../../lib/sse-url'
 import type { LiveSession } from '@claude-view/shared/types/generated'
+import { useEffect } from 'react'
+import { sseUrl } from '../../lib/sse-url'
 import type { LiveSummary } from '../../store/live-session-store'
+import { useLiveSessionStore } from '../../store/live-session-store'
 
 // ---------------------------------------------------------------------------
 // SSE Event Batcher
@@ -146,11 +146,11 @@ export type { LiveSession } from '@claude-view/shared/types/generated'
 export type { LiveSummary } from '../../store/live-session-store'
 export {
   useActiveSessions,
-  useRecentlyClosed,
-  useLiveSummary,
   useIsLiveConnected,
   useIsLiveInitialized,
   useLiveSessionStore,
+  useLiveSummary,
+  useRecentlyClosed,
 } from '../../store/live-session-store'
 
 export function sessionTotalCost(

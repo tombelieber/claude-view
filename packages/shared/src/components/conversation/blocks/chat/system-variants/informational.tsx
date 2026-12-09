@@ -1,5 +1,5 @@
-import type { Informational } from '../../../../../types/sidecar-protocol'
 import { Info } from 'lucide-react'
+import type { Informational } from '../../../../../types/sidecar-protocol'
 
 interface Props {
   data: Informational

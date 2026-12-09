@@ -54,7 +54,7 @@ impl OracleSnapshot {
         if self.last_updated_at == 0 {
             return true; // Never updated
         }
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         (now - self.last_updated_at) > 10
     }
 
@@ -63,7 +63,7 @@ impl OracleSnapshot {
         if self.last_updated_at == 0 {
             return -1; // Never updated
         }
-        chrono::Utc::now().timestamp() - self.last_updated_at
+        jiff::Timestamp::now().as_second() - self.last_updated_at
     }
 }
 
@@ -139,7 +139,7 @@ pub fn start_oracle(
 ) -> OracleReceiver {
     let initial = Arc::new(OracleSnapshot {
         resource: ResourceData {
-            timestamp: chrono::Utc::now().timestamp(),
+            timestamp: jiff::Timestamp::now().as_second(),
             cpu_percent: 0.0,
             memory_used_bytes: 0,
             memory_total_bytes: 0,
@@ -332,7 +332,7 @@ fn collect_oracle_snapshot(
 
     OracleSnapshot {
         resource: ResourceData {
-            timestamp: chrono::Utc::now().timestamp(),
+            timestamp: jiff::Timestamp::now().as_second(),
             cpu_percent,
             memory_used_bytes: sys.used_memory(),
             memory_total_bytes: sys.total_memory(),
@@ -345,7 +345,7 @@ fn collect_oracle_snapshot(
         component_snapshot: None, // Filled in by oracle loop after spawn_blocking
         scanned_at: Instant::now(),
         tick,
-        last_updated_at: chrono::Utc::now().timestamp(),
+        last_updated_at: jiff::Timestamp::now().as_second(),
     }
 }
 
@@ -414,7 +414,7 @@ mod tests {
     /// L4: Verify oracle health check passes for fresh snapshots.
     #[test]
     fn test_oracle_snapshot_not_stale_when_fresh() {
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         let snapshot = OracleSnapshot {
             resource: ResourceData {
                 timestamp: now,
@@ -517,7 +517,7 @@ mod tests {
         );
 
         let data = ResourceData {
-            timestamp: chrono::Utc::now().timestamp(),
+            timestamp: jiff::Timestamp::now().as_second(),
             cpu_percent: 55.0,
             memory_used_bytes: 4 * 1024 * 1024 * 1024,
             memory_total_bytes: 16 * 1024 * 1024 * 1024,

@@ -14,10 +14,10 @@
 //! ## Timestamp normalisation
 //!
 //! - `sessions.archived_at` / `classified_at`: RFC3339 string written
-//!   with `Utc::now().to_rfc3339()` by PR 5.2 archivers / classifiers.
+//!   with `claude_view_types::timestamp::format_utc(jiff::Timestamp::now())` by PR 5.2 archivers / classifiers.
 //! - `session_flags.archived_at` / `classified_at` / `dismissed_at`:
 //!   unix ms written by the fold task from `session_action_log.at`
-//!   (which is `Utc::now().timestamp_millis()`).
+//!   (which is `jiff::Timestamp::now().as_millisecond()`).
 //! - These come from *two separate* `Utc::now()` calls inside the same
 //!   TX, so they can differ by sub-millisecond. Parity compares with a
 //!   ≤1s tolerance — a drift > 1 s is a real bug, not clock jitter.

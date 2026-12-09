@@ -1,6 +1,6 @@
+import type { SerializedDockview } from 'dockview-react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { SerializedDockview } from 'dockview-react'
 
 // ---------------------------------------------------------------------------
 // Legacy migration: move scattered localStorage keys into the unified store.

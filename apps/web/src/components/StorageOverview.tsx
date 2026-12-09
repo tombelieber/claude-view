@@ -1,3 +1,4 @@
+import { chartFontSize } from '@claude-view/design-tokens'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   AlertCircle,
@@ -12,7 +13,6 @@ import {
   RefreshCw,
   Trash2,
 } from 'lucide-react'
-import { chartFontSize } from '@claude-view/design-tokens'
 import { useCallback, useEffect, useState } from 'react'
 import { Cell, Pie, PieChart, ResponsiveContainer, Sector } from 'recharts'
 import { toast } from 'sonner'

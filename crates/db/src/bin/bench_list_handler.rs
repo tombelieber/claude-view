@@ -83,7 +83,7 @@ fn list_projects(idx: &SessionCatalog) -> Vec<ProjectSummary> {
             session_count,
         })
         .collect();
-    out.sort_unstable_by(|a, b| b.session_count.cmp(&a.session_count));
+    out.sort_unstable_by_key(|row| std::cmp::Reverse(row.session_count));
     out
 }
 

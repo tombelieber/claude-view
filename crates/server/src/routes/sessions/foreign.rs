@@ -143,21 +143,21 @@ pub fn list_foreign(
     let mut out = Vec::new();
     for row in state.foreign_catalog.rows() {
         let provider_id = row.provider.as_str();
-        if let Some(filter) = providers_filter {
-            if !filter.iter().any(|p| p == provider_id) {
-                continue;
-            }
+        if let Some(filter) = providers_filter
+            && !filter.iter().any(|p| p == provider_id)
+        {
+            continue;
         }
         // Cheap stat-level time gate before parsing.
-        if let Some(after) = query.time_after {
-            if (row.mtime as i64) < after {
-                continue;
-            }
+        if let Some(after) = query.time_after
+            && (row.mtime as i64) < after
+        {
+            continue;
         }
-        if let Some(before) = query.time_before {
-            if (row.mtime as i64) > before {
-                continue;
-            }
+        if let Some(before) = query.time_before
+            && (row.mtime as i64) > before
+        {
+            continue;
         }
         let Some(meta) = state.foreign_catalog.meta_for(&row) else {
             continue;

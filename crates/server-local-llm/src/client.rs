@@ -288,14 +288,12 @@ impl LlmClient {
 }
 
 pub fn parse_classify_response(content: &str) -> Option<(SessionPhase, Option<String>)> {
-    let json_str = if let Some(start) = content.find('{') {
-        if let Some(end) = content.rfind('}') {
+    let json_str = {
+        let start = content.find('{')?;
+        {
+            let end = content.rfind('}')?;
             &content[start..=end]
-        } else {
-            return None;
         }
-    } else {
-        return None;
     };
 
     let parsed: serde_json::Value = serde_json::from_str(json_str).ok()?;

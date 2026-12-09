@@ -50,7 +50,7 @@ pub async fn full_rebuild_from_session_stats(
 ) -> Result<RebuildSummary, StageCError> {
     for table in ROLLUP_TABLES {
         let sql = format!("DELETE FROM {table}");
-        sqlx::query(&sql).execute(pool).await?;
+        sqlx::query(sqlx::AssertSqlSafe(sql)).execute(pool).await?;
     }
 
     // `session_stats.first_message_at` / `last_message_at` are INTEGER
@@ -74,8 +74,8 @@ pub async fn full_rebuild_from_session_stats(
     .await?;
 
     fn unix_to_iso(ts: Option<i64>) -> Option<String> {
-        ts.and_then(|t| chrono::DateTime::from_timestamp(t, 0))
-            .map(|dt| dt.to_rfc3339())
+        ts.and_then(|t| jiff::Timestamp::from_second(t).ok())
+            .map(claude_view_types::timestamp::format_utc)
     }
 
     let mut summary = RebuildSummary {
@@ -184,7 +184,7 @@ mod tests {
         .await
         .unwrap();
         for sql in stats_core::migrations::STATEMENTS {
-            sqlx::raw_sql(sql).execute(&pool).await.unwrap();
+            sqlx::raw_sql(*sql).execute(&pool).await.unwrap();
         }
         pool
     }
@@ -206,10 +206,11 @@ mod tests {
 
         // Every rollup table empty.
         for table in ROLLUP_TABLES {
-            let (cnt,): (i64,) = sqlx::query_as(&format!("SELECT COUNT(*) FROM {table}"))
-                .fetch_one(&pool)
-                .await
-                .unwrap();
+            let (cnt,): (i64,) =
+                sqlx::query_as(sqlx::AssertSqlSafe(format!("SELECT COUNT(*) FROM {table}")))
+                    .fetch_one(&pool)
+                    .await
+                    .unwrap();
             assert_eq!(cnt, 0, "rollup table `{table}` should be empty");
         }
     }
@@ -220,15 +221,14 @@ mod tests {
 
         // Seed one session_stats row. Timestamps are unix seconds
         // (INTEGER), matching the production schema from migration 64.
-        use chrono::{NaiveDate, TimeZone, Utc};
-        let first_ts = Utc
-            .with_ymd_and_hms(2026, 4, 19, 10, 0, 0)
+        let first_ts = jiff::tz::TimeZone::UTC
+            .to_timestamp(jiff::civil::datetime(2026, 4, 19, 10, 0, 0, 0))
             .unwrap()
-            .timestamp();
-        let last_ts = Utc
-            .with_ymd_and_hms(2026, 4, 19, 14, 30, 0)
+            .as_second();
+        let last_ts = jiff::tz::TimeZone::UTC
+            .to_timestamp(jiff::civil::datetime(2026, 4, 19, 14, 30, 0, 0))
             .unwrap()
-            .timestamp();
+            .as_second();
         sqlx::query(
             r"INSERT INTO session_stats (
                 session_id, source_content_hash, source_size,
@@ -254,12 +254,11 @@ mod tests {
         .execute(&pool)
         .await
         .unwrap();
-        let midnight_unix_for_query = NaiveDate::from_ymd_opt(2026, 4, 19)
+        let midnight_unix_for_query = jiff::civil::datetime(2026, 4, 19, 0, 0, 0, 0)
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC)
             .unwrap()
-            .and_hms_opt(0, 0, 0)
-            .unwrap()
-            .and_utc()
-            .timestamp();
+            .timestamp()
+            .as_second();
         let _ = midnight_unix_for_query; // used below via inline recompute
 
         let summary = full_rebuild_from_session_stats(&pool).await.unwrap();
@@ -268,13 +267,11 @@ mod tests {
 
         // Daily global should have one row for 2026-04-19 midnight UTC.
         let midnight_unix = {
-            use chrono::NaiveDate;
-            NaiveDate::from_ymd_opt(2026, 4, 19)
+            jiff::civil::datetime(2026, 4, 19, 0, 0, 0, 0)
+                .to_zoned_datetime(jiff::tz::TimeZone::UTC)
                 .unwrap()
-                .and_hms_opt(0, 0, 0)
-                .unwrap()
-                .and_utc()
                 .timestamp()
+                .as_second()
         };
         let rows = select_range_daily_global_stats(&pool, midnight_unix, midnight_unix + 1)
             .await
@@ -295,11 +292,10 @@ mod tests {
     #[tokio::test]
     async fn rebuild_is_idempotent() {
         let pool = setup_pool_with_rollups().await;
-        use chrono::{TimeZone, Utc};
-        let apr19_14_unix = Utc
-            .with_ymd_and_hms(2026, 4, 19, 14, 0, 0)
+        let apr19_14_unix = jiff::tz::TimeZone::UTC
+            .to_timestamp(jiff::civil::datetime(2026, 4, 19, 14, 0, 0, 0))
             .unwrap()
-            .timestamp();
+            .as_second();
         sqlx::query(
             "INSERT INTO session_stats (
                 session_id, source_content_hash, source_size,

@@ -270,7 +270,7 @@ async fn test_start_classification_dry_run_returns_scope_only_and_creates_no_job
     use axum::http::{Request, StatusCode};
 
     let db = Database::new_in_memory().await.unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let session = make_unclassified_session("sess-dry-run", now);
     db.insert_session(&session, "project-a", "Project A")
         .await

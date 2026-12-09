@@ -1,7 +1,7 @@
 import { AlertCircle, FileCode2, Sparkles } from 'lucide-react'
 import {
-  type TimeRangeParams,
   formatTokens,
+  type TimeRangeParams,
   useAIGenerationStats,
 } from '../hooks/use-ai-generation'
 import { useIsMobile } from '../hooks/use-media-query'

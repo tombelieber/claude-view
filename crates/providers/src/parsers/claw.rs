@@ -117,15 +117,15 @@ impl Provider for ClawProvider {
             if entry.get("type").and_then(Value::as_str) != Some("session") {
                 continue;
             }
-            if session_id.is_empty() {
-                if let Some(id) = entry.get("id").and_then(Value::as_str) {
-                    session_id = id.to_string();
-                }
+            if session_id.is_empty()
+                && let Some(id) = entry.get("id").and_then(Value::as_str)
+            {
+                session_id = id.to_string();
             }
-            if cwd.is_empty() {
-                if let Some(c) = entry.get("cwd").and_then(Value::as_str) {
-                    cwd = c.to_string();
-                }
+            if cwd.is_empty()
+                && let Some(c) = entry.get("cwd").and_then(Value::as_str)
+            {
+                cwd = c.to_string();
             }
             if !session_id.is_empty() && !cwd.is_empty() {
                 break;
@@ -225,10 +225,10 @@ fn handle_user(
             for block in items {
                 match block.get("type").and_then(Value::as_str) {
                     Some("text") => {
-                        if let Some(t) = block.get("text").and_then(Value::as_str) {
-                            if !t.trim().is_empty() {
-                                text_parts.push(t);
-                            }
+                        if let Some(t) = block.get("text").and_then(Value::as_str)
+                            && !t.trim().is_empty()
+                        {
+                            text_parts.push(t);
                         }
                     }
                     Some("tool_result") => {
@@ -283,17 +283,17 @@ fn handle_assistant(
             for block in items {
                 match block.get("type").and_then(Value::as_str) {
                     Some("text") => {
-                        if let Some(t) = block.get("text").and_then(Value::as_str) {
-                            if !t.trim().is_empty() {
-                                segments.push(blocks::text_segment(t.to_string()));
-                            }
+                        if let Some(t) = block.get("text").and_then(Value::as_str)
+                            && !t.trim().is_empty()
+                        {
+                            segments.push(blocks::text_segment(t.to_string()));
                         }
                     }
                     Some("thinking") => {
-                        if let Some(t) = block.get("thinking").and_then(Value::as_str) {
-                            if !t.trim().is_empty() {
-                                thinking_parts.push(t);
-                            }
+                        if let Some(t) = block.get("thinking").and_then(Value::as_str)
+                            && !t.trim().is_empty()
+                        {
+                            thinking_parts.push(t);
                         }
                     }
                     Some("tool_use") => {

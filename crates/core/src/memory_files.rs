@@ -257,10 +257,10 @@ pub fn project_dir_to_display_name(encoded: &str) -> String {
 
     // Step 2: Try filesystem probing — reconstruct path from encoded name
     // by testing which `-` are path separators vs literal dashes
-    if let Some(path) = probe_encoded_path(base) {
-        if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
-            return name.to_string();
-        }
+    if let Some(path) = probe_encoded_path(base)
+        && let Some(name) = path.file_name().and_then(|n| n.to_str())
+    {
+        return name.to_string();
     }
 
     // Step 3: Heuristic fallback — use the last `--` boundary
@@ -357,32 +357,31 @@ pub fn discover_all_memories() -> MemoryIndex {
     let projects_dir = claude.join("projects");
     let mut project_groups: Vec<ProjectMemoryGroup> = Vec::new();
 
-    if projects_dir.is_dir() {
-        if let Ok(entries) = std::fs::read_dir(&projects_dir) {
-            let mut dirs: Vec<_> = entries.flatten().filter(|e| e.path().is_dir()).collect();
-            dirs.sort_by_key(|e| e.file_name());
+    if projects_dir.is_dir()
+        && let Ok(entries) = std::fs::read_dir(&projects_dir)
+    {
+        let mut dirs: Vec<_> = entries.flatten().filter(|e| e.path().is_dir()).collect();
+        dirs.sort_by_key(|e| e.file_name());
 
-            for entry in dirs {
-                let project_dir_name = entry.file_name().to_string_lossy().to_string();
-                let memory_dir = entry.path().join("memory");
+        for entry in dirs {
+            let project_dir_name = entry.file_name().to_string_lossy().to_string();
+            let memory_dir = entry.path().join("memory");
 
-                if !memory_dir.is_dir() {
-                    continue;
-                }
+            if !memory_dir.is_dir() {
+                continue;
+            }
 
-                let display_name = project_dir_to_display_name(&project_dir_name);
-                let memories =
-                    read_memory_dir(&memory_dir, &display_name, &project_dir_name, &claude);
+            let display_name = project_dir_to_display_name(&project_dir_name);
+            let memories = read_memory_dir(&memory_dir, &display_name, &project_dir_name, &claude);
 
-                if !memories.is_empty() {
-                    let count = memories.len();
-                    project_groups.push(ProjectMemoryGroup {
-                        project_dir: project_dir_name,
-                        display_name,
-                        count,
-                        memories,
-                    });
-                }
+            if !memories.is_empty() {
+                let count = memories.len();
+                project_groups.push(ProjectMemoryGroup {
+                    project_dir: project_dir_name,
+                    display_name,
+                    count,
+                    memories,
+                });
             }
         }
     }

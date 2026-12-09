@@ -17,17 +17,14 @@ export const providersGeneratedTools: ToolDef[] = [
   },
   {
     name: 'providers_usage',
-    description:
-      "token/cost aggregates per foreign provider within a trailing window. Claude Code is NOT included: CC usage comes from the existing rollup pipeline; this endpoint reads the foreign catalog's cached metadata (no files parsed beyond the cache fill).",
+    description: 'token/cost aggregates per foreign provider within a trailing window. Claude Code is NOT included: CC usage comes from the existing rollup pipeline; this endpoint reads the foreign catalog\'s cached metadata (no files parsed beyond the cache fill).',
     inputSchema: z.object({
-      days: z.number().optional(),
-    }),
+    days: z.number().optional(),
+  }),
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     handler: async (client, args) => {
-      const result = await client.request('GET', '/api/providers/usage', {
-        params: { days: args.days },
-      })
+      const result = await client.request('GET', '/api/providers/usage', { params: { days: args.days } })
       return JSON.stringify(result, null, 2)
     },
-  },
+  }
 ]

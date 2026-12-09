@@ -2,20 +2,14 @@ use serde::Serialize;
 use ts_rs::TS;
 
 #[derive(Debug, Clone, Serialize, TS)]
-#[cfg_attr(
-    feature = "codegen",
-    ts(export, export_to = "../../../apps/web/src/types/generated/")
-)]
+#[cfg_attr(feature = "codegen", ts(export))]
 pub enum ComponentKind {
     ChildProcess,
     ExternalService,
 }
 
 #[derive(Debug, Clone, Serialize, TS)]
-#[cfg_attr(
-    feature = "codegen",
-    ts(export, export_to = "../../../apps/web/src/types/generated/")
-)]
+#[cfg_attr(feature = "codegen", ts(export))]
 #[serde(tag = "type")]
 pub enum ComponentDetails {
     #[serde(rename = "server")]
@@ -31,10 +25,7 @@ pub enum ComponentDetails {
 }
 
 #[derive(Debug, Clone, Serialize, TS)]
-#[cfg_attr(
-    feature = "codegen",
-    ts(export, export_to = "../../../apps/web/src/types/generated/")
-)]
+#[cfg_attr(feature = "codegen", ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct ComponentStatus {
     pub name: String,
@@ -51,10 +42,7 @@ pub struct ComponentStatus {
 }
 
 #[derive(Debug, Clone, Serialize, TS)]
-#[cfg_attr(
-    feature = "codegen",
-    ts(export, export_to = "../../../apps/web/src/types/generated/")
-)]
+#[cfg_attr(feature = "codegen", ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct ComponentSnapshot {
     pub components: Vec<ComponentStatus>,

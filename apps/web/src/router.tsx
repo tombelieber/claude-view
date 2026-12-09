@@ -1,5 +1,5 @@
-import { Suspense, lazy } from 'react'
-import { Navigate, createBrowserRouter, useParams } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { createBrowserRouter, Navigate, useParams } from 'react-router-dom'
 import App from './App'
 import { ConversationView } from './components/ConversationView'
 import { HistoryView } from './components/HistoryView'
@@ -15,6 +15,7 @@ import { MemoryPage } from './pages/MemoryPage'
 
 // Lazy-loaded: ChatPageV2 pulls in dockview + block renderers (heavy deps)
 const ChatPageV2 = lazy(() => import('./pages/ChatPageV2').then((m) => ({ default: m.ChatPageV2 })))
+
 import { PluginsPage } from './pages/PluginsPage'
 import { PromptsPage } from './pages/PromptsPage'
 import { ReportsPage } from './pages/ReportsPage'

@@ -1,5 +1,6 @@
-use std::panic::{catch_unwind, resume_unwind, UnwindSafe};
-use std::sync::Mutex;
+mod test_env {
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../test_env.rs"));
+}
 
 use claude_view_core::EffectiveRangeSource;
 use claude_view_server::time_range::{
@@ -7,29 +8,15 @@ use claude_view_server::time_range::{
     ALLOW_LEGACY_ONE_SIDED_RANGES_ENV,
 };
 
-static ENV_LOCK: Mutex<()> = Mutex::new(());
-
-fn with_legacy_env<T, F>(value: Option<&str>, f: F) -> T
-where
-    F: FnOnce() -> T + UnwindSafe,
-{
-    let _guard = ENV_LOCK.lock().expect("env lock");
-    unsafe {
-        if let Some(v) = value {
-            std::env::set_var(ALLOW_LEGACY_ONE_SIDED_RANGES_ENV, v);
-        } else {
-            std::env::remove_var(ALLOW_LEGACY_ONE_SIDED_RANGES_ENV);
-        }
-    }
-
-    let result = catch_unwind(f);
-    unsafe {
-        std::env::remove_var(ALLOW_LEGACY_ONE_SIDED_RANGES_ENV);
-    }
-
-    match result {
-        Ok(v) => v,
-        Err(panic) => resume_unwind(panic),
+fn with_legacy_env(value: Option<&str>, test: impl FnOnce()) {
+    if let Some(mut command) = test_env::command() {
+        match value {
+            Some(value) => command.env(ALLOW_LEGACY_ONE_SIDED_RANGES_ENV, value),
+            None => command.env_remove(ALLOW_LEGACY_ONE_SIDED_RANGES_ENV),
+        };
+        test_env::run(command);
+    } else {
+        test();
     }
 }
 

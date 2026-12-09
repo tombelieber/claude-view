@@ -2,7 +2,6 @@
 
 use super::types::IndexMetadata;
 use crate::{Database, DbResult};
-use chrono::Utc;
 
 impl Database {
     /// Update index metadata after a successful index operation.
@@ -15,7 +14,7 @@ impl Database {
         sessions_indexed: i64,
         projects_indexed: i64,
     ) -> DbResult<()> {
-        let now = Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
 
         sqlx::query(
             r#"
@@ -48,7 +47,7 @@ impl Database {
         commits_found: i64,
         links_created: i64,
     ) -> DbResult<()> {
-        let now = Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
 
         sqlx::query(
             r#"

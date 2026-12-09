@@ -132,10 +132,10 @@ pub(super) async fn calculate_directory_size(dir: &Path) -> u64 {
 
         if file_type.is_dir() {
             total += Box::pin(calculate_directory_size(&path)).await;
-        } else if file_type.is_file() {
-            if let Ok(metadata) = tokio::fs::metadata(&path).await {
-                total += metadata.len();
-            }
+        } else if file_type.is_file()
+            && let Ok(metadata) = tokio::fs::metadata(&path).await
+        {
+            total += metadata.len();
         }
     }
 

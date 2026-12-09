@@ -10,7 +10,10 @@
     "./types/message": "./src/types/message/index.ts",
     "./types/generated": "./src/types/generated/index.ts",
     "./types": "./src/types/index.ts",
-    "./*": "./src/*"
+    "./*": "./src/*",
+    "./types/blocks": "./src/types/blocks.ts",
+    "./types/generated/*": "./src/types/generated/*.ts",
+    "./types/sidecar-protocol": "./src/types/sidecar-protocol.ts"
   },
   "dependencies": {
     "@claude-view/design-tokens": "workspace:*",
@@ -30,7 +33,7 @@
     "react": ">=18"
   },
   "devDependencies": {
-    "vitest": "^2.1.9"
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "build": "mkdir -p dist && printf 'source-consumed workspace package\\n' > dist/build-stamp.txt && echo 'No build step — consumed as TypeScript source'",

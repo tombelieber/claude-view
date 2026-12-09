@@ -20,7 +20,7 @@ use super::types::MessagesQuery;
 pub async fn list_live_sessions(State(state): State<Arc<AppState>>) -> Json<serde_json::Value> {
     let map = state.live_sessions.read().await;
     let mut sessions: Vec<_> = map.values().cloned().collect();
-    sessions.sort_by(|a, b| b.hook.last_activity_at.cmp(&a.hook.last_activity_at));
+    sessions.sort_by_key(|a| std::cmp::Reverse(a.hook.last_activity_at));
     let recently_closed: Vec<_> = {
         let ring = state.closed_ring.read().await;
         ring.iter().rev().cloned().collect() // newest first

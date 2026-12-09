@@ -1,13 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { PermissionCard } from '../PermissionCard'
-import { ElicitationCard } from '../ElicitationCard'
-import { AskUserQuestionCard } from '../AskUserQuestionCard'
 import type {
-  PermissionRequest,
-  Elicitation,
   AskQuestion,
+  Elicitation,
+  PermissionRequest,
 } from '../../../../../types/sidecar-protocol'
+import { AskUserQuestionCard } from '../AskUserQuestionCard'
+import { ElicitationCard } from '../ElicitationCard'
+import { PermissionCard } from '../PermissionCard'
 
 // ── PermissionCard ────────────────────────────────────────────────────────────
 

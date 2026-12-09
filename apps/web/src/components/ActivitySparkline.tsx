@@ -1,6 +1,7 @@
 // src/components/ActivitySparkline.tsx
 // Self-contained area chart — fetches activity data from /api/sessions/activity
 
+import { chartFontSize } from '@claude-view/design-tokens'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import {
@@ -12,7 +13,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { chartFontSize } from '@claude-view/design-tokens'
 import { useTheme } from '../hooks/use-theme'
 
 interface ActivityPoint {
@@ -79,7 +79,7 @@ export function ActivitySparkline({ timeAfter, timeBefore }: ActivitySparklinePr
     if (maxCount <= 4) return Array.from({ length: maxCount + 1 }, (_, i) => i)
     // "Nice numbers" step: pick a round step that yields ~5 ticks
     const rawStep = maxCount / 5
-    const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)))
+    const magnitude = 10 ** Math.floor(Math.log10(rawStep))
     const normalized = rawStep / magnitude
     const step =
       (normalized <= 1.5 ? 1 : normalized <= 3 ? 2 : normalized <= 7 ? 5 : 10) * magnitude
@@ -216,7 +216,10 @@ function formatBucketLabel(date: string, bucket: string): string {
 function CustomTooltip({
   active,
   payload,
-}: { active?: boolean; payload?: Array<{ payload: ChartDatum }> }) {
+}: {
+  active?: boolean
+  payload?: Array<{ payload: ChartDatum }>
+}) {
   if (!active || !payload?.[0]) return null
   const datum = payload[0].payload
   return (

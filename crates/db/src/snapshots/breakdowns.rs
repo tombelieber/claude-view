@@ -8,7 +8,7 @@ use super::types::{
 };
 use crate::queries::invocation_agg::classify_key;
 use crate::{Database, DbResult};
-use chrono::Local;
+use jiff::ZonedDateTime;
 
 impl Database {
     /// Get model breakdown statistics for a time range.
@@ -329,10 +329,9 @@ impl Database {
                 if matches!(
                     classify_key(key),
                     crate::queries::invocation_agg::ToolKind::Skill
-                ) {
-                    if let Some((_, name)) = key.split_once(':') {
-                        seen_skills.insert(name.to_string());
-                    }
+                ) && let Some((_, name)) = key.split_once(':')
+                {
+                    seen_skills.insert(name.to_string());
                 }
             }
             if seen_skills.is_empty() {
@@ -404,7 +403,7 @@ impl Database {
             .fetch_all(self.pool())
             .await?;
 
-        let now = Local::now().timestamp();
+        let now = ZonedDateTime::now().timestamp().as_second();
 
         Ok(rows
             .into_iter()

@@ -1,6 +1,6 @@
+import { Bot, Brain, ChevronDown, GitBranch } from 'lucide-react'
 import { useState } from 'react'
 import type { AssistantBlock as AssistantBlockType } from '../../../../types/blocks'
-import { Bot, Brain, ChevronDown, GitBranch } from 'lucide-react'
 import { cn } from '../../../../utils/cn'
 import { Markdown } from '../shared/Markdown'
 import { MessageTimestamp } from '../shared/MessageTimestamp'

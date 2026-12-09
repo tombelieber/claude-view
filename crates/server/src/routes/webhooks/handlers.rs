@@ -80,7 +80,7 @@ pub async fn create_webhook(
 
     let id = generate_webhook_id();
     let signing_secret = generate_signing_secret();
-    let created_at = chrono::Utc::now().to_rfc3339();
+    let created_at = claude_view_types::timestamp::format_utc(jiff::Timestamp::now());
 
     let webhook = crate::webhook_engine::config::WebhookConfig {
         id: id.clone(),

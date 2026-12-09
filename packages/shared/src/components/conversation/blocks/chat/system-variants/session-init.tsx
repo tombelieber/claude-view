@@ -1,5 +1,5 @@
-import type { SessionInit } from '../../../../../types/sidecar-protocol'
 import { Settings } from 'lucide-react'
+import type { SessionInit } from '../../../../../types/sidecar-protocol'
 
 interface Props {
   data: SessionInit

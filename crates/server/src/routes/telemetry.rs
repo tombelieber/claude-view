@@ -40,7 +40,9 @@ pub async fn set_consent(
     }
 
     if req.enabled && config.consent_given_at.is_none() {
-        config.consent_given_at = Some(chrono::Utc::now().to_rfc3339());
+        config.consent_given_at = Some(claude_view_types::timestamp::format_utc(
+            jiff::Timestamp::now(),
+        ));
         if let Some(ref client) = state.telemetry {
             client.track(
                 "telemetry_consent_given",
@@ -68,7 +70,7 @@ pub async fn set_consent(
                     "install_source": crate::startup::install::detect_install_source(),
                     "version": env!("CARGO_PKG_VERSION"),
                     "platform": std::env::consts::OS,
-                    "$set_once": { "installed_at": chrono::Utc::now().to_rfc3339() },
+                    "$set_once": { "installed_at": claude_view_types::timestamp::format_utc(jiff::Timestamp::now()) },
                 }),
             );
         }
@@ -136,18 +138,17 @@ pub async fn ingest_event(
             // emitted exactly once, guarded by the persisted field.
             let path = &state.telemetry_config_path;
             let mut cfg = read_telemetry_config(path);
-            if cfg.first_feature_used.is_none() {
-                if let Some(name) = serde_json::to_value(surface)
+            if cfg.first_feature_used.is_none()
+                && let Some(name) = serde_json::to_value(surface)
                     .ok()
                     .and_then(|v| v.as_str().map(str::to_string))
-                {
-                    cfg.first_feature_used = Some(name.clone());
-                    let _ = write_telemetry_config(path, &cfg);
-                    client.track(
-                        EVENT_FIRST_FEATURE_USED,
-                        serde_json::json!({ "surface": name }),
-                    );
-                }
+            {
+                cfg.first_feature_used = Some(name.clone());
+                let _ = write_telemetry_config(path, &cfg);
+                client.track(
+                    EVENT_FIRST_FEATURE_USED,
+                    serde_json::json!({ "surface": name }),
+                );
             }
         }
     }

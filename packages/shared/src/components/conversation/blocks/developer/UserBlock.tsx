@@ -1,11 +1,11 @@
 import { Check, Loader2, X } from 'lucide-react'
 import type { UserBlock as UserBlockType } from '../../../../types/blocks'
-import { StatusBadge } from '../shared/StatusBadge'
-import { promptSourceDisplay } from '../shared/prompt-source'
 import { MessageTimestamp } from '../shared/MessageTimestamp'
-import { EventCard } from './EventCard'
+import { promptSourceDisplay } from '../shared/prompt-source'
+import { StatusBadge } from '../shared/StatusBadge'
 import { RENDERED_KEYS as LINEAGE_KEYS, MessageLineageDetail } from './details/MessageLineageDetail'
 import { RawEnvelopeDetail } from './details/RawEnvelopeDetail'
+import { EventCard } from './EventCard'
 
 const USER_RENDERED_KEYS = [...LINEAGE_KEYS, 'imagePasteIds'] as string[]
 
@@ -45,7 +45,9 @@ export function DevUserBlock({ block }: UserBlockProps) {
       meta={
         <div className="flex items-center gap-1.5">
           {block.agentId && <StatusBadge label={`Agent: ${block.agentId}`} color="indigo" />}
-          {promptSrc && <StatusBadge label={`Source: ${promptSrc.label}`} color={promptSrc.color} />}
+          {promptSrc && (
+            <StatusBadge label={`Source: ${promptSrc.label}`} color={promptSrc.color} />
+          )}
           <StatusDot status={block.status} />
         </div>
       }

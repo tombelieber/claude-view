@@ -13,14 +13,14 @@ pub fn apply_statusline(session: &mut LiveSession, payload: &StatuslinePayload) 
     crate::live::mutation::apply_statusline::apply_statusline(&mut session.statusline, payload);
 
     // context_window_tokens lives on LiveSession (derived from current_usage)
-    if let Some(ref cw) = payload.context_window {
-        if let Some(ref usage) = cw.current_usage {
-            let fill = usage.input_tokens.unwrap_or(0)
-                + usage.cache_creation_input_tokens.unwrap_or(0)
-                + usage.cache_read_input_tokens.unwrap_or(0);
-            if fill > 0 {
-                session.context_window_tokens = fill;
-            }
+    if let Some(ref cw) = payload.context_window
+        && let Some(ref usage) = cw.current_usage
+    {
+        let fill = usage.input_tokens.unwrap_or(0)
+            + usage.cache_creation_input_tokens.unwrap_or(0)
+            + usage.cache_read_input_tokens.unwrap_or(0);
+        if fill > 0 {
+            session.context_window_tokens = fill;
         }
     }
 
@@ -33,16 +33,16 @@ pub fn apply_statusline(session: &mut LiveSession, payload: &StatuslinePayload) 
             .unwrap_or_default()
             .as_millis() as i64;
         if now > session.model_set_at {
-            if let Some(ref id) = m.id {
-                if !id.is_empty() {
-                    session.model = Some(id.clone());
-                    session.model_set_at = now;
-                }
+            if let Some(ref id) = m.id
+                && !id.is_empty()
+            {
+                session.model = Some(id.clone());
+                session.model_set_at = now;
             }
-            if let Some(ref dn) = m.display_name {
-                if !dn.is_empty() {
-                    session.model_display_name = Some(dn.clone());
-                }
+            if let Some(ref dn) = m.display_name
+                && !dn.is_empty()
+            {
+                session.model_display_name = Some(dn.clone());
             }
         }
     }

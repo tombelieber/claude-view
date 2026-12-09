@@ -20,40 +20,40 @@ pub(super) async fn get_previous_period_contributions(
     let (prev_from, prev_to) = match range {
         TimeRange::Today => {
             // Yesterday
-            let yesterday = chrono::Local::now() - chrono::Duration::days(1);
-            let date = yesterday.format("%Y-%m-%d").to_string();
+            let yesterday = jiff::ZonedDateTime::now() - jiff::SignedDuration::from_hours(24);
+            let date = yesterday.strftime("%Y-%m-%d").to_string();
             (date.clone(), date)
         }
         TimeRange::Week => {
             // Previous 7 days
-            let now = chrono::Local::now();
-            let from = (now - chrono::Duration::days(14))
-                .format("%Y-%m-%d")
+            let now = jiff::ZonedDateTime::now();
+            let from = (&now - jiff::SignedDuration::from_hours(14 * 24))
+                .strftime("%Y-%m-%d")
                 .to_string();
-            let to = (now - chrono::Duration::days(8))
-                .format("%Y-%m-%d")
+            let to = (&now - jiff::SignedDuration::from_hours(8 * 24))
+                .strftime("%Y-%m-%d")
                 .to_string();
             (from, to)
         }
         TimeRange::Month => {
             // Previous 30 days
-            let now = chrono::Local::now();
-            let from = (now - chrono::Duration::days(60))
-                .format("%Y-%m-%d")
+            let now = jiff::ZonedDateTime::now();
+            let from = (&now - jiff::SignedDuration::from_hours(60 * 24))
+                .strftime("%Y-%m-%d")
                 .to_string();
-            let to = (now - chrono::Duration::days(31))
-                .format("%Y-%m-%d")
+            let to = (&now - jiff::SignedDuration::from_hours(324))
+                .strftime("%Y-%m-%d")
                 .to_string();
             (from, to)
         }
         TimeRange::NinetyDays => {
             // Previous 90 days
-            let now = chrono::Local::now();
-            let from = (now - chrono::Duration::days(180))
-                .format("%Y-%m-%d")
+            let now = jiff::ZonedDateTime::now();
+            let from = (&now - jiff::SignedDuration::from_hours(180 * 24))
+                .strftime("%Y-%m-%d")
                 .to_string();
-            let to = (now - chrono::Duration::days(91))
-                .format("%Y-%m-%d")
+            let to = (&now - jiff::SignedDuration::from_hours(924))
+                .strftime("%Y-%m-%d")
                 .to_string();
             (from, to)
         }

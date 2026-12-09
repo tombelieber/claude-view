@@ -5,7 +5,7 @@ members = ["crates/*","workspace-hack"]
 
 [workspace.package]
 version = "0.46.3"
-edition = "2021"
+edition = "2024"
 license = "MIT"
 repository = "https://github.com/tombelieber/claude-view"
 
@@ -22,8 +22,8 @@ tower-http = { version = "0.6", features = ["cors", "fs", "trace", "compression-
 tower = { version = "0.5", features = ["util", "timeout"] }
 
 # Database
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite"] }
-rusqlite = { version = "0.32", features = ["bundled"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "sqlite"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 
 # Search (Phase 2)
 tantivy = "0.22"
@@ -64,7 +64,7 @@ metrics = "0.24"
 metrics-exporter-prometheus = "0.16"
 
 # Terminal UI
-indicatif = "0.17"
+indicatif = "0.18"
 
 # Browser
 open = "5"
@@ -85,7 +85,7 @@ hex = "0.4"
 # Utilities
 base64 = "0.22"
 dirs = "5"
-chrono = { version = "0.4", features = ["serde"] }
+jiff = "1.1"
 regex-lite = "0.1"
 urlencoding = "2"
 memmap2 = "0.9"
@@ -120,9 +120,9 @@ quote = "1"                                                          # proc-macr
 proc-macro2 = "1"                                                    # proc-macro spans
 
 # OpenAPI documentation
-utoipa = { version = "5", features = ["axum_extras"] }
-utoipa-axum = "0.2"
-utoipa-swagger-ui = { version = "9", features = ["axum"] }
+utoipa = { version = "6", features = ["axum_extras"] }
+utoipa-axum = "0.3"
+utoipa-swagger-ui = { version = "10", features = ["axum"] }
 
 # Phase F: Unix socket HTTP client (sidecar proxy)
 hyper = { version = "1", features = ["client", "http1"] }

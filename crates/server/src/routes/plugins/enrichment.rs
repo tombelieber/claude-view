@@ -145,14 +145,12 @@ pub(crate) fn read_plugin_descriptions_and_existence(
                 install_dir.join("plugin.json")
             };
 
-            if let Ok(manifest_data) = std::fs::read_to_string(&manifest_path) {
-                if let Ok(manifest) = serde_json::from_str::<PluginManifest>(&manifest_data) {
-                    if let Some(desc) = manifest.description {
-                        if !desc.is_empty() {
-                            descriptions.insert(plugin_id.clone(), desc);
-                        }
-                    }
-                }
+            if let Ok(manifest_data) = std::fs::read_to_string(&manifest_path)
+                && let Ok(manifest) = serde_json::from_str::<PluginManifest>(&manifest_data)
+                && let Some(desc) = manifest.description
+                && !desc.is_empty()
+            {
+                descriptions.insert(plugin_id.clone(), desc);
             }
         }
     }

@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest'
 import {
   detectCodeLanguage,
   isCodeLikeContent,
@@ -9,6 +8,7 @@ import {
   toolChipColor,
   tryParseJson,
 } from '@claude-view/shared/utils/content-detection'
+import { describe, expect, it } from 'vitest'
 
 describe('tryParseJson', () => {
   it('parses valid JSON object', () => {

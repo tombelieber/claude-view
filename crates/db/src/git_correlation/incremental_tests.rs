@@ -35,7 +35,7 @@ async fn incremental_sync_skips_idle_but_detects_commit_and_session_changes() {
     fixture_git(tmp.path(), &["init", "-b", "main"]);
     fixture_git(tmp.path(), &["commit", "--allow-empty", "-m", "first"]);
     let path = tmp.path().to_str().unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     seed_git_session(
         &db,
         "idle-1",
@@ -93,7 +93,7 @@ async fn incremental_sync_deduplicates_subdirectories_and_symlinks() {
     fixture_git(&repo, &["commit", "--allow-empty", "-m", "first"]);
     let subdir = repo.join("nested");
     std::fs::create_dir(&subdir).unwrap();
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let mut paths = vec![repo.clone(), subdir];
     #[cfg(unix)]
     {
@@ -133,7 +133,7 @@ async fn incremental_sync_tracks_branch_reset_packing_and_worktree_heads() {
     fixture_git(&repo, &["init", "-b", "main"]);
     fixture_git(&repo, &["commit", "--allow-empty", "-m", "first"]);
     let first = fixture_git(&repo, &["rev-parse", "HEAD"]);
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     seed_git_session(
         &db,
         "main",
@@ -252,7 +252,7 @@ async fn incremental_sync_retries_errors_and_evicts_deleted_inputs() {
     std::fs::create_dir(&repo).unwrap();
     fixture_git(&repo, &["init", "-b", "main"]);
     fixture_git(&repo, &["commit", "--allow-empty", "-m", "first"]);
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     seed_git_session(
         &db,
         "retry",
@@ -354,7 +354,7 @@ async fn incremental_sync_keeps_manual_refresh_and_safety_refresh() {
     let tmp = TempDir::new_in("/tmp").unwrap();
     fixture_git(tmp.path(), &["init", "-b", "main"]);
     fixture_git(tmp.path(), &["commit", "--allow-empty", "-m", "first"]);
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     seed_git_session(
         &db,
         "refresh",

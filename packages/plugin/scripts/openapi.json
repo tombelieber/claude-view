@@ -7012,10 +7012,10 @@
           "error": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ClassifyErrorInfo"
               },
               {
-                "$ref": "#/components/schemas/ClassifyErrorInfo"
+                "type": "null"
               }
             ]
           },
@@ -7029,20 +7029,20 @@
           "lastRun": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ClassifyLastRun"
               },
               {
-                "$ref": "#/components/schemas/ClassifyLastRun"
+                "type": "null"
               }
             ]
           },
           "progress": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ClassifyProgressInfo"
               },
               {
-                "$ref": "#/components/schemas/ClassifyProgressInfo"
+                "type": "null"
               }
             ]
           },
@@ -8787,11 +8787,11 @@
               "trends": {
                 "oneOf": [
                   {
-                    "type": "null"
-                  },
-                  {
                     "$ref": "#/components/schemas/DashboardTrends",
                     "description": "Period-over-period trends (None if viewing all-time)"
+                  },
+                  {
+                    "type": "null"
                   }
                 ]
               }
@@ -10007,11 +10007,11 @@
           "topInsight": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/GeneratedInsight",
                 "description": "Hero insight (highest impact)."
+              },
+              {
+                "type": "null"
               }
             ]
           }
@@ -11894,20 +11894,20 @@
           "firstMonth": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/PeriodMetrics"
               },
               {
-                "$ref": "#/components/schemas/PeriodMetrics"
+                "type": "null"
               }
             ]
           },
           "improvement": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/ImprovementMetrics"
               },
               {
-                "$ref": "#/components/schemas/ImprovementMetrics"
+                "type": "null"
               }
             ]
           },
@@ -13619,11 +13619,11 @@
           "current_usage": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/StatuslineCurrentUsage",
                 "description": "Current turn token usage breakdown. Claude Code sends this as an object\nwith per-category token counts, not a single integer."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -13791,30 +13791,30 @@
               "agent": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/StatuslineAgent"
                   },
                   {
-                    "$ref": "#/components/schemas/StatuslineAgent"
+                    "type": "null"
                   }
                 ]
               },
               "context_window": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/StatuslineContextWindow"
                   },
                   {
-                    "$ref": "#/components/schemas/StatuslineContextWindow"
+                    "type": "null"
                   }
                 ]
               },
               "cost": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/StatuslineCost"
                   },
                   {
-                    "$ref": "#/components/schemas/StatuslineCost"
+                    "type": "null"
                   }
                 ]
               },
@@ -13833,30 +13833,30 @@
               "model": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/StatuslineModel"
                   },
                   {
-                    "$ref": "#/components/schemas/StatuslineModel"
+                    "type": "null"
                   }
                 ]
               },
               "output_style": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/StatuslineOutputStyle"
                   },
                   {
-                    "$ref": "#/components/schemas/StatuslineOutputStyle"
+                    "type": "null"
                   }
                 ]
               },
               "rate_limits": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/StatuslineRateLimits"
                   },
                   {
-                    "$ref": "#/components/schemas/StatuslineRateLimits"
+                    "type": "null"
                   }
                 ]
               },
@@ -13878,30 +13878,30 @@
               "vim": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/StatuslineVim"
                   },
                   {
-                    "$ref": "#/components/schemas/StatuslineVim"
+                    "type": "null"
                   }
                 ]
               },
               "workspace": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/StatuslineWorkspace"
                   },
                   {
-                    "$ref": "#/components/schemas/StatuslineWorkspace"
+                    "type": "null"
                   }
                 ]
               },
               "worktree": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/StatuslineWorktree"
                   },
                   {
-                    "$ref": "#/components/schemas/StatuslineWorktree"
+                    "type": "null"
                   }
                 ]
               }
@@ -13934,20 +13934,20 @@
           "five_hour": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StatuslineRateLimitWindow"
               },
               {
-                "$ref": "#/components/schemas/StatuslineRateLimitWindow"
+                "type": "null"
               }
             ]
           },
           "seven_day": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/StatuslineRateLimitWindow"
               },
               {
-                "$ref": "#/components/schemas/StatuslineRateLimitWindow"
+                "type": "null"
               }
             ]
           }
@@ -14469,11 +14469,11 @@
           "cost": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/CostBreakdown",
                 "description": "Full cost breakdown (None if session not found)."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -14505,11 +14505,11 @@
           "tokens": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TokenUsage",
                 "description": "Token usage breakdown (None if session not found)."
+              },
+              {
+                "type": "null"
               }
             ]
           }
@@ -14582,11 +14582,11 @@
           "tokens": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TokenUsage",
                 "description": "Token usage breakdown (input, output, cache read, cache creation)."
+              },
+              {
+                "type": "null"
               }
             ]
           }
@@ -15155,10 +15155,10 @@
           "format": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/WebhookFormat"
               },
               {
-                "$ref": "#/components/schemas/WebhookFormat"
+                "type": "null"
               }
             ]
           },
@@ -15999,10 +15999,10 @@
           "gate": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/WorkflowStageGate"
               },
               {
-                "$ref": "#/components/schemas/WorkflowStageGate"
+                "type": "null"
               }
             ]
           },

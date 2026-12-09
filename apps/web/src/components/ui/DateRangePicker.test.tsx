@@ -39,7 +39,11 @@ vi.mock('@radix-ui/react-popover', async () => {
     open,
     onOpenChange,
     children,
-  }: { open: boolean; onOpenChange: (o: boolean) => void; children: RNode }) => {
+  }: {
+    open: boolean
+    onOpenChange: (o: boolean) => void
+    children: RNode
+  }) => {
     ctx.open = open
     ctx.onOpenChange = onOpenChange
     return <>{children}</>

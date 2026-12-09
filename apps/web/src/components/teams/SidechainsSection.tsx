@@ -1,8 +1,8 @@
+import type { TeamMemberSidechain } from '@claude-view/shared/types/generated/TeamMemberSidechain'
 import { CheckCircle2, ChevronRight } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
-import type { TeamMember } from '../../types/generated'
-import type { TeamMemberSidechain } from '@claude-view/shared/types/generated/TeamMemberSidechain'
 import { formatCostUsd, formatTokenCount } from '../../lib/format-utils'
+import type { TeamMember } from '../../types/generated'
 
 /** Format seconds into a compact human-readable duration (e.g., "21m", "3m 12s", "34s"). */
 function formatCompactDuration(seconds: number): string {

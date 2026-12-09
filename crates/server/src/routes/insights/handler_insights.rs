@@ -32,7 +32,7 @@ pub async fn get_insights(
     State(state): State<Arc<AppState>>,
     Query(query): Query<InsightsQuery>,
 ) -> ApiResult<Json<InsightsResponse>> {
-    let now = chrono::Utc::now().timestamp();
+    let now = jiff::Timestamp::now().as_second();
     let oldest_timestamp = match state.db.get_oldest_session_date(None, None).await {
         Ok(value) => value,
         Err(e) => {
@@ -296,8 +296,6 @@ fn calculate_overview(sessions: &[SessionInfo], from_ts: i64, to_ts: i64) -> Ins
 
 /// Compute best time of day/week by reedit rate.
 fn compute_best_time(sessions: &[SessionInfo]) -> (String, String, f64) {
-    use chrono::{DateTime, Datelike, Timelike};
-
     let editing: Vec<_> = sessions
         .iter()
         .filter(|s| s.files_edited_count > 0 && s.modified_at > 0)
@@ -308,10 +306,13 @@ fn compute_best_time(sessions: &[SessionInfo]) -> (String, String, f64) {
     }
 
     // Group by (day_of_week, time_slot)
-    let mut groups: HashMap<(u32, &str), Vec<f64>> = HashMap::new();
+    let mut groups: HashMap<(i8, &str), Vec<f64>> = HashMap::new();
     for s in &editing {
-        if let Some(dt) = DateTime::from_timestamp(s.modified_at, 0) {
-            let day = dt.weekday().num_days_from_monday();
+        if let Some(dt) = jiff::Timestamp::from_second(s.modified_at)
+            .ok()
+            .map(|ts| jiff::tz::TimeZone::UTC.to_datetime(ts))
+        {
+            let day = dt.weekday().since(jiff::civil::Weekday::Monday);
             let slot = match dt.hour() {
                 6..=11 => "morning",
                 12..=17 => "afternoon",
@@ -327,7 +328,7 @@ fn compute_best_time(sessions: &[SessionInfo]) -> (String, String, f64) {
         return (String::new(), String::new(), 0.0);
     }
 
-    let averages: Vec<((u32, &str), f64)> = groups
+    let averages: Vec<((i8, &str), f64)> = groups
         .into_iter()
         .filter(|(_, vals)| vals.len() >= 3)
         .map(|(key, vals)| {

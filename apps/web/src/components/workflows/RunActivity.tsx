@@ -4,8 +4,8 @@ import { Virtuoso } from 'react-virtuoso'
 import { cn } from '../../lib/utils'
 import type { WorkflowAgentSummary } from '../../types/generated/WorkflowAgentSummary'
 import type { WorkflowRunDetail } from '../../types/generated/WorkflowRunDetail'
-import { AGENT_ROW_GRID, WorkflowAgentRow } from './WorkflowAgentRow'
 import { AGENT_VIRTUALIZE_THRESHOLD, formatNumber, isPhaseComplete } from './run-detail-format'
+import { AGENT_ROW_GRID, WorkflowAgentRow } from './WorkflowAgentRow'
 
 function PhasesSection({ detail }: { detail: WorkflowRunDetail }) {
   const sortedPhases = useMemo(

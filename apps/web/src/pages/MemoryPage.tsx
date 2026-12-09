@@ -12,9 +12,9 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { MarkdownBody } from '../components/MarkdownBody'
 import { type MemoryEntry, type MemoryType, useMemoryIndex } from '../hooks/use-memory'
 import { cn } from '../lib/utils'
-import { MarkdownBody } from '../components/MarkdownBody'
 
 // ── Type colors ──
 

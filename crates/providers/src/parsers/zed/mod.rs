@@ -74,10 +74,10 @@ impl Provider for ZedProvider {
             Some((db_path, id)) => (db_path, Some(id)),
             None => (path.to_path_buf(), None),
         };
-        if let Some(id) = &raw_id {
-            if !db::is_valid_session_id(id) {
-                anyhow::bail!("invalid Zed thread id: {id}");
-            }
+        if let Some(id) = &raw_id
+            && !db::is_valid_session_id(id)
+        {
+            anyhow::bail!("invalid Zed thread id: {id}");
         }
         let conn = db::open_read_only(&db_path)?;
         let rows = db::load_threads(&conn, raw_id.as_deref())?;

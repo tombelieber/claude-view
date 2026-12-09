@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { HAND_WRITTEN_TAGS, SKIP_OPERATION_IDS, makeToolName } from '../shared.js'
+import { HAND_WRITTEN_TAGS, makeToolName, SKIP_OPERATION_IDS } from '../shared.js'
 
 describe('HAND_WRITTEN_TAGS', () => {
   test('is empty — tag-level blocking replaced by SKIP_OPERATION_IDS', () => {

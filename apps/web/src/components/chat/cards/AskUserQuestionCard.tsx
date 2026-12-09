@@ -3,7 +3,12 @@ import { useCallback, useMemo, useState } from 'react'
 import { InteractiveCardShell } from './InteractiveCardShell'
 
 interface AskUserQuestionInputShape {
-  questions: { question: string; header?: string; options?: { label: string; description?: string }[]; multiple?: boolean }[]
+  questions: {
+    question: string
+    header?: string
+    options?: { label: string; description?: string }[]
+    multiple?: boolean
+  }[]
 }
 
 function isAskUserQuestionInput(data: unknown): data is AskUserQuestionInputShape {

@@ -1,5 +1,3 @@
-export * from './relay'
-export * from './sidecar-protocol'
 export * from './blocks'
 export type {
   AgentState,
@@ -19,6 +17,8 @@ export type {
   TokenUsage,
   ToolUsed,
 } from './generated'
+export * from './relay'
+export * from './sidecar-protocol'
 
 // -- Supabase domain re-exports --
 // NEVER edit supabase.generated.ts by hand — re-run

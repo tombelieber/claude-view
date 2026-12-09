@@ -1,5 +1,5 @@
-import type { ProgressBlock as ProgressBlockType } from '../../../../types/blocks'
 import { Bot, Clock, Database, GitBranch, Plug, Search, Terminal } from 'lucide-react'
+import type { ProgressBlock as ProgressBlockType } from '../../../../types/blocks'
 import { cn } from '../../../../utils/cn'
 import { StatusBadge } from '../shared/StatusBadge'
 

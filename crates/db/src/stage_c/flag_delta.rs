@@ -18,7 +18,6 @@
 //! - `Dismiss` — no rollup impact (dismiss is audit-only, no
 //!   rollup dimension tracks dismissal state).
 
-use chrono::Datelike;
 use serde::{Deserialize, Serialize};
 use sqlx::{Sqlite, Transaction};
 
@@ -110,10 +109,17 @@ fn bucket_starts(last_ms: i64) -> (i64, i64, i64) {
     // Unix epoch (1970-01-01) is a Thursday → day index 3 in Monday-0 week.
     let weekday_mon0 = (days_since_epoch + 3).rem_euclid(7);
     let week_start = day_start - weekday_mon0 * 86_400_000;
-    let month_start = chrono::DateTime::<chrono::Utc>::from_timestamp_millis(last_ms)
-        .and_then(|dt| dt.date_naive().with_day(1))
-        .and_then(|d| d.and_hms_opt(0, 0, 0))
-        .map(|dt| dt.and_utc().timestamp_millis())
+    let month_start = jiff::Timestamp::from_millisecond(last_ms)
+        .ok()
+        .map(|ts| {
+            jiff::tz::TimeZone::UTC
+                .to_datetime(ts)
+                .date()
+                .first_of_month()
+        })
+        .map(|d| d.at(0, 0, 0, 0))
+        .and_then(|dt| jiff::tz::TimeZone::UTC.to_timestamp(dt).ok())
+        .map(jiff::Timestamp::as_millisecond)
         .unwrap_or(day_start);
     (day_start, week_start, month_start)
 }
@@ -164,7 +170,7 @@ async fn fanout_category_delta(
                duration_sum_ms = duration_sum_ms + excluded.duration_sum_ms,
                duration_count = duration_count + excluded.duration_count"
         );
-        sqlx::query(&sql)
+        sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(period)
             .bind(category_l1)
             .bind(session_delta)
@@ -250,7 +256,7 @@ async fn fanout_full_delta(
                duration_sum_ms = duration_sum_ms + excluded.duration_sum_ms,
                duration_count = duration_count + excluded.duration_count"
         );
-        sqlx::query(&sql)
+        sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(period)
             .bind(sign)
             .bind(total_tokens)
@@ -279,7 +285,7 @@ async fn fanout_full_delta(
                    duration_sum_ms = duration_sum_ms + excluded.duration_sum_ms,
                    duration_count = duration_count + excluded.duration_count"
             );
-            sqlx::query(&sql)
+            sqlx::query(sqlx::AssertSqlSafe(sql))
                 .bind(period)
                 .bind(pid)
                 .bind(sign)
@@ -311,7 +317,7 @@ async fn fanout_full_delta(
                    duration_sum_ms = duration_sum_ms + excluded.duration_sum_ms,
                    duration_count = duration_count + excluded.duration_count"
             );
-            sqlx::query(&sql)
+            sqlx::query(sqlx::AssertSqlSafe(sql))
                 .bind(period)
                 .bind(pid)
                 .bind(br)
@@ -343,7 +349,7 @@ async fn fanout_full_delta(
                    duration_sum_ms = duration_sum_ms + excluded.duration_sum_ms,
                    duration_count = duration_count + excluded.duration_count"
             );
-            sqlx::query(&sql)
+            sqlx::query(sqlx::AssertSqlSafe(sql))
                 .bind(period)
                 .bind(m)
                 .bind(sign)
@@ -374,7 +380,7 @@ async fn fanout_full_delta(
                    duration_sum_ms = duration_sum_ms + excluded.duration_sum_ms,
                    duration_count = duration_count + excluded.duration_count"
             );
-            sqlx::query(&sql)
+            sqlx::query(sqlx::AssertSqlSafe(sql))
                 .bind(period)
                 .bind(cat)
                 .bind(sign)

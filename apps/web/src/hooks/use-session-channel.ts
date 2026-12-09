@@ -1,3 +1,5 @@
+import type { ConversationBlock } from '@claude-view/shared/types/blocks'
+import { normalizeBlock } from '@claude-view/shared/utils/normalize-block'
 /**
  * Multiplexed WebSocket hook for per-session data.
  *
@@ -10,8 +12,6 @@
  * - Sidecar WS relay in use-command-executor.ts (future)
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { ConversationBlock } from '@claude-view/shared/types/blocks'
-import { normalizeBlock } from '@claude-view/shared/utils/normalize-block'
 import { wsUrl } from '../lib/ws-url'
 
 // ── Types matching Rust SessionFrame ────────────────────────────────

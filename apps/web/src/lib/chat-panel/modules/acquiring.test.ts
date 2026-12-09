@@ -1,10 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { AcquiringStep } from '../types'
-import {
-  type AcquiringEvent,
-  type AcquiringResult,
-  acquiringTransition,
-} from './acquiring'
+import { type AcquiringEvent, type AcquiringResult, acquiringTransition } from './acquiring'
 
 describe('acquiringTransition', () => {
   const cases: [string, AcquiringStep, AcquiringEvent, AcquiringResult][] = [

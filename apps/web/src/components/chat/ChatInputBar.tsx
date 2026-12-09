@@ -8,14 +8,14 @@ import type { PermissionMode } from '../../types/control'
 import { AttachButton, AttachmentChips } from './AttachButton'
 import { ChatContextGauge } from './ChatContextGauge'
 import { ChatPalette } from './ChatPalette'
-import { ModeSwitch } from './ModeSwitch'
-import { ModelSelector } from './ModelSelector'
-import { SlashCommandPopover } from './SlashCommandPopover'
-import { ThinkingBudgetControl } from './ThinkingBudgetControl'
 import type { SlashCommand } from './commands'
 import { STATE_CONFIG } from './input/input-bar-state'
 import { useChatInput } from './input/useChatInput'
+import { ModelSelector } from './ModelSelector'
+import { ModeSwitch } from './ModeSwitch'
 import { buildPaletteSections } from './palette-items'
+import { SlashCommandPopover } from './SlashCommandPopover'
+import { ThinkingBudgetControl } from './ThinkingBudgetControl'
 
 // Input-bar state machine + STATE_CONFIG live in ./input/input-bar-state.
 // Re-export the type so existing consumers/tests keep importing it from here.

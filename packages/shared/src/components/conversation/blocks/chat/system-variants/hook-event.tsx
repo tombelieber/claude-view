@@ -1,5 +1,5 @@
-import type { HookEvent } from '../../../../../types/sidecar-protocol'
 import { GitBranch } from 'lucide-react'
+import type { HookEvent } from '../../../../../types/sidecar-protocol'
 
 interface Props {
   data: HookEvent

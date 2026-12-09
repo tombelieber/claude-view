@@ -29,9 +29,13 @@ pub struct SearchFilters {
 
 /// Parse ISO date string ("YYYY-MM-DD") to Unix timestamp (midnight UTC).
 fn parse_iso_date(s: &str) -> Option<i64> {
-    chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d")
-        .ok()
-        .map(|d| d.and_hms_opt(0, 0, 0).unwrap().and_utc().timestamp())
+    jiff::civil::Date::strptime("%Y-%m-%d", s).ok().map(|d| {
+        d.at(0, 0, 0, 0)
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+            .unwrap()
+            .timestamp()
+            .as_second()
+    })
 }
 
 /// The ONE search function. Every search entry point calls this.

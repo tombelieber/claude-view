@@ -10,8 +10,8 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ServerEvent } from './protocol.js'
 import type { ControlSession } from './session-registry.js'
 import { SessionRegistry } from './session-registry.js'
-import { StreamAccumulator } from './stream-accumulator.js'
 import type { AssistantBlock, ConversationBlock } from './stream-accumulator.js'
+import { StreamAccumulator } from './stream-accumulator.js'
 import { handleWebSocket } from './ws-handler.js'
 
 // ── Helpers ──────────────────────────────────────────────────────────────
@@ -182,7 +182,7 @@ describe('IT-02: Pipeline — content event triggers blocks_update on connected 
     expect(messages[0].type).toBe('assistant_text')
     const blocksUpdate = messages.find((m) => m.type === 'blocks_update')
     expect(blocksUpdate).toBeDefined()
-    expect((blocksUpdate?.blocks as unknown[]).length).toBeGreaterThan(0)
+    expect((blocksUpdate?.blocks as unknown[] | undefined)?.length).toBeGreaterThan(0)
   })
 })
 
@@ -210,7 +210,7 @@ describe('IT-03: turn_complete has embedded blocks, no separate blocks_update', 
     const turnComplete = messages.find((m) => m.type === 'turn_complete')
     expect(turnComplete).toBeDefined()
     expect(turnComplete?.blocks).toBeDefined()
-    expect((turnComplete?.blocks as unknown[]).length).toBeGreaterThan(0)
+    expect((turnComplete?.blocks as unknown[] | undefined)?.length).toBeGreaterThan(0)
 
     // No separate blocks_update
     const blocksUpdate = messages.find((m) => m.type === 'blocks_update')
@@ -294,7 +294,7 @@ describe('IT-05: Multi-client — both WS connections coexist in wsClients Set',
     const messages2 = getAllSentMessages(ws2)
     const snapshot2 = messages2.find((m) => m.type === 'blocks_snapshot')
     expect(snapshot2).toBeDefined()
-    expect((snapshot2?.blocks as unknown[]).length).toBeGreaterThan(0)
+    expect((snapshot2?.blocks as unknown[] | undefined)?.length).toBeGreaterThan(0)
   })
 })
 

@@ -1,12 +1,13 @@
 import { ArrowLeft } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '../../lib/utils'
-import type { WorkflowTab } from '../../pages/WorkflowDetailPage'
 import type { WorkflowDefinition } from '../../types/generated/WorkflowDefinition'
 import type { WorkflowDetail } from '../../types/generated/WorkflowDetail'
 import { WorkflowPreviewTab } from './WorkflowPreviewTab'
 import { WorkflowRunnerTab } from './WorkflowRunnerTab'
 import type { StageAttempt, StageStatus } from './WorkflowStageColumn'
+
+export type WorkflowTab = 'preview' | 'runner'
 
 interface WorkflowRightPanelProps {
   workflow: WorkflowDetail | null

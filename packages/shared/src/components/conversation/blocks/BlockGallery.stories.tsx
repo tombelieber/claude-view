@@ -6,8 +6,8 @@
  */
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
-import { ConversationActionsProvider } from '../../../contexts/conversation-actions-context'
 import type { ConversationActions } from '../../../contexts/conversation-actions-context'
+import { ConversationActionsProvider } from '../../../contexts/conversation-actions-context'
 import {
   interactionBlocks,
   noticeBlocks,
@@ -398,7 +398,10 @@ export const AllBlocks: Story = {
 function SystemGalleryRow({
   label,
   fixture,
-}: { label: string; fixture: typeof systemBlocks.taskStarted }) {
+}: {
+  label: string
+  fixture: typeof systemBlocks.taskStarted
+}) {
   const devFixture =
     devSystemBlocks[
       (label.charAt(0).toLowerCase() + label.slice(1)) as keyof typeof devSystemBlocks

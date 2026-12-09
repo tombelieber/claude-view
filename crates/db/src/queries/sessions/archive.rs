@@ -18,14 +18,13 @@
 
 use crate::queries::action_log::insert_action_log_tx;
 use crate::{Database, DbResult};
-use chrono::Utc;
 
 impl Database {
     /// Archive a session: emit an "archive" action-log entry if the
     /// session exists and is not already archived in the shadow. Returns
     /// the file_path so the caller can move the file after commit.
     pub async fn archive_session(&self, session_id: &str) -> DbResult<Option<String>> {
-        let now_ms = Utc::now().timestamp_millis();
+        let now_ms = jiff::Timestamp::now().as_millisecond();
 
         let mut tx = self.pool().begin().await?;
 
@@ -60,7 +59,7 @@ impl Database {
     /// Unarchive a session: update `file_path`, then emit an "unarchive" action-log entry iff the
     /// session was previously archived in the shadow.
     pub async fn unarchive_session(&self, session_id: &str, new_file_path: &str) -> DbResult<bool> {
-        let now_ms = Utc::now().timestamp_millis();
+        let now_ms = jiff::Timestamp::now().as_millisecond();
 
         let mut tx = self.pool().begin().await?;
 
@@ -98,7 +97,7 @@ impl Database {
         &self,
         session_ids: &[String],
     ) -> DbResult<Vec<(String, String)>> {
-        let now_ms = Utc::now().timestamp_millis();
+        let now_ms = jiff::Timestamp::now().as_millisecond();
         let mut tx = self.pool().begin().await?;
         let mut results = Vec::new();
         for id in session_ids {
@@ -114,11 +113,11 @@ impl Database {
             .fetch_optional(&mut *tx)
             .await?;
 
-            if let Some((path, archived_at_ms)) = row {
-                if archived_at_ms.is_none() {
-                    insert_action_log_tx(&mut *tx, id, "archive", "{}", "user", now_ms).await?;
-                    results.push((id.clone(), path));
-                }
+            if let Some((path, archived_at_ms)) = row
+                && archived_at_ms.is_none()
+            {
+                insert_action_log_tx(&mut *tx, id, "archive", "{}", "user", now_ms).await?;
+                results.push((id.clone(), path));
             }
         }
         tx.commit().await?;
@@ -131,7 +130,7 @@ impl Database {
         &self,
         file_paths: &[(String, String)],
     ) -> DbResult<usize> {
-        let now_ms = Utc::now().timestamp_millis();
+        let now_ms = jiff::Timestamp::now().as_millisecond();
         let mut tx = self.pool().begin().await?;
         let mut count = 0usize;
         for (id, new_path) in file_paths {
@@ -188,13 +187,13 @@ impl Database {
             in_clause
         );
 
-        let mut query = sqlx::query(&delete_session_stats_sql);
+        let mut query = sqlx::query(sqlx::AssertSqlSafe(delete_session_stats_sql));
         for path in valid_paths {
             query = query.bind(path);
         }
         let result = query.execute(&mut *tx).await?;
 
-        let mut query = sqlx::query(&delete_indexer_sql);
+        let mut query = sqlx::query(sqlx::AssertSqlSafe(delete_indexer_sql));
         for path in valid_paths {
             query = query.bind(path);
         }

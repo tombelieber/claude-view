@@ -7,8 +7,8 @@ import type { Query } from '@anthropic-ai/claude-agent-sdk'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MessageBridge } from './message-bridge.js'
 import { closeSession, sendMessage, setSessionMode, waitForSessionInit } from './sdk-session.js'
-import { SessionRegistry } from './session-registry.js'
 import type { ControlSession } from './session-registry.js'
+import { SessionRegistry } from './session-registry.js'
 import { StreamAccumulator } from './stream-accumulator.js'
 
 type MockQuery = Query & { unblock: () => void }

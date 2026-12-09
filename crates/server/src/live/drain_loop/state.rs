@@ -130,10 +130,10 @@ impl DrainState {
         }
 
         // NeedsYou: allow if there's new activity since last serve (final snapshot)
-        if let Some(last) = entry.last_served_at {
-            if entry.last_activity_at > last {
-                return false;
-            }
+        if let Some(last) = entry.last_served_at
+            && entry.last_activity_at > last
+        {
+            return false;
         }
 
         // NeedsYou + already served + no new activity -> settled, skip
@@ -233,15 +233,14 @@ impl DrainState {
             if !entry.in_flight {
                 continue;
             }
-            if let Some(session) = sessions.get_mut(sid) {
-                if session.jsonl.phase.current.is_some()
-                    && session.jsonl.phase.freshness != PhaseFreshness::Pending
-                {
-                    session.jsonl.phase.freshness = PhaseFreshness::Pending;
-                    let _ = self.tx.send(SessionEvent::SessionUpsert {
-                        session: session.clone(),
-                    });
-                }
+            if let Some(session) = sessions.get_mut(sid)
+                && session.jsonl.phase.current.is_some()
+                && session.jsonl.phase.freshness != PhaseFreshness::Pending
+            {
+                session.jsonl.phase.freshness = PhaseFreshness::Pending;
+                let _ = self.tx.send(SessionEvent::SessionUpsert {
+                    session: session.clone(),
+                });
             }
         }
     }

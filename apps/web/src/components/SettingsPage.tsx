@@ -39,8 +39,8 @@ import { ClaudeCodeSettingsGroup } from './ClaudeCodeSettingsGroup'
 import { LocalAiCard } from './LocalAiCard'
 import { ProviderSettings } from './ProviderSettings'
 import { StorageOverview } from './StorageOverview'
-import { TelemetrySection } from './TelemetrySection'
 import { DevicesTab } from './settings/DevicesTab'
+import { TelemetrySection } from './TelemetrySection'
 import { SegmentedControl } from './ui/SegmentedControl'
 
 declare const __APP_VERSION__: string

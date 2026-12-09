@@ -2,7 +2,7 @@ import type { ImageContent } from '../types/generated/ImageContent'
 import type { Message } from '../types/generated/Message'
 import type { ToolCall } from '../types/generated/ToolCall'
 import { formatTokenCount } from './format-utils'
-import { type ThreadInfo, buildThreadMap } from './thread-map'
+import { buildThreadMap, type ThreadInfo } from './thread-map'
 
 // ---------------------------------------------------------------------------
 // ExportMetadata

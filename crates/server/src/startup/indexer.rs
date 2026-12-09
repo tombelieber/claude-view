@@ -85,10 +85,10 @@ pub fn spawn_indexer_task(deps: IndexerDeps) {
                 )
             })
             .collect();
-        if !invocable_tuples.is_empty() {
-            if let Err(e) = idx_db.batch_upsert_invocables(&invocable_tuples).await {
-                tracing::warn!(error = %e, "Failed to seed invocables");
-            }
+        if !invocable_tuples.is_empty()
+            && let Err(e) = idx_db.batch_upsert_invocables(&invocable_tuples).await
+        {
+            tracing::warn!(error = %e, "Failed to seed invocables");
         }
 
         // 2c. Auto-reindex: compare combined fingerprint with stored hash.

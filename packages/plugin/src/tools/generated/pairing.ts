@@ -14,5 +14,5 @@ export const pairingGeneratedTools: ToolDef[] = [
       const result = await client.request('GET', '/api/pairing/qr')
       return JSON.stringify(result, null, 2)
     },
-  },
+  }
 ]

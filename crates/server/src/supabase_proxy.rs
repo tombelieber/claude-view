@@ -285,7 +285,7 @@ pub async fn bootstrap_device_row(
     let ed25519_b64 =
         STANDARD.encode(verifying_key_bytes(identity).map_err(SupabaseProxyError::Identity)?);
     let x25519_secret = box_secret_key(identity).map_err(SupabaseProxyError::Identity)?;
-    let x25519_b64 = STANDARD.encode(x25519_secret.public_key().as_bytes());
+    let x25519_b64 = STANDARD.encode(crate::crypto::box_public_key(x25519_secret));
     let display_name = gethostname::gethostname().to_string_lossy().into_owned();
     let os_version = sysinfo::System::os_version().unwrap_or_default();
 
@@ -336,13 +336,13 @@ async fn business_or_unexpected(status: StatusCode, resp: reqwest::Response) -> 
         message: String,
     }
     let body_text = resp.text().await.unwrap_or_default();
-    if let Ok(w) = serde_json::from_str::<ErrWrap>(&body_text) {
-        if !w.error.code.is_empty() || !w.error.message.is_empty() {
-            return SupabaseProxyError::Business {
-                code: w.error.code,
-                message: w.error.message,
-            };
-        }
+    if let Ok(w) = serde_json::from_str::<ErrWrap>(&body_text)
+        && (!w.error.code.is_empty() || !w.error.message.is_empty())
+    {
+        return SupabaseProxyError::Business {
+            code: w.error.code,
+            message: w.error.message,
+        };
     }
     SupabaseProxyError::Unexpected(status)
 }

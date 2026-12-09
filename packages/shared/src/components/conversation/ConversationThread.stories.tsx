@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { withChatContext } from '../../stories/decorators'
 import { errorConversation, fullConversation } from '../../stories/fixtures'
-import { ConversationThread } from './ConversationThread'
 import { chatRegistry } from './blocks/chat/registry'
 import { developerRegistry } from './blocks/developer/registry'
+import { ConversationThread } from './ConversationThread'
 
 const meta = {
   title: 'Chat/ConversationThread',

@@ -11,7 +11,7 @@
 //!
 //! See `private/config/docs/plans/2026-04-17-cqrs-phase-1-7-design.md §2.2`.
 
-use chrono::{DateTime, Datelike, NaiveDate, TimeZone, Utc};
+use jiff::{civil::Weekday, tz::TimeZone, Timestamp};
 
 /// Rollup bucket granularity.
 ///
@@ -38,57 +38,38 @@ impl Bucket {
     /// already coincides with a boundary (rare; useful for tests).
     ///
     /// # Panics
-    /// Never — arithmetic uses `chrono`'s saturating date functions and
-    /// the helper rejects `ts_unix` values outside `i64` range at the
-    /// type boundary.
+    /// Falls back to the epoch when the input or its bucket is outside the
+    /// representable timestamp range.
     pub fn period_start_unix(self, ts_unix: i64) -> i64 {
-        let dt: DateTime<Utc> = Utc.timestamp_opt(ts_unix, 0).single().unwrap_or_else(|| {
-            // Timestamp outside chrono's representable range — fall back
-            // to epoch. Happens only for hostile inputs; production
-            // timestamps are always in a normal decade.
-            Utc.timestamp_opt(0, 0).unwrap()
-        });
-        match self {
-            Bucket::Daily => {
-                let d = dt.date_naive();
-                unix_midnight_utc(d)
-            }
+        let date = TimeZone::UTC
+            .to_datetime(Timestamp::from_second(ts_unix).unwrap_or(Timestamp::UNIX_EPOCH))
+            .date();
+        let boundary = match self {
+            Bucket::Daily => date,
             Bucket::Weekly => {
-                // ISO week starts Monday. `weekday().num_days_from_monday()`
-                // returns 0 for Monday, 6 for Sunday.
-                let d = dt.date_naive();
-                let monday = d - chrono::Duration::days(d.weekday().num_days_from_monday() as i64);
-                unix_midnight_utc(monday)
+                date.saturating_sub(jiff::Span::new().days(date.weekday().since(Weekday::Monday)))
             }
-            Bucket::Monthly => {
-                let d = dt.date_naive();
-                let first = NaiveDate::from_ymd_opt(d.year(), d.month(), 1)
-                    .expect("year+month+1 is always a valid date");
-                unix_midnight_utc(first)
-            }
-        }
+            Bucket::Monthly => date.first_of_month(),
+        };
+        TimeZone::UTC
+            .to_timestamp(boundary.at(0, 0, 0, 0))
+            .unwrap_or(Timestamp::UNIX_EPOCH)
+            .as_second()
     }
-}
-
-fn unix_midnight_utc(d: NaiveDate) -> i64 {
-    d.and_hms_opt(0, 0, 0)
-        .expect("00:00:00 is always valid")
-        .and_utc()
-        .timestamp()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::{NaiveDate, NaiveTime};
 
     /// Build a Unix timestamp from a UTC `YYYY-MM-DD HH:MM:SS` tuple.
     /// Hand-rolled so the tests don't silently skew if a timezone lib
     /// default changes.
-    fn ts(y: i32, m: u32, d: u32, h: u32, min: u32, s: u32) -> i64 {
-        let date = NaiveDate::from_ymd_opt(y, m, d).expect("valid date");
-        let time = NaiveTime::from_hms_opt(h, min, s).expect("valid time");
-        date.and_time(time).and_utc().timestamp()
+    fn ts(y: i16, m: i8, d: i8, h: i8, min: i8, s: i8) -> i64 {
+        TimeZone::UTC
+            .to_timestamp(jiff::civil::datetime(y, m, d, h, min, s, 0))
+            .unwrap()
+            .as_second()
     }
 
     #[test]

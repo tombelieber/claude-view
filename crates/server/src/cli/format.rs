@@ -118,8 +118,9 @@ fn format_gb(bytes: u64) -> f64 {
 }
 
 fn format_date(unix_seconds: i64) -> String {
-    chrono::DateTime::<chrono::Utc>::from_timestamp(unix_seconds, 0)
-        .map(|dt| dt.format("%Y-%m-%d").to_string())
+    jiff::Timestamp::from_second(unix_seconds)
+        .ok()
+        .map(|dt| dt.strftime("%Y-%m-%d").to_string())
         .unwrap_or_else(|| "?".to_string())
 }
 

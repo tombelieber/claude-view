@@ -136,10 +136,10 @@ fn tool_result_text(tc: &ToolCallRow) -> Option<(String, bool)> {
         if !r.is_empty() {
             return Some((r.clone(), false));
         }
-    } else if let Some(e) = &tc.tool_error {
-        if !e.is_empty() {
-            return Some((e.clone(), true));
-        }
+    } else if let Some(e) = &tc.tool_error
+        && !e.is_empty()
+    {
+        return Some((e.clone(), true));
     }
     if !tc.tool_state.is_empty() && tc.tool_state != "completed" {
         return Some((format!("[{}]", tc.tool_state), false));

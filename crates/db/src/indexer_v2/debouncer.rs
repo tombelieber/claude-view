@@ -31,13 +31,13 @@ use std::time::Duration;
 use tokio::sync::Mutex;
 use tokio::task::JoinHandle;
 
-/// Per-entry tracking state. The `gen` field disambiguates "my own
+/// Per-entry tracking state. The `generation` field disambiguates "my own
 /// cleanup" from "someone else rescheduled while I was running" — the
 /// task that owns a generation only removes the map entry if the
 /// stored generation still matches its own.
 #[derive(Debug)]
 struct Pending {
-    gen: u64,
+    generation: u64,
     handle: JoinHandle<()>,
 }
 
@@ -88,10 +88,10 @@ where
             // This keeps the map bounded by the steady-state count of
             // active sessions, not by lifetime cumulative schedules.
             let mut guard = map.lock().await;
-            if let Some(existing) = guard.get(&key_for_task) {
-                if existing.gen == my_gen {
-                    guard.remove(&key_for_task);
-                }
+            if let Some(existing) = guard.get(&key_for_task)
+                && existing.generation == my_gen
+            {
+                guard.remove(&key_for_task);
             }
         });
 
@@ -99,7 +99,7 @@ where
         if let Some(prev) = guard.insert(
             key,
             Pending {
-                gen: my_gen,
+                generation: my_gen,
                 handle,
             },
         ) {

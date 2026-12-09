@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { TOOL_COUNT, createServer } from '../server.js'
+import { createServer, TOOL_COUNT } from '../server.js'
 
 describe('createServer', () => {
   it('creates an MCP server instance', () => {

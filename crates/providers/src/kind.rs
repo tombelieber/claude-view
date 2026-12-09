@@ -171,7 +171,9 @@ impl ProviderKind {
             Self::Piebald => &[".local/share/piebald"],
             Self::Kiro => &[".kiro/sessions/cli", ".local/share/kiro-cli"],
             #[cfg(target_os = "macos")]
-            Self::KiroIde => &["Library/Application Support/Kiro/User/globalStorage/kiro.kiroagent"],
+            Self::KiroIde => {
+                &["Library/Application Support/Kiro/User/globalStorage/kiro.kiroagent"]
+            }
             #[cfg(not(target_os = "macos"))]
             Self::KiroIde => &[".config/Kiro/User/globalStorage/kiro.kiroagent"],
             #[cfg(target_os = "macos")]
@@ -188,11 +190,11 @@ impl ProviderKind {
     /// Resolve session roots: env override (single dir) wins, else the
     /// default roots joined onto `$HOME`. Only existing dirs are returned.
     pub fn session_roots(self) -> Vec<PathBuf> {
-        if let Ok(v) = std::env::var(self.env_var()) {
-            if !v.is_empty() {
-                let p = PathBuf::from(v);
-                return if p.exists() { vec![p] } else { Vec::new() };
-            }
+        if let Ok(v) = std::env::var(self.env_var())
+            && !v.is_empty()
+        {
+            let p = PathBuf::from(v);
+            return if p.exists() { vec![p] } else { Vec::new() };
         }
         let Some(home) = dirs::home_dir() else {
             return Vec::new();

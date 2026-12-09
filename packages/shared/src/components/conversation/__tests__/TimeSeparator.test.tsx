@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { TimeSeparator, formatRelativeDate, shouldShowSeparator } from '../TimeSeparator'
+import { formatRelativeDate, shouldShowSeparator, TimeSeparator } from '../TimeSeparator'
 
 describe('TimeSeparator', () => {
   describe('shouldShowSeparator', () => {

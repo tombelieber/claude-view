@@ -1,8 +1,8 @@
 import { Archive, ChevronRight, Folder } from 'lucide-react'
 import { useState } from 'react'
 import type { ProjectSummary } from '../../hooks/use-projects'
-import type { ProjectTreeNode } from '../../utils/build-project-tree'
 import { cn } from '../../lib/utils'
+import type { ProjectTreeNode } from '../../utils/build-project-tree'
 
 interface ArchivedProjectsSectionProps {
   projects: ProjectSummary[]

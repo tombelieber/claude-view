@@ -1,15 +1,3 @@
-/**
- * Mode Comparison Gallery — side-by-side rendering of the SAME blocks across display modes.
- *
- * Shows how each ConversationBlock renders in three display modes:
- *   1. Chat         — clean bubble UI (chatRegistry, sky theme)
- *   2. Developer    — rich detail cards (developerRegistry, indigo theme)
- *   3. Developer JSON — raw JSON tree (developerRegistry + globalJsonMode, amber theme)
- *
- * Covers ALL block types × representative variants so mode differences
- * can be compared one-by-one.
- */
-import type { ConversationBlock, ProgressBlock } from '../../types/blocks'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ComponentType } from 'react'
 import { withConversationActions } from '../../stories/decorators'
@@ -30,6 +18,18 @@ import {
   devTurnBoundaryBlocks,
   devUserBlocks,
 } from '../../stories/fixtures-developer'
+/**
+ * Mode Comparison Gallery — side-by-side rendering of the SAME blocks across display modes.
+ *
+ * Shows how each ConversationBlock renders in three display modes:
+ *   1. Chat         — clean bubble UI (chatRegistry, sky theme)
+ *   2. Developer    — rich detail cards (developerRegistry, indigo theme)
+ *   3. Developer JSON — raw JSON tree (developerRegistry + globalJsonMode, amber theme)
+ *
+ * Covers ALL block types × representative variants so mode differences
+ * can be compared one-by-one.
+ */
+import type { ConversationBlock, ProgressBlock } from '../../types/blocks'
 import { ChatAgentGroupRow } from './blocks/chat/AgentGroupRow'
 import { chatRegistry } from './blocks/chat/registry'
 import { DevAgentGroupRow } from './blocks/developer/AgentGroupRow'
@@ -520,10 +520,7 @@ function ModeComparisonRow({ label, description, blocks, customRender }: ModeCom
 
 // ── Gallery ─────────────────────────────────────────────────────────────────
 
-function ModeComparisonGallery(_props: {
-  blocks: ConversationBlock[]
-  renderers: BlockRenderers
-}) {
+function ModeComparisonGallery(_props: { blocks: ConversationBlock[]; renderers: BlockRenderers }) {
   return (
     <div className="w-full px-4 py-6 space-y-6">
       {/* Header */}

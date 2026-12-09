@@ -172,7 +172,7 @@ mod tests {
     #[tokio::test]
     async fn test_contributions_includes_session_breakdown_meta() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         insert_contribution_session(&db, "cont-primary", now - 60, false, Some("main")).await;
         insert_contribution_session(&db, "cont-sidechain", now - 30, true, Some("main")).await;
 
@@ -232,7 +232,7 @@ mod tests {
     #[tokio::test]
     async fn test_get_session_contribution_includes_data_scope_meta() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         insert_contribution_session(
             &db,
             "session-meta-primary",
@@ -265,7 +265,7 @@ mod tests {
     #[tokio::test]
     async fn test_get_branch_sessions_includes_data_scope_meta() {
         let db = test_db().await;
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         insert_contribution_session(
             &db,
             "branch-meta-primary",

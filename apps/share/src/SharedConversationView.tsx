@@ -12,9 +12,9 @@
  */
 
 import type { Message } from '@claude-view/shared'
-import { ConversationThread } from '@claude-view/shared/components/conversation/ConversationThread'
 import { chatRegistry } from '@claude-view/shared/components/conversation/blocks/chat/registry'
 import { developerRegistry } from '@claude-view/shared/components/conversation/blocks/developer/registry'
+import { ConversationThread } from '@claude-view/shared/components/conversation/ConversationThread'
 import { historyToBlocks } from '@claude-view/shared/lib/history-to-blocks'
 import { useMemo } from 'react'
 

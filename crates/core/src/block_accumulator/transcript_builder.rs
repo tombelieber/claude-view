@@ -43,10 +43,9 @@ impl TranscriptBuilder {
                     // Speaker already registered (e.g. from spawn) — backfill color
                     if let Some(speaker) =
                         self.speakers.iter_mut().find(|s| s.id == msg.teammate_id)
+                        && speaker.color.is_none()
                     {
-                        if speaker.color.is_none() {
-                            speaker.color = Some(color.clone());
-                        }
+                        speaker.color = Some(color.clone());
                     }
                 }
             }
