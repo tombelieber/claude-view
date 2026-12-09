@@ -1,3 +1,4 @@
+import { chartFontSize } from '@claude-view/design-tokens'
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react'
 import { useMemo } from 'react'
 import {
@@ -12,7 +13,6 @@ import {
 } from 'recharts'
 import type { TrendsGranularity, TrendsMetric } from '../../hooks/use-trends-data'
 import { GRANULARITY_OPTIONS, METRIC_OPTIONS } from '../../hooks/use-trends-data'
-import { chartFontSize } from '@claude-view/design-tokens'
 import { cn } from '../../lib/utils'
 import type { MetricDataPoint } from '../../types/generated/MetricDataPoint'
 

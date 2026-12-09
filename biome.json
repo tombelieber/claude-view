@@ -11,6 +11,9 @@
       "dist",
       "target",
       ".expo",
+      ".tamagui",
+      "private",
+      "**/*.astro",
       ".tmp",
       "apps/landing/dist",
       ".astro",
@@ -25,6 +28,11 @@
     {
       "include": ["apps/web/src/types/generated/**", "packages/shared/src/types/generated/**"],
       "linter": { "enabled": false }
+    },
+    {
+      "include": ["packages/plugin/src/tools/generated/**"],
+      "formatter": { "enabled": false },
+      "organizeImports": { "enabled": false }
     }
   ],
   "formatter": {

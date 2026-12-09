@@ -120,10 +120,7 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
       - name: Build sidecar
-        run: |
-          cd sidecar
-          npm install
-          npm run build
+        run: bun run build:sidecar
 
       - name: Build Rust binary (dist profile)
         run: cargo build --profile dist -p claude-view-server --no-default-features --features dist

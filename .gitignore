@@ -169,3 +169,9 @@ apps/landing/.astro/
 bench/results/
 bench-api-*.json
 
+
+# Watchman query cookies
+.watchman-cookie-*
+
+# Public repository-specific agent entry point
+!/AGENTS.md

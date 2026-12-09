@@ -1,5 +1,14 @@
 import '@testing-library/jest-dom'
+import { Storage } from 'happy-dom'
 import { afterEach } from 'vitest'
+
+// Node can expose its own localStorage global, which hides happy-dom's
+// browser storage even when Node has no backing file configured.
+Object.defineProperty(globalThis, 'localStorage', {
+  configurable: true,
+  value: new Storage(),
+  writable: true,
+})
 
 if (document.doctype == null) {
   const doctype = document.implementation.createDocumentType('html', '', '')

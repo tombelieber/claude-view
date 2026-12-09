@@ -1,7 +1,7 @@
-import { useEffect } from 'react'
-import { useLiveSessionStore } from '../../store/live-session-store'
-import { sseUrl } from '../../lib/sse-url'
 import type { LiveSession } from '@claude-view/shared/types/generated'
+import { useEffect } from 'react'
+import { sseUrl } from '../../lib/sse-url'
+import { useLiveSessionStore } from '../../store/live-session-store'
 import type { LiveSummary } from '../../store/live-session-store'
 
 // ---------------------------------------------------------------------------

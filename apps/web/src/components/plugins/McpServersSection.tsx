@@ -1,5 +1,5 @@
 import { Globe, Loader2 } from 'lucide-react'
-import { useMcpServers, type McpServer } from '../../hooks/use-mcp-servers'
+import { type McpServer, useMcpServers } from '../../hooks/use-mcp-servers'
 
 function McpServerRow({ server }: { server: McpServer }) {
   return (

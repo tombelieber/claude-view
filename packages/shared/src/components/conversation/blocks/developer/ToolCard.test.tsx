@@ -1,7 +1,7 @@
-import type { ToolExecution } from '../../../../types/blocks'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import type { ToolExecution } from '../../../../types/blocks'
 import { ToolCard } from './ToolCard'
 
 function makeExecution(overrides: Partial<ToolExecution> = {}): ToolExecution {

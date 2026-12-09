@@ -1,5 +1,5 @@
-import type { FileHistorySnapshot } from '../../../../../types/sidecar-protocol'
 import { History } from 'lucide-react'
+import type { FileHistorySnapshot } from '../../../../../types/sidecar-protocol'
 
 interface Props {
   data: FileHistorySnapshot

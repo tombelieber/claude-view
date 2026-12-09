@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
-import { formatCostUsd, formatTokenCount } from '../../lib/format-utils'
 import { formatModelName } from '../../lib/format-model'
+import { formatCostUsd, formatTokenCount } from '../../lib/format-utils'
 import { cn } from '../../lib/utils'
 import type { TeamCostBreakdown } from '../../types/generated/TeamCostBreakdown'
 import type { TeamMemberCost } from '../../types/generated/TeamMemberCost'

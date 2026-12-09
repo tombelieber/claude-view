@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import { BranchHeader, ProjectHeader } from './KanbanSwimLaneHeader'
 import { HarnessPhaseRow } from './HarnessPhaseRow'
+import { BranchHeader, ProjectHeader } from './KanbanSwimLaneHeader'
 import {
   type PhaseColumn,
   getSessionPhase,

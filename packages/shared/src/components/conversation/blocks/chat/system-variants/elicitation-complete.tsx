@@ -1,5 +1,5 @@
-import type { ElicitationComplete } from '../../../../../types/sidecar-protocol'
 import { CheckCircle2 } from 'lucide-react'
+import type { ElicitationComplete } from '../../../../../types/sidecar-protocol'
 
 interface Props {
   data: ElicitationComplete

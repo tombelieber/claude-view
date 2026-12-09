@@ -50,23 +50,28 @@ echo ""
 # ── Step 1: Build or locate the binary + assets ──
 echo "[1/4] Building claude-view..."
 
+# Build from the root workspace dependencies.
+if [[ ! -x node_modules/.bin/turbo ]]; then
+  bun install --frozen-lockfile
+fi
+
 # Build sidecar
 echo "  Building sidecar..."
-(cd sidecar && (bun install --frozen-lockfile 2>/dev/null || bun install) && bun run build) || {
+bun run build:sidecar || {
   echo "ERROR: Failed to build sidecar. Run from the repo root."
   exit 1
 }
 
 # Build frontend
 echo "  Building frontend..."
-turbo build --filter=@claude-view/web || {
+./node_modules/.bin/turbo build --filter=@claude-view/web || {
   echo "ERROR: Failed to build frontend."
   exit 1
 }
 
 # Build Rust binary (release mode)
 echo "  Building server binary..."
-cargo build -p claude-view-server --release || {
+./scripts/cq build -p claude-view-server --release || {
   echo "ERROR: Failed to build server binary."
   exit 1
 }

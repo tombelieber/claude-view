@@ -1,6 +1,6 @@
-import type { Elicitation } from '../../../../types/sidecar-protocol'
 import { MessageCircle, Send } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import type { Elicitation } from '../../../../types/sidecar-protocol'
 import { CollapsibleJson } from './CollapsibleJson'
 import { InteractiveCardShell } from './InteractiveCardShell'
 

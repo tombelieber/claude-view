@@ -1,6 +1,6 @@
 import type { TranscriptEntry } from '../../types/generated/TranscriptEntry'
-import { AgentMessageCard, ModeratorCard, VerdictCard, RoundDivider } from './TranscriptCards'
 import { TechnicalDetails } from './TechnicalDetails'
+import { AgentMessageCard, ModeratorCard, RoundDivider, VerdictCard } from './TranscriptCards'
 
 interface TranscriptBodyProps {
   entries: TranscriptEntry[]

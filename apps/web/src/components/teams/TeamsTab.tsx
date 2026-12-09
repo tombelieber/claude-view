@@ -1,13 +1,13 @@
+import type { TeamMemberSidechain } from '@claude-view/shared/types/generated/TeamMemberSidechain'
 import { useMemo, useState } from 'react'
 import { useTeamDetail, useTeamInbox, useTeamSidechains } from '../../hooks/use-teams'
 import type { TeamMember } from '../../types/generated'
-import type { TeamMemberSidechain } from '@claude-view/shared/types/generated/TeamMemberSidechain'
 import type { TeamTranscriptBlock } from '../../types/generated/TeamTranscriptBlock'
-import { TeamChatView } from './TeamChatView'
-import { TranscriptHeader } from './TranscriptHeader'
-import { TranscriptBody } from './TranscriptBody'
-import { SidechainsSection } from './SidechainsSection'
 import { SubAgentBlockView } from '../live/SubAgentBlockView'
+import { SidechainsSection } from './SidechainsSection'
+import { TeamChatView } from './TeamChatView'
+import { TranscriptBody } from './TranscriptBody'
+import { TranscriptHeader } from './TranscriptHeader'
 
 interface TeamsTabProps {
   teamName: string

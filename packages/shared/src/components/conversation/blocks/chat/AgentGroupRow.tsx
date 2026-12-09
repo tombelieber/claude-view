@@ -1,7 +1,7 @@
-import type { ProgressBlock } from '../../../../types/blocks'
 import { Bot, ChevronDown, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { summarizeAgentGroup, formatToolSummary } from '../../../../utils/agent-group'
+import type { ProgressBlock } from '../../../../types/blocks'
+import { formatToolSummary, summarizeAgentGroup } from '../../../../utils/agent-group'
 import { cn } from '../../../../utils/cn'
 
 interface AgentGroupRowProps {

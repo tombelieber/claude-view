@@ -1,5 +1,5 @@
-import type { AiTitle } from '../../../../../types/sidecar-protocol'
 import { Sparkles } from 'lucide-react'
+import type { AiTitle } from '../../../../../types/sidecar-protocol'
 
 interface Props {
   data: AiTitle

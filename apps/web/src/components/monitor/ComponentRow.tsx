@@ -10,7 +10,12 @@ interface ComponentRowProps {
   showVramColumn?: boolean
 }
 
-export function ComponentRow({ component: c, systemInfo, totalVramBytes, showVramColumn = false }: ComponentRowProps) {
+export function ComponentRow({
+  component: c,
+  systemInfo,
+  totalVramBytes,
+  showVramColumn = false,
+}: ComponentRowProps) {
   const kindLabel: Record<string, string> = {
     server: 'server',
     sidecar: 'child process',

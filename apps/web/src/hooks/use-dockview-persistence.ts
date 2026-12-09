@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef } from 'react'
 import type { DockviewApi, SerializedDockview } from 'dockview-react'
+import { useCallback, useEffect, useRef } from 'react'
 
 /**
  * Shared dockview persistence — attaches debounced listeners that serialize

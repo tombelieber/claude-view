@@ -1,5 +1,5 @@
-import type { StreamDelta } from '../../../../../types/sidecar-protocol'
 import { Zap } from 'lucide-react'
+import type { StreamDelta } from '../../../../../types/sidecar-protocol'
 
 interface Props {
   data: StreamDelta

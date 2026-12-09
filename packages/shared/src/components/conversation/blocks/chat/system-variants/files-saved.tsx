@@ -1,5 +1,5 @@
-import type { FilesSaved } from '../../../../../types/sidecar-protocol'
 import { Save } from 'lucide-react'
+import type { FilesSaved } from '../../../../../types/sidecar-protocol'
 
 interface Props {
   data: FilesSaved

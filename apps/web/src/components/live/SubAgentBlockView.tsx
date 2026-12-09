@@ -1,11 +1,11 @@
 import { ErrorBoundary } from '@claude-view/shared/components/ErrorBoundary'
-import { X } from 'lucide-react'
-import { cn } from '../../lib/utils'
-import { useSubAgentBlocks } from '../../hooks/use-subagent-blocks'
-import { useMonitorStore } from '../../store/monitor-store'
 import { ConversationThread } from '@claude-view/shared/components/conversation/ConversationThread'
 import { chatRegistry } from '@claude-view/shared/components/conversation/blocks/chat/registry'
 import { developerRegistry } from '@claude-view/shared/components/conversation/blocks/developer/registry'
+import { X } from 'lucide-react'
+import { useSubAgentBlocks } from '../../hooks/use-subagent-blocks'
+import { cn } from '../../lib/utils'
+import { useMonitorStore } from '../../store/monitor-store'
 import { DisplayModeToggle } from './DisplayModeToggle'
 
 interface SubAgentBlockViewProps {

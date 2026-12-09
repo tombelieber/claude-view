@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import type { PermissionMode } from '../../../types/control'
-import type { SlashCommand } from '../commands'
 import { cycleMode } from '../ModeSwitch'
+import type { SlashCommand } from '../commands'
 import { MODE_COMMANDS } from './input-bar-state'
 
 interface UseChatInputArgs {

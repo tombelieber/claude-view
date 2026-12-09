@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
 import { surfaceForPath } from '@/lib/journey-route'
 import { trackFeatureOpened } from '@/lib/telemetry-track'
+import { useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 
 /**
  * Single, systematic journey-telemetry wiring point. Mounted once in `App`

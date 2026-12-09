@@ -1,6 +1,5 @@
 import { Activity } from 'lucide-react'
 import { useMemo, useRef } from 'react'
-import { useActiveSessions } from '../store/live-session-store'
 import { ClaudeSessionsPanel } from '../components/monitor/ClaudeSessionsPanel'
 import {
   ClaudeSessionsPanelSkeleton,
@@ -10,6 +9,7 @@ import {
 import { SystemGaugeRow } from '../components/monitor/SystemGaugeRow'
 import { TopProcessesPanel } from '../components/monitor/TopProcessesPanel'
 import { useSystemMonitor } from '../hooks/use-system-monitor'
+import { useActiveSessions } from '../store/live-session-store'
 
 export function SystemMonitorPage() {
   const { status, systemInfo, snapshot, processTree, components } = useSystemMonitor()

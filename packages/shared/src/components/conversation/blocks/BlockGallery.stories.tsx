@@ -23,14 +23,14 @@ import { ChatProgressBlock } from './chat/ProgressBlock'
 import { ChatSystemBlock } from './chat/SystemBlock'
 import { ChatTeamTranscriptBlock } from './chat/TeamTranscriptBlock'
 import { ChatTurnBoundary } from './chat/TurnBoundary'
-import { DefaultExpandedProvider } from './developer/default-expanded-context'
 import { DevInteractionBlock } from './developer/InteractionBlock'
-import { JsonModeProvider } from './developer/json-mode-context'
 import { DevNoticeBlock } from './developer/NoticeBlock'
 import { DevProgressBlock } from './developer/ProgressBlock'
 import { DevSystemBlock } from './developer/SystemBlock'
 import { DevTeamTranscriptBlock } from './developer/TeamTranscriptBlock'
 import { DevTurnBoundary } from './developer/TurnBoundary'
+import { DefaultExpandedProvider } from './developer/default-expanded-context'
+import { JsonModeProvider } from './developer/json-mode-context'
 
 // ── Shared helpers ──────────────────────────────────────────────────────────
 

@@ -1,6 +1,6 @@
-import type { UserBlock as UserBlockType } from '../../../../types/blocks'
 import { Bot, Check, Code2, Cog, GitBranch, Loader2, type LucideIcon, X } from 'lucide-react'
 import { useConversationActions } from '../../../../contexts/conversation-actions-context'
+import type { UserBlock as UserBlockType } from '../../../../types/blocks'
 import { MessageTimestamp } from '../shared/MessageTimestamp'
 import { promptSourceDisplay } from '../shared/prompt-source'
 

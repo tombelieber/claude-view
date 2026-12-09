@@ -12,7 +12,8 @@ interface MonthlyReportGeneratorProps {
  * Generate a plain-text report suitable for download or clipboard.
  */
 function generateReportText(report: ReportSummary): string {
-  const costText = report.totalCostUsd == null ? 'N/A (unpriced usage)' : `$${report.totalCostUsd.toFixed(2)}`
+  const costText =
+    report.totalCostUsd == null ? 'N/A (unpriced usage)' : `$${report.totalCostUsd.toFixed(2)}`
   const lines = [
     '='.repeat(60),
     'Claude Code Monthly Report',

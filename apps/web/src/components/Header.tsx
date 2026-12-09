@@ -30,7 +30,10 @@ interface HelpItem {
   external?: boolean
 }
 
-function HelpMenu({ onClose, onNavigate }: { onClose: () => void; onNavigate: (path: string) => void }) {
+function HelpMenu({
+  onClose,
+  onNavigate,
+}: { onClose: () => void; onNavigate: (path: string) => void }) {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -63,7 +66,9 @@ function HelpMenu({ onClose, onNavigate }: { onClose: () => void; onNavigate: (p
         onClose()
         // Defer scroll until Settings page mounts
         setTimeout(() => {
-          document.getElementById('keyboard-shortcuts')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          document
+            .getElementById('keyboard-shortcuts')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
         }, 100)
       },
     },

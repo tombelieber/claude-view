@@ -1,11 +1,11 @@
-import { renderHook, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createElement, type ReactNode } from 'react'
+import { renderHook, waitFor } from '@testing-library/react'
+import { type ReactNode, createElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  useFullInteraction,
-  type PendingInteractionMeta,
   type InteractionBlock,
+  type PendingInteractionMeta,
+  useFullInteraction,
 } from '../use-full-interaction'
 
 // --- Test wrapper with QueryClient ---

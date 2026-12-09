@@ -1,7 +1,7 @@
-import { build } from 'esbuild'
 import { mkdirSync, rmSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { build } from 'esbuild'
 
 // Keep the sidecar artifact self-contained, but avoid the tsup/esbuild service
 // crash path that was killing `bun preview` before the bundle even started.

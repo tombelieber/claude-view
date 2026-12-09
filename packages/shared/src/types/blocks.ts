@@ -8,6 +8,7 @@ import type { ProgressVariant } from './generated/ProgressVariant'
 
 import type {
   AgentName,
+  AiTitle,
   AskQuestion,
   AssistantError,
   AuthStatus,
@@ -16,14 +17,13 @@ import type {
   Elicitation,
   ElicitationComplete,
   ErrorEvent,
+  FileHistorySnapshot,
   FilesSaved,
   HookEvent,
-  ModelUsageInfo,
-  AiTitle,
-  FileHistorySnapshot,
   Informational,
   LastPrompt,
   LocalCommand,
+  ModelUsageInfo,
   PermissionRequest,
   PlanApproval,
   PromptSuggestion,
@@ -38,7 +38,7 @@ import type {
   TaskStarted,
   UnknownSdkEvent,
   WorktreeState,
-} from './sidecar-protocol'
+} from './sidecar-events'
 
 export type { ActionCategory } from './generated/ActionCategory'
 
@@ -253,12 +253,18 @@ export type SystemBlock = {
 
 // ── ProgressBlock ──────────────────────────────────────────────────────────
 
+// JSON transports u64 as a number. Keep the generated bigint form valid for
+// in-memory callers that already use the Rust-derived declaration.
+type ConversationProgressData =
+  | Exclude<ProgressData, { type: 'bash' }>
+  | (Omit<Extract<ProgressData, { type: 'bash' }>, 'totalBytes'> & { totalBytes: number | bigint })
+
 export type ProgressBlock = {
   type: 'progress'
   id: string
   variant: ProgressVariant
   category: ActionCategory
-  data: ProgressData
+  data: ConversationProgressData
   ts: number
   parentToolUseId?: string
 }

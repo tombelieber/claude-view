@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { WorkflowRightPanel } from '../components/workflows/WorkflowRightPanel'
+import { WorkflowRightPanel, type WorkflowTab } from '../components/workflows/WorkflowRightPanel'
 import type { StageAttempt, StageStatus } from '../components/workflows/WorkflowStageColumn'
 import { useWorkflow } from '../hooks/use-workflows'
-
-export type WorkflowTab = 'preview' | 'runner'
 
 export function WorkflowDetailPage() {
   const { id } = useParams<{ id: string }>()

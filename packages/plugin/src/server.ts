@@ -11,8 +11,8 @@ const { version } = require('../package.json') as { version: string }
 
 // Hand-written tools take precedence — dedup by name
 const HAND_WRITTEN = [...sessionTools, ...statsTools, ...liveTools]
-const handWrittenNames = new Set(HAND_WRITTEN.map(t => t.name))
-const dedupedGenerated = allGeneratedTools.filter(t => !handWrittenNames.has(t.name))
+const handWrittenNames = new Set(HAND_WRITTEN.map((t) => t.name))
+const dedupedGenerated = allGeneratedTools.filter((t) => !handWrittenNames.has(t.name))
 const ALL_TOOLS = [...HAND_WRITTEN, ...dedupedGenerated]
 export const TOOL_COUNT = ALL_TOOLS.length
 

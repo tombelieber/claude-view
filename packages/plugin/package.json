@@ -24,8 +24,8 @@
     "zod": "^3.24"
   },
   "devDependencies": {
-    "typescript": "^5.7",
-    "@types/node": "^22"
+    "typescript": "~5.9.3",
+    "@types/node": "^22.0.0"
   },
   "engines": {
     "node": ">=18"
@@ -47,5 +47,8 @@
   "bugs": {
     "url": "https://github.com/tombelieber/claude-view/issues"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "exports": {
+    ".": "./dist/index.js"
+  }
 }

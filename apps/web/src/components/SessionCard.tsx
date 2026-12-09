@@ -1,6 +1,6 @@
+import type { SessionSourceInfo } from '@claude-view/shared/types/generated/SessionSourceInfo'
 import * as ContextMenu from '@radix-ui/react-context-menu'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import type { SessionSourceInfo } from '@claude-view/shared/types/generated/SessionSourceInfo'
 import {
   Archive,
   Code2,

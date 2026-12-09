@@ -1,10 +1,10 @@
+import type { SessionOwnership } from '@claude-view/shared/types/generated/SessionOwnership'
 import type { IDockviewPanelProps } from 'dockview-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { LiveContextData } from '../../hooks/use-context-percent'
-import type { SessionOwnership } from '@claude-view/shared/types/generated/SessionOwnership'
-import { CliTerminal } from '../cli-terminal/CliTerminal'
 import { ChatSession } from '../../pages/ChatSession'
+import { CliTerminal } from '../cli-terminal/CliTerminal'
 
 interface ChatPanelParams {
   sessionId: string

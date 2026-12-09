@@ -1,5 +1,5 @@
-import type { WorktreeState } from '../../../../../types/sidecar-protocol'
 import { GitBranch } from 'lucide-react'
+import type { WorktreeState } from '../../../../../types/sidecar-protocol'
 
 interface Props {
   data: WorktreeState

@@ -32,9 +32,7 @@ describe('codegen', () => {
     const { statsTools } = await import('../tools/stats.js')
     const { liveTools } = await import('../tools/live.js')
 
-    const handWritten = new Set(
-      [...sessionTools, ...statsTools, ...liveTools].map((t) => t.name),
-    )
+    const handWritten = new Set([...sessionTools, ...statsTools, ...liveTools].map((t) => t.name))
     const generated = allGeneratedTools.map((t) => t.name)
     const conflicts = generated.filter((n) => handWritten.has(n))
     expect(conflicts).toEqual([])

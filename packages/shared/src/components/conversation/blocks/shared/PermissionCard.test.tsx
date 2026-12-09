@@ -1,9 +1,9 @@
 // Tests for PermissionCard — guards the critical permission request/response flow.
 // This is a turn-blocking interaction: bugs here break the chat pipeline.
 
-import type { PermissionRequest } from '../../../../types/sidecar-protocol'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { PermissionRequest } from '../../../../types/sidecar-protocol'
 import { PermissionCard } from './PermissionCard'
 
 function makePermission(overrides: Partial<PermissionRequest> = {}): PermissionRequest {

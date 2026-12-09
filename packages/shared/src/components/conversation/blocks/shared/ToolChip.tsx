@@ -1,9 +1,8 @@
-import type { ToolExecution } from '../../../../types/blocks'
 import {
   Bot,
   Check,
-  FileText,
   FilePlus,
+  FileText,
   Files,
   Globe,
   Loader2,
@@ -14,6 +13,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react'
+import type { ToolExecution } from '../../../../types/blocks'
 import { cn } from '../../../../utils/cn'
 
 interface ToolChipProps {

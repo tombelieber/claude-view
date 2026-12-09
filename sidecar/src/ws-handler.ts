@@ -114,7 +114,7 @@ export function handleWebSocket(ws: WebSocket, controlId: string, registry: Sess
     JSON.stringify({
       type: 'blocks_snapshot',
       blocks: session.accumulator.getBlocks(),
-    }),
+    } satisfies ServerEvent),
   )
 
   // 5. Subscribe to live events AFTER cached messages are sent.
@@ -146,7 +146,7 @@ export function handleWebSocket(ws: WebSocket, controlId: string, registry: Sess
             JSON.stringify({
               type: 'blocks_update',
               blocks: session.accumulator.getBlocks(),
-            }),
+            } satisfies ServerEvent),
           )
         }
       }

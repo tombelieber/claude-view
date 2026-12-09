@@ -5,8 +5,8 @@
  * Root cause: Dockview v5 moves the DOM portal on drag-drop without
  * React remount. scrollTop resets to 0. onDidGroupChange is the signal.
  */
-import { render, act } from '@testing-library/react'
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { act, render } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Mock dependencies
 vi.mock('react-router-dom', () => ({

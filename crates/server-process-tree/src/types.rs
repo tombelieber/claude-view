@@ -4,10 +4,7 @@ use ts_rs::TS;
 /// Which top-level section a process belongs to.
 /// Serializes as PascalCase to match TypeScript enum convention for discriminated unions.
 #[derive(Debug, Clone, Serialize, TS)]
-#[cfg_attr(
-    feature = "codegen",
-    ts(export, export_to = "../../../apps/web/src/types/generated/")
-)]
+#[cfg_attr(feature = "codegen", ts(export))]
 pub enum ProcessCategory {
     /// Claude itself + claude-view — the "brain" processes.
     ClaudeEcosystem,
@@ -17,10 +14,7 @@ pub enum ProcessCategory {
 
 /// Fine-grained tag within `ClaudeEcosystem`.
 #[derive(Debug, Clone, Serialize, TS)]
-#[cfg_attr(
-    feature = "codegen",
-    ts(export, export_to = "../../../apps/web/src/types/generated/")
-)]
+#[cfg_attr(feature = "codegen", ts(export))]
 #[serde(rename_all = "camelCase")]
 pub enum EcosystemTag {
     /// `claude` binary launched from a terminal/shell.
@@ -39,10 +33,7 @@ pub enum EcosystemTag {
 /// Staleness heuristic for unparented processes.
 /// Serializes as PascalCase intentionally (matches discriminated union convention).
 #[derive(Debug, Clone, Serialize, TS)]
-#[cfg_attr(
-    feature = "codegen",
-    ts(export, export_to = "../../../apps/web/src/types/generated/")
-)]
+#[cfg_attr(feature = "codegen", ts(export))]
 pub enum Staleness {
     /// Recent CPU activity (>0.1%) or recently started (<60s).
     Active,
@@ -55,10 +46,7 @@ pub enum Staleness {
 
 /// A single OS process, classified and enriched.
 #[derive(Debug, Clone, Serialize, TS)]
-#[cfg_attr(
-    feature = "codegen",
-    ts(export, export_to = "../../../apps/web/src/types/generated/")
-)]
+#[cfg_attr(feature = "codegen", ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct ClassifiedProcess {
     pub pid: u32,
@@ -91,10 +79,7 @@ pub struct ClassifiedProcess {
 
 /// The full classified process tree snapshot.
 #[derive(Debug, Clone, Serialize, TS)]
-#[cfg_attr(
-    feature = "codegen",
-    ts(export, export_to = "../../../apps/web/src/types/generated/")
-)]
+#[cfg_attr(feature = "codegen", ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct ProcessTreeSnapshot {
     #[ts(type = "number")]
@@ -106,10 +91,7 @@ pub struct ProcessTreeSnapshot {
 
 /// Aggregate statistics across the classified tree.
 #[derive(Debug, Clone, Serialize, TS)]
-#[cfg_attr(
-    feature = "codegen",
-    ts(export, export_to = "../../../apps/web/src/types/generated/")
-)]
+#[cfg_attr(feature = "codegen", ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct ProcessTreeTotals {
     pub ecosystem_cpu: f32,

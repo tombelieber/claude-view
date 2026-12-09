@@ -1,3 +1,4 @@
+import type { SessionOwnership } from '@claude-view/shared/types/generated/SessionOwnership'
 import { describe, expect, it } from 'vitest'
 import {
   derivePanelMode,
@@ -6,7 +7,6 @@ import {
   modeToInputBar,
 } from './derive-panel-mode'
 import type { SessionState } from './derive-panel-mode'
-import type { SessionOwnership } from '@claude-view/shared/types/generated/SessionOwnership'
 
 // Helper ownership objects
 const tmuxOwnership: SessionOwnership = { tmux: { cliSessionId: 'cv-1' } }

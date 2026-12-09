@@ -1,5 +1,5 @@
-import type { TaskStarted } from '../../../../../types/sidecar-protocol'
 import { Play } from 'lucide-react'
+import type { TaskStarted } from '../../../../../types/sidecar-protocol'
 
 interface Props {
   data: TaskStarted

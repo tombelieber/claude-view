@@ -18,20 +18,16 @@ export function acquiringTransition(s: AcquiringStep, e: AcquiringEvent): Acquir
     case 'posting':
       if (e.type === 'ACQUIRE_OK')
         return { stay: true, state: { step: 'ws_connecting', controlId: e.controlId } }
-      if (e.type === 'ACQUIRE_FAILED')
-        return { stay: false, exit: 'action_failed', error: e.error }
+      if (e.type === 'ACQUIRE_FAILED') return { stay: false, exit: 'action_failed', error: e.error }
       return { stay: true, state: s }
 
     case 'ws_connecting':
-      if (e.type === 'ACQUIRE_FAILED')
-        return { stay: false, exit: 'action_failed', error: e.error }
-      if (e.type === 'SESSION_INIT')
-        return { stay: false, exit: 'active', controlId: s.controlId }
+      if (e.type === 'ACQUIRE_FAILED') return { stay: false, exit: 'action_failed', error: e.error }
+      if (e.type === 'SESSION_INIT') return { stay: false, exit: 'active', controlId: s.controlId }
       return { stay: true, state: s }
 
     case 'ws_initializing':
-      if (e.type === 'SESSION_INIT')
-        return { stay: false, exit: 'active', controlId: s.controlId }
+      if (e.type === 'SESSION_INIT') return { stay: false, exit: 'active', controlId: s.controlId }
       if (e.type === 'INIT_TIMEOUT')
         return { stay: false, exit: 'ws_fatal', error: 'Session init timed out' }
       return { stay: true, state: s }

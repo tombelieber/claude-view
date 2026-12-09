@@ -1,6 +1,6 @@
-import type { TurnBoundaryBlock } from '../../../../types/blocks'
 import { AlertTriangle, ChevronDown, ChevronRight, ShieldOff } from 'lucide-react'
 import { useState } from 'react'
+import type { TurnBoundaryBlock } from '../../../../types/blocks'
 import { CollapsibleJson } from '../shared/CollapsibleJson'
 import { StatusBadge } from '../shared/StatusBadge'
 

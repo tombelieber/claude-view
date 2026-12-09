@@ -13,8 +13,8 @@ import {
 // our light-mode CSS variables in dockview-theme.css).
 const cvTheme = { name: 'cv', className: 'dockview-theme-cv' }
 import { createContext, useCallback, useContext, useEffect, useRef } from 'react'
-import { useDockviewPersistence } from '../../hooks/use-dockview-persistence'
 import { MIN_PANE_H, MIN_PANE_W } from '../../hooks/use-auto-layout'
+import { useDockviewPersistence } from '../../hooks/use-dockview-persistence'
 import { useFocusFollowsMouse } from '../../hooks/use-focus-follows-mouse'
 import type { DisplayMode } from '../../store/monitor-store'
 import { CliTerminal } from '../cli-terminal/CliTerminal'

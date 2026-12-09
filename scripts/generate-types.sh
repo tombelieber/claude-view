@@ -39,6 +39,10 @@ echo "Generating TypeScript types from Rust structs..."
 # test target, so they must be run explicitly — omitting this froze
 # HookFields.ts / JsonlFields.ts at their pre-extraction state.
 "$ROOT_DIR/scripts/cq" test -p claude-view-server-live-state --features codegen export_bindings -- --nocapture
+"$ROOT_DIR/scripts/cq" test -p claude-view-server-insights --features codegen export_bindings -- --nocapture
+"$ROOT_DIR/scripts/cq" test -p claude-view-server-process-tree --features codegen export_bindings -- --nocapture
+"$ROOT_DIR/scripts/cq" test -p claude-view-server-teams --features codegen export_bindings -- --nocapture
+"$ROOT_DIR/scripts/cq" test -p claude-view-server-types --features codegen export_bindings -- --nocapture
 "$ROOT_DIR/scripts/cq" test -p claude-view-server --features codegen export_bindings -- --nocapture
 
 # Post-process: fix cross-package JsonValue import that ts-rs generates
@@ -50,41 +54,22 @@ if [ -f "$AGENT_STATE" ]; then
   mv "$tmp_file" "$AGENT_STATE"
 fi
 
-# Format + organize imports with Biome so output matches project style and pre-commit hook
-# Uses `biome check --write` (not `biome format`) to include organizeImports
-# Linting is disabled for generated dirs via biome.json overrides
+# Resolve ts-rs paths before sorting imports. Shared exports should resolve
+# locally, and web exports reference shared types through its package exports.
+SHARED_GEN="packages/shared/src/types/generated"
+WEB_GEN="apps/web/src/types/generated"
+perl -i -pe '
+  s{from ["\x27][^"\x27]*?/apps/web/src/types/generated/(\w+)["\x27]}{
+    -f "'"$SHARED_GEN"'/$1.ts" ? "from \x27./$1\x27" : $&
+  }ge;
+' "$SHARED_GEN"/*.ts
+perl -i -pe '
+  s{from ["\x27][^"\x27]*?/packages/shared/src/types/generated/(\w+)["\x27]}{from \x27\@claude-view/shared/types/generated/$1\x27}g;
+' "$WEB_GEN"/*.ts
+
 echo ""
 echo "Formatting generated types with Biome..."
-bunx biome check --write --no-errors-on-unmatched \
-  packages/shared/src/types/generated/ \
-  apps/web/src/types/generated/
-
-# Post-process: localize cross-package imports that escape shared's rootDir.
-# ts-rs emits absolute-ish `../../../../../apps/web/src/types/generated/X`
-# imports for types that are ALSO generated into shared (X exists in both
-# trees). Those escape `packages/shared`'s tsconfig rootDir (TS6059).
-#
-# Root-cause fix (replaces a brittle hand-maintained type-name allowlist that
-# silently drifted — it missed PendingInteractionMeta/SessionOwnership):
-# for every shared generated file, rewrite any apps/web escape to a local
-# `./X` import IFF `packages/shared/src/types/generated/X.ts` exists. Types
-# that genuinely live only in apps/web are left untouched.
-#
-# MUST run AFTER Biome: ts-rs emits DOUBLE-quoted imports, Biome rewrites them
-# to single quotes. This regex matches single-quoted imports, so running it
-# before Biome silently no-ops (the bug that froze LiveSession.ts's imports
-# pointing into apps/web and broke `packages/shared` typecheck).
-SHARED_GEN="packages/shared/src/types/generated"
-if [ -d "$SHARED_GEN" ]; then
-  for f in "$SHARED_GEN"/*.ts; do
-    [ -f "$f" ] || continue
-    perl -i -pe '
-      s{from '\''[^'\'']*?/apps/web/src/types/generated/(\w+)'\''}{
-        -f "'"$SHARED_GEN"'/$1.ts" ? "from '\''./$1'\''" : $&
-      }ge;
-    ' "$f"
-  done
-fi
+./node_modules/.bin/biome check --write --no-errors-on-unmatched "$SHARED_GEN" "$WEB_GEN"
 
 echo ""
 echo "=== Shared types (packages/shared/src/types/generated/) ==="

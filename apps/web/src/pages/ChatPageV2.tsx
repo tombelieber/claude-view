@@ -1,14 +1,14 @@
+import type { LiveSession } from '@claude-view/shared/types/generated'
 import { useQueryClient } from '@tanstack/react-query'
 import type { DockviewApi } from 'dockview-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { ChatDockLayout } from '../components/chat/ChatDockLayout'
-import { useDockLayoutStore } from '../store/dock-layout-store'
 import { SessionSidebar } from '../components/conversation/sidebar/SessionSidebar'
-import { useActiveSessions } from '../store/live-session-store'
-import type { LiveSession } from '@claude-view/shared/types/generated'
 import { useChatKeyboardShortcuts } from '../hooks/use-chat-keyboard-shortcuts'
 import type { LiveContextData } from '../hooks/use-context-percent'
+import { useDockLayoutStore } from '../store/dock-layout-store'
+import { useActiveSessions } from '../store/live-session-store'
 import type { SessionInfo } from '../types/generated/SessionInfo'
 
 /** Derive tab title using the same logic as the sidebar's SessionListItem. */

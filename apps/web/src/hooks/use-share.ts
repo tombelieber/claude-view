@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { trackFeatureAction } from '../lib/telemetry-track'
 import { getAccessToken } from '../lib/supabase'
+import { trackFeatureAction } from '../lib/telemetry-track'
 
 interface ShareResponse {
   token: string

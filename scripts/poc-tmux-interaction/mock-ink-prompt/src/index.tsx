@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs'
 /**
  * Mock Ink prompt that mimics Claude Code's AskUserQuestion rendering.
  *
@@ -11,9 +12,8 @@
  *   MOCK_OPTIONS='[{"label":"Option A","description":"First"},{"label":"Option B","description":"Second"},{"label":"Option C","description":"Third"}]' \
  *   node dist/index.js
  */
-import { render, Text, Box } from 'ink'
+import { Box, Text, render } from 'ink'
 import SelectInput from 'ink-select-input'
-import { writeFileSync } from 'node:fs'
 
 interface Option {
   label: string

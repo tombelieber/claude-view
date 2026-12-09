@@ -1,9 +1,9 @@
 import { ErrorBoundary } from '@claude-view/shared/components/ErrorBoundary'
-import { useSessionChannel } from '../../hooks/use-session-channel'
-import { useMonitorStore } from '../../store/monitor-store'
 import { ConversationThread } from '@claude-view/shared/components/conversation/ConversationThread'
 import { chatRegistry } from '@claude-view/shared/components/conversation/blocks/chat/registry'
 import { developerRegistry } from '@claude-view/shared/components/conversation/blocks/developer/registry'
+import { useSessionChannel } from '../../hooks/use-session-channel'
+import { useMonitorStore } from '../../store/monitor-store'
 
 interface BlockTerminalPaneProps {
   sessionId: string

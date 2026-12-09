@@ -1,5 +1,5 @@
-import type { TaskProgressEvent } from '../../../../../types/sidecar-protocol'
 import { Activity } from 'lucide-react'
+import type { TaskProgressEvent } from '../../../../../types/sidecar-protocol'
 
 interface Props {
   data: TaskProgressEvent

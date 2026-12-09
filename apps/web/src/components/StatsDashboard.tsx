@@ -23,12 +23,12 @@ import { resolveSessionBreakdown, scopeLabel } from '../lib/analytics-scope'
 import { buildSessionUrl } from '../lib/url-utils'
 import { cn } from '../lib/utils'
 import { AIGenerationStats } from './AIGenerationStats'
-import { ByAgentCard } from './analytics/ByAgentCard'
 import { CoachCard } from './CoachCard'
 import { ContributionSummaryCard } from './ContributionSummaryCard'
 import { DashboardMetricsGrid } from './DashboardMetricsGrid'
 import { DashboardSkeleton, EmptyState, ErrorState } from './LoadingStates'
 import { TokenCostSummary } from './TokenCostSummary'
+import { ByAgentCard } from './analytics/ByAgentCard'
 import { DateRangePicker, TimeRangeSelector } from './ui'
 
 /** Format a timestamp to a human-readable date */

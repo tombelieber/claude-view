@@ -1,6 +1,7 @@
 // src/components/ActivitySparkline.tsx
 // Self-contained area chart — fetches activity data from /api/sessions/activity
 
+import { chartFontSize } from '@claude-view/design-tokens'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import {
@@ -12,7 +13,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { chartFontSize } from '@claude-view/design-tokens'
 import { useTheme } from '../hooks/use-theme'
 
 interface ActivityPoint {

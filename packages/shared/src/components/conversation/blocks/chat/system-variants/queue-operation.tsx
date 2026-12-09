@@ -1,5 +1,5 @@
-import type { QueueOperation } from '../../../../../types/sidecar-protocol'
 import { Clock } from 'lucide-react'
+import type { QueueOperation } from '../../../../../types/sidecar-protocol'
 
 interface Props {
   data: QueueOperation

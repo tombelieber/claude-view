@@ -3,9 +3,9 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { Clock, FolderOpen, GitBranch, MoreVertical } from 'lucide-react'
 import { forwardRef, useCallback, useState } from 'react'
 import type { SessionInfo } from '../../../types/generated/SessionInfo'
+import { PhaseBadge } from '../../PhaseBadge'
 import { SourceBadge } from '../../shared/SourceBadge'
 import { deriveDropdownActions, getStatusDotColor } from './session-list-helpers'
-import { PhaseBadge } from '../../PhaseBadge'
 
 interface Props {
   session: SessionInfo & {

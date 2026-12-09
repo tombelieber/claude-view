@@ -51,6 +51,6 @@
   "devDependencies": {
     "@tamagui/babel-plugin": "^2.0.0-rc.18",
     "@types/react": "~19.2.10",
-    "typescript": "~5.9.2"
+    "typescript": "~5.9.3"
   }
 }

@@ -1,10 +1,10 @@
-import { renderHook, act } from '@testing-library/react'
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import {
-  useInteractionResponder,
   type InteractRequest,
+  useInteractionResponder,
 } from '@claude-view/shared/hooks/useInteractionResponder'
 import type { SessionOwnership } from '@claude-view/shared/types/generated/SessionOwnership'
+import { act, renderHook } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // --- Mock fetch ---
 const mockFetch = vi.fn()
