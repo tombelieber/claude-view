@@ -19,9 +19,7 @@ test.describe('Chat V2 Dockview', () => {
     // Sidebar header shows "Chats" title
     await expect(sidebar.locator('text=Chats')).toBeVisible()
 
-    // New chat button exists (PenSquare icon button with title "New chat")
-    const newChatBtn = sidebar.locator('button[title="New chat"]')
-    await expect(newChatBtn).toBeVisible()
+    await expect(sidebar.getByRole('button', { name: 'New Chat', exact: true })).toBeVisible()
 
     // Search input exists
     const searchInput = sidebar.locator('input[placeholder="Search chats..."]')

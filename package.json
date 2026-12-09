@@ -8,6 +8,9 @@
   "workspaces": ["apps/*", "packages/*", "sidecar"],
   "scripts": {
     "dev": "bash scripts/dev.sh",
+    "dev:isolated": "bun tools/dev-harness.mts",
+    "worktree:new": "bun tools/worktree-new.mts",
+    "test:e2e:local": "bun tools/e2e-shards.mts",
     "dev:cleanup": "bash scripts/dev-cleanup.sh",
     "dev:web": "turbo dev --filter=@claude-view/web",
     "dev:landing": "turbo dev --filter=@claude-view/landing",

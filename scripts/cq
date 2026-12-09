@@ -220,7 +220,18 @@ exec perl -MFcntl=:flock -MPOSIX=:sys_wait_h -e '
 
   # Exit with cargo exit code
   if (POSIX::WIFEXITED($status)) {
-    exit(POSIX::WEXITSTATUS($status));
+    my $code = POSIX::WEXITSTATUS($status);
+    my $snapshot = $ENV{CLAUDE_VIEW_CQ_SERVER_SNAPSHOT};
+    if ($code == 0 && defined($snapshot) && "@ARGV" eq "build -p claude-view-server") {
+      # Pin this build before releasing the shared queue to another worktree.
+      my $binary = "$ENV{CARGO_TARGET_DIR}/debug/claude-view";
+      unless (link($binary, $snapshot)) {
+        require File::Copy;
+        File::Copy::copy($binary, $snapshot) or die "Cannot snapshot $binary: $!\n";
+        chmod(0700, $snapshot) or die "Cannot mark $snapshot executable: $!\n";
+      }
+    }
+    exit($code);
   }
   exit(1);
 ' "$LOCK_FILE" "$CARGO" "$@"

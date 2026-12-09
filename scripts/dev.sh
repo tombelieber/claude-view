@@ -19,6 +19,15 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+if [[ "${1:-}" == "--" ]]; then shift; fi
+if [[ "${1:-}" == "--isolated" ]]; then
+  shift
+  exec bun tools/dev-harness.mts "$@"
+fi
+if [[ "${CLAUDE_VIEW_ISOLATED:-}" == "1" ]]; then
+  exec bun tools/dev-harness.mts "$@"
+fi
+
 # 1. Clean pre-flight: ports + orphan processes.
 echo "⟳ cleaning up old dev processes..."
 bash scripts/dev-cleanup.sh --quiet

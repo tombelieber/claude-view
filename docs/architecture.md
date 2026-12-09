@@ -86,3 +86,29 @@ and release qualification. GitHub Actions handle release builds and publishing.
 
 Use `./scripts/cq` for build, test, check, Clippy, run, bench and doc tasks.
 It queues heavy jobs and shares the Cargo target directory across worktrees.
+
+
+## Isolated development and E2E
+
+If Chromium is missing, run `bun run --cwd apps/web playwright install --only-shell chromium`.
+
+- `bun run worktree:new -- <branch> [base-ref]` creates a linked checkout in
+  `<repoParent>/<repoName>-worktrees/<branch-slug>` and installs frozen
+  dependencies and hooks. Use `--existing` to check out an existing local
+  branch, `--dir` to pick another directory, or `--no-install` to skip
+  dependency and hook setup. Use `--dry-run --json` to inspect the plan.
+- `bun run dev:isolated` (also `bun dev -- --isolated`) starts Rust, the Sidecar
+  and Vite on ephemeral loopback ports. It reports URLs and log paths after
+  all three respond. Use `--json` for a single machine-readable line. Ctrl-C
+  stops this instance. Use `--keep-logs` or `--keep-data` to retain temporary
+  files, `--log-dir` or `--data-dir` for persistent paths, and `--rust-port`,
+  `--sidecar-port` or `--web-port` to request specific ports.
+- `bun run test:e2e:local -- --list` shows available shards. Run
+  `bun run test:e2e:local -- --shard smoke` for a quick check or omit
+  `--shard` to run the offline shards. Repeat `--shard` to select several
+  and set `--concurrency` to bound parallel stacks. Each run builds the web,
+  Sidecar and Rust once. Each shard uses its own ports, app data and log
+  directory. The three SDK specs run only with `--shard chat-live`.
+- `bun run dev:cleanup` scopes cleanup to the current worktree. `--all`
+  explicitly permits global cleanup. `--ports-only` clears configured
+  listeners regardless of worktree.

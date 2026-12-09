@@ -15,6 +15,9 @@ Project-wide instructions for Codex/Codex-style agents working in this repo.
 | --- | --- |
 | Install dependencies and hooks | `bun install` |
 | Start local development | `bun dev` |
+| Start isolated dev stack | `bun run dev:isolated` |
+| Bootstrap a sibling worktree | `bun run worktree:new -- <branch> [base-ref]` |
+| Run parallel local browser checks | `bun run test:e2e:local` |
 | Architecture and static checks | `bun run check:fast` |
 | See affected verification | `bun run verify:affected -- --plan` |
 | Run affected verification | `bun run verify:affected` |

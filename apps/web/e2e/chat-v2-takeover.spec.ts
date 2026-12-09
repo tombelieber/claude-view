@@ -34,23 +34,19 @@ test.describe('Chat V2 Takeover', () => {
     await page.screenshot({ path: 'e2e/screenshots/chat-v2-takeover-smoke.png' })
   })
 
-  test('new chat button in sidebar navigates to /chat', async ({ page }) => {
-    // Navigate to a session first
+  test('new chat button opens a blank dock tab', async ({ page }) => {
     await page.goto('/chat')
-    await page.waitForLoadState('domcontentloaded')
-    await page.waitForTimeout(2000)
 
-    const sidebar = page.locator('nav[aria-label="Chat history"]')
-    await expect(sidebar).toBeVisible({ timeout: 10000 })
+    const dock = page.locator('.dockview-theme-cv')
+    await expect(dock).toBeVisible()
+    const blankTabs = dock.locator('.dv-tab').filter({ hasText: 'New Chat' })
+    const before = await blankTabs.count()
+    const sidebar = page.getByRole('navigation', { name: 'Chat history' })
 
-    // Click new chat button
-    const newChatBtn = sidebar.locator('button[title="New chat"]')
-    await expect(newChatBtn).toBeVisible()
-    await newChatBtn.click()
-    await page.waitForTimeout(500)
+    await sidebar.getByRole('button', { name: 'New Chat', exact: true }).click()
 
-    // Should navigate to /chat (no session ID)
-    expect(page.url()).toMatch(/\/chat\/?$/)
+    await expect(blankTabs).toHaveCount(before + 1)
+    await expect(page).toHaveURL(/\/chat\/?$/)
 
     await page.screenshot({ path: 'e2e/screenshots/chat-v2-new-chat.png' })
   })

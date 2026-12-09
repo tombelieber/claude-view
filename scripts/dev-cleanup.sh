@@ -1,26 +1,18 @@
 #!/usr/bin/env bash
-# scripts/dev-cleanup.sh
-# Full dev-stack cleanup: kills port holders AND orphan process by name.
-#
-# Why both? `cleanupport` (port-only) misses orphan tsx/node/cargo-watch
-# processes that crashed without releasing a port. They hold file locks,
-# module caches, and can resurface as "Cannot find module './cjs/index.cjs'"
-# ghost errors when the next `bun dev` starts.
-#
-# This script is the ONLY safe pre-dev hook. Run it before any `bun dev`.
-#
-# Usage:
-#   bash scripts/dev-cleanup.sh          # kill ports + orphan processes (default)
-#   bash scripts/dev-cleanup.sh --quiet  # only print if something was killed
-#   bash scripts/dev-cleanup.sh --ports-only  # legacy behaviour
+# Clean up the current worktree. Use --all for global cleanup or
+# --ports-only to explicitly clear the configured dev ports.
 set -euo pipefail
 
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
 QUIET=0
 PORTS_ONLY=0
+ALL=0
 for arg in "$@"; do
   case "$arg" in
     --quiet) QUIET=1 ;;
     --ports-only) PORTS_ONLY=1 ;;
+    --all) ALL=1 ;;
+    *) echo "Unknown cleanup option: $arg" >&2; exit 2 ;;
   esac
 done
 
@@ -30,81 +22,72 @@ log() {
   fi
 }
 
-# Ports we own — keep in sync with package.json scripts and vite.config.ts.
-# SHOULD be the single source of truth for dev ports.
-# 47892=rust-server, 5173=vite-web, 3001=sidecar, 6006=storybook
-PORTS=(47892 5173 3001 6006)
+belongs_to_worktree() {
+  local cwd owner
+  cwd="$(lsof -a -p "$1" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' || true)"
+  case "$cwd" in
+    "$ROOT"|"$ROOT/"*) ;;
+    *) return 1 ;;
+  esac
+  # A linked worktree can itself live under ROOT (for example .worktrees/*).
+  owner="$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null)" || return 1
+  [ "$owner" = "$ROOT" ]
+}
 
-# Process name patterns that match our own stack only. We NEVER kill by
-# bare "node" — that would nuke every Node process on the machine.
-#
-# Patterns matched with pgrep -f (command-line match):
-#   sidecar/src/index.ts     — the dev sidecar (tsx watch)
-#   sidecar/dist/index.js    — the prod sidecar (built)
-#   claude-view-server       — our Rust binary name
-#   cargo-watch.*claude-view-server — cargo watcher running our binary
-PROCESS_PATTERNS=(
-  'sidecar/src/index.ts'
-  'sidecar/dist/index.js'
+port_holders() {
+  lsof -nP -ti "tcp:$1" -sTCP:LISTEN 2>/dev/null || true
+}
+
+kill_owned() {
+  local pid="$1"
+  if [ "$pid" = "$$" ] || [ "$pid" = "$PPID" ]; then return; fi
+  if [ "$ALL" -eq 0 ] && [ "$PORTS_ONLY" -eq 0 ] && ! belongs_to_worktree "$pid"; then
+    return
+  fi
+  if kill -KILL "$pid" 2>/dev/null; then
+    log "  • stopped PID $pid ($2)"
+    killed_any=1
+  fi
+}
+
+PORTS=("${CLAUDE_VIEW_PORT:-47892}" "${VITE_PORT:-5173}" "${SIDECAR_PORT:-3001}" 6006)
+PATTERNS=(
+  'sidecar/(src/index.ts|dist/index.js)'
+  'node .*--import tsx.*src/index.ts'
   'claude-view-server'
-  'cargo-watch.*claude-view-server'
-  # Agent-spawned orphans: storybook, esbuild, preview servers.
-  # Scoped to this repo's node_modules to avoid killing other projects.
+  '/(debug|release|claude-view-(dev|e2e-build)-[^/]+)/claude-view( |$)'
   'claude-view.*storybook dev'
   'claude-view.*esbuild.*--ping'
   'claude-view.*astro preview'
   'claude-view.*turbo.*preview'
 )
-
 killed_any=0
 
-# 1. Kill by port
-for port in "${PORTS[@]}"; do
-  pids="$(lsof -ti "tcp:$port" 2>/dev/null || true)"
-  if [ -n "$pids" ]; then
-    log "  • port :$port held by PID $pids → killing"
-    # Best-effort; `|| true` so a dead PID doesn't fail the script
-    echo "$pids" | xargs kill -9 2>/dev/null || true
-    killed_any=1
-  fi
-done
-
-# 2. Kill orphan processes by name pattern
 if [ "$PORTS_ONLY" -eq 0 ]; then
-  for pattern in "${PROCESS_PATTERNS[@]}"; do
-    # pgrep -f matches the full command line. -a prints pid + cmd for logging.
-    # Exclude our own PID and shell's PID from the match set.
-    matches="$(pgrep -f "$pattern" 2>/dev/null || true)"
-    if [ -n "$matches" ]; then
-      for pid in $matches; do
-        # Skip self and parent (the dev-cleanup.sh invocation)
-        if [ "$pid" = "$$" ] || [ "$pid" = "$PPID" ]; then
-          continue
-        fi
-        # Safety: verify the process still exists before killing
-        if kill -0 "$pid" 2>/dev/null; then
-          cmd="$(ps -p "$pid" -o command= 2>/dev/null | head -c 80 || echo '?')"
-          log "  • orphan PID $pid ($cmd...) → killing"
-          kill -9 "$pid" 2>/dev/null || true
-          killed_any=1
-        fi
-      done
-    fi
+  for pattern in "${PATTERNS[@]}"; do
+    for pid in $(pgrep -f "$pattern" 2>/dev/null || true); do
+      kill_owned "$pid" 'dev process'
+    done
   done
 fi
 
-if [ "$killed_any" -eq 0 ]; then
-  log "  • nothing to clean up"
-fi
-
-# 3. Verify ports are actually free (race guard)
-sleep 0.2
 for port in "${PORTS[@]}"; do
-  if lsof -ti "tcp:$port" >/dev/null 2>&1; then
-    echo "✗ port :$port STILL in use after cleanup — manual intervention required:" >&2
-    echo "    lsof -i :$port" >&2
-    exit 1
-  fi
+  for pid in $(port_holders "$port"); do
+    kill_owned "$pid" "port :$port"
+  done
 done
 
-exit 0
+if [ "$killed_any" -eq 0 ]; then
+  log "  • nothing to clean up"
+else
+  sleep 0.2
+fi
+
+for port in "${PORTS[@]}"; do
+  for pid in $(port_holders "$port"); do
+    if [ "$ALL" -eq 1 ] || [ "$PORTS_ONLY" -eq 1 ] || belongs_to_worktree "$pid"; then
+      echo "✗ port :$port still held by PID $pid after cleanup" >&2
+      exit 1
+    fi
+  done
+done

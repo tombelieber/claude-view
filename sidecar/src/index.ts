@@ -2,7 +2,7 @@
 // CLAUDECODE=1 blocks nested SDK sessions (anti-recursion guard in Claude Code).
 // The sidecar spawns SDK child processes that must NOT inherit this flag.
 // Must be deleted before any query() call — do it at startup.
-process.env.CLAUDECODE = undefined
+Reflect.deleteProperty(process.env, 'CLAUDECODE')
 
 import { createAdaptorServer } from '@hono/node-server'
 import { Hono } from 'hono'
@@ -57,8 +57,7 @@ const server = createAdaptorServer(app)
 server.on('error', (err: NodeJS.ErrnoException) => {
   if (err.code === 'EADDRINUSE') {
     console.error(`[sidecar] ✗ Port ${SIDECAR_PORT} is already in use.`)
-    console.error('[sidecar]   Another sidecar may be running. To clear:')
-    console.error(`[sidecar]     lsof -ti :${SIDECAR_PORT} | xargs kill -9`)
+    console.error('[sidecar]   Set SIDECAR_PORT to a free port or stop the owning stack.')
     process.exit(1)
   }
   console.error('[sidecar] ✗ Server error:', err)
@@ -67,11 +66,11 @@ server.on('error', (err: NodeJS.ErrnoException) => {
 
 const memoryMonitor = startMemoryMonitor(() => registry.activeCount)
 
-server.listen(SIDECAR_PORT, () => {
-  console.log(`[sidecar] Listening on :${SIDECAR_PORT}`)
-  console.log(`[sidecar] PID: ${process.pid}`)
+server.listen({ port: SIDECAR_PORT, host: process.env.SIDECAR_BIND_ADDR }, () => {
+  console.info(`[sidecar] Listening on :${SIDECAR_PORT}`)
+  console.info(`[sidecar] PID: ${process.pid}`)
   // Populate supported models cache (fire-and-forget, refreshes hourly)
-  startModelCacheRefresh()
+  if (process.env.CLAUDE_VIEW_SKIP_MODEL_REFRESH !== '1') startModelCacheRefresh()
 })
 
 // WS upgrade — /ws/chat/:sessionId and /ws/terminal/:tmuxSessionId

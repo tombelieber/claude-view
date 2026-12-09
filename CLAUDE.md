@@ -2,6 +2,11 @@
 
 Follow the repository instructions in [AGENTS.md](AGENTS.md).
 
+Use `bun run worktree:new -- <branch> [base-ref]` to bootstrap a sibling checkout,
+`bun run dev:isolated -- --json` to start an isolated dev stack, and
+`bun run test:e2e:local -- --shard smoke` for a browser smoke check. See the
+[local harness guide](docs/architecture.md#isolated-development-and-e2e) for options.
+
 ## Supply-Chain Malware Check (Shai-Hulud / Miasma / Hades — active campaign, June 2026)
 
 An active npm/PyPI worm campaign targets developers using Claude Code, Cursor, Gemini CLI, and VS Code. It plants `*-setup.pth` files in Python site-packages (auto-runs at interpreter startup), drops a Bun-based credential stealer, and injects malicious instructions into AI tool configs.

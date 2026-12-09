@@ -6,6 +6,9 @@ import { defineConfig } from 'vite'
 
 const rootPkg = JSON.parse(readFileSync(path.resolve(__dirname, '../../package.json'), 'utf-8'))
 
+const rustPort = process.env.CLAUDE_VIEW_PORT ?? '47892'
+const sidecarPort = process.env.SIDECAR_PORT ?? '3001'
+
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(rootPkg.version),
@@ -18,29 +21,28 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
+    port: Number(process.env.VITE_PORT ?? '5173'),
     host: true,
     proxy: {
-      // Sidecar TCP :3001 — must come before /api catch-all
+      // Sidecar TCP — must come before /api catch-all
       '/ws/chat': {
-        target: 'ws://localhost:3001',
+        target: `ws://127.0.0.1:${sidecarPort}`,
         ws: true,
         rewriteWsOrigin: true,
       },
       '/ws/terminal': {
-        target: 'ws://localhost:47892',
+        target: `ws://127.0.0.1:${rustPort}`,
         ws: true,
         rewriteWsOrigin: true,
       },
       '/api/sidecar': {
-        target: 'http://localhost:3001',
+        target: `http://127.0.0.1:${sidecarPort}`,
       },
-      // Main server :47892
       '/api/live/sessions': {
-        target: 'http://localhost:47892',
+        target: `http://127.0.0.1:${rustPort}`,
         ws: true,
       },
-      '/api': 'http://localhost:47892',
+      '/api': `http://127.0.0.1:${rustPort}`,
     },
   },
   build: {
