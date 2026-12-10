@@ -14,6 +14,26 @@ const rustHarness =
 const contractPath =
   /^(?:crates\/[^/]+\/src\/(?:routes(?:\/|\.rs$)|openapi\.rs$)|scripts\/(?:generate-types\.sh$|ci\/check-(?:generated-types|openapi-drift)\.sh$)|(?:apps\/web|packages\/shared)\/src\/types\/generated\/)/
 const routeCode = /#\s*\[\s*utoipa::path\b|\.route\s*\(/
+const releaseBumpFile =
+  /^(?:Cargo\.(?:toml|lock)$|(?:.*\/)?package\.json$|packages\/plugin\/\.claude-plugin\/plugin\.json$|apps\/landing\/src\/data\/site\.ts$|packages\/plugin\/scripts\/openapi\.json$)/
+const versionOnlyLine =
+  /^[+-]\s*(?:"version"\s*:\s*"[^"]+",?|version\s*=\s*"[^"]+"|export\s+const\s+VERSION\s*=\s*'[^']+')\s*$/
+
+function isReleaseBumpOnly(root: string, files: string[], base: string, includeWorktree: boolean) {
+  if (!files.length || !files.every((file) => releaseBumpFile.test(file))) return false
+  const diffArgs = includeWorktree
+    ? ['diff', '--unified=0', base, '--', ...files]
+    : ['diff', '--unified=0', base, 'HEAD', '--', ...files]
+  const diff = git(root, diffArgs)
+  let sawChange = false
+  for (const line of diff.split('\n')) {
+    if (!line || line.startsWith('+++') || line.startsWith('---') || line.startsWith('@@')) continue
+    if (!line.startsWith('+') && !line.startsWith('-')) continue
+    sawChange = true
+    if (!versionOnlyLine.test(line)) return false
+  }
+  return sawChange
+}
 
 function defaultBase(root: string) {
   try {
@@ -61,6 +81,13 @@ export function planVerification(
   const tsDirs = new Set<string>()
   const crates = new Map<string, string>()
   let allRust = false
+
+  if (isReleaseBumpOnly(root, files, base, includeWorktree)) {
+    if (files.includes('packages/plugin/scripts/openapi.json')) {
+      gates.push({ command: 'bash', args: ['scripts/ci/check-openapi-drift.sh'] })
+    }
+    return { gates, followUps, tsDirs, crates }
+  }
 
   for (const file of files) {
     const tsDir = file.match(tsRoots)?.[1]

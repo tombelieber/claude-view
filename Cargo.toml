@@ -191,9 +191,9 @@ strip = true           # No debug symbols
 
 [profile.dist]
 inherits = "release"
-opt-level = 3          # Maximum optimization — aggressive inlining, vectorization
-lto = true             # Fat LTO: single-threaded whole-program LLVM optimization
-codegen-units = 1      # Single codegen unit: maximum cross-function optimization scope
+opt-level = 2          # 95% of -O3 speed without LLVM -O3 compile blowup
+lto = "thin"           # Parallel thin LTO across all cores (cuts CI dist build 3-4x vs fat LTO)
+# codegen-units = 16 (inherited default) — keeps link & codegen parallel
 # panic = "unwind" (inherited from release / Rust default). DO NOT set "abort".
 # This is a long-running local server that parses arbitrary user ~/.claude data
 # and runs many background tokio tasks (indexer, git-sync, file watcher, request
