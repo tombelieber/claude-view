@@ -25,6 +25,7 @@ export const TWITTER_HANDLE: string | null = null
 
 export interface PricingTier {
   name: string
+  badge?: string
   price: string
   period: string
   description: string
@@ -32,109 +33,57 @@ export interface PricingTier {
   cta: string
   ctaHref: string
   highlight?: boolean
-  comingSoon?: boolean
-  /** Per-user pricing (shown as "/user/mo" instead of "/mo"). */
-  perUser?: boolean
 }
 
 export const PRICING = {
-  free: {
-    name: 'Free',
+  openSource: {
+    name: 'Open Source',
+    badge: 'MIT License',
     price: '$0',
     period: 'forever',
-    description: 'See what your Claude Code is actually doing.',
-    features: ['Session browser & search', 'Cost tracking', 'Community support'],
-    cta: 'Get Started',
+    description:
+      '100% local and open source. Every feature ships free — no account, no API key, no paywalls.',
+    features: [
+      'Live Mission Control & unlimited local sessions',
+      'Real-time token, cache-hit & USD cost tracking',
+      'Full-text Rust grep search across all sessions',
+      'AI Fluency Score, Kanban swimlanes & sub-agent trees',
+      'Claude Code plugin (8 MCP tools, 3 skills, auto-start)',
+      'End-to-end encrypted session sharing',
+      'Native macOS & Linux binaries (shell or npx)',
+    ],
+    cta: 'Get Started Free',
     ctaHref: '/docs/',
-  },
-  pro: {
-    name: 'Pro',
-    price: '$20',
-    period: '/mo',
-    description: 'Full visibility and control from anywhere.',
-    features: [
-      'Everything in Free, plus:',
-      'Unlimited session monitoring',
-      'Cloud relay — work from any device',
-      'Mobile app (monitor + control)',
-      'Remote agent control',
-      'Plan runner & workflows',
-      'AI Fluency Score & full analytics',
-    ],
-    cta: 'Join Waitlist',
-    ctaHref: '',
     highlight: true,
-    comingSoon: true,
   },
-  max: {
-    name: 'Max',
-    price: '$100',
-    period: '/mo',
-    description: 'For power users running agent fleets.',
-    features: [
-      'Everything in Pro, plus:',
-      '5x usage on all features',
-      'Agent orchestration engine',
-      'Quality gates (auto-review)',
-      'Priority access to new features',
-    ],
-    cta: 'Join Waitlist',
-    ctaHref: '',
-    comingSoon: true,
-  },
-  team: {
-    name: 'Team',
-    price: '$30',
-    period: '/mo',
-    perUser: true,
-    description: 'Your whole team, one dashboard.',
-    features: [
-      'Everything in Max, plus:',
-      'Team dashboard & shared sessions',
-      'Usage analytics & reporting',
-      'Centralized billing',
-      'Role-based access control',
-    ],
-    cta: 'Join Waitlist',
-    ctaHref: '',
-    comingSoon: true,
-  },
-  enterprise: {
-    name: 'Enterprise',
-    price: 'Custom',
+  community: {
+    name: 'Teams & Custom',
+    price: 'GitHub',
     period: '',
-    description: 'Org-wide deployment with full compliance.',
+    description:
+      'Deploy freely inside your team under MIT, or reach out on GitHub for feedback and requests.',
     features: [
-      'Everything in Team, plus:',
-      'SAML/OIDC SSO',
-      'SCIM seat management',
-      'Audit logs & compliance',
-      'Dedicated support',
+      'MIT license — free for individual and commercial use',
+      'Zero cloud dependency — all session data stays local',
+      'Public issue tracker & release changelog on GitHub',
+      'Feature requests & PR contributions welcome',
     ],
-    cta: 'Contact Sales',
-    ctaHref: '',
-    comingSoon: true,
+    cta: 'Open GitHub Issues',
+    ctaHref: `${GITHUB_URL}/issues`,
   },
 } as const satisfies Record<string, PricingTier>
 
-/** Individual plans — shown in the main pricing grid. */
-export const INDIVIDUAL_TIERS: PricingTier[] = [PRICING.free, PRICING.pro, PRICING.max]
-
-/** Business plans — shown below the individual grid. */
-export const BUSINESS_TIERS: PricingTier[] = [PRICING.team, PRICING.enterprise]
-
-/** All tiers in order. */
-export const PRICING_TIERS: PricingTier[] = [...INDIVIDUAL_TIERS, ...BUSINESS_TIERS]
+export const PRICING_TIERS: PricingTier[] = [PRICING.openSource, PRICING.community]
 
 // ---------------------------------------------------------------------------
 // Platform support
 // ---------------------------------------------------------------------------
 
 export const PLATFORM = {
-  current: 'macOS',
+  current: 'macOS & Linux',
   nodeMin: '18',
-  linuxVersion: 'v2.1',
-  windowsVersion: 'v2.2',
+  linuxVersion: 'v0.46+',
+  windowsVersion: 'planned',
   macosMin: '12 (Monterey)',
 } as const
 

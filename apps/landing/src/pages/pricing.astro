@@ -4,7 +4,7 @@ import PricingCards from '../components/PricingCards.astro';
 import { PLATFORM } from '../data/site';
 ---
 
-<MarketingLayout title="Pricing" description="Simple, transparent pricing. Free forever for local use.">
+<MarketingLayout title="Pricing" description="Free and open source forever (MIT). Run claude-view locally on macOS and Linux with zero accounts or paywalls.">
   <!-- FAQPage structured data for GEO -->
   <script is:inline type="application/ld+json" set:html={JSON.stringify({
     "@context": "https://schema.org",
@@ -15,23 +15,15 @@ import { PLATFORM } from '../data/site';
         "name": "Is claude-view free?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. The Free plan is free forever. Just run npx claude-view. No signup, no API key, no config."
+          "text": "Yes. claude-view is MIT open source and $0 forever. Run curl -fsSL https://get.claudeview.ai/install.sh | sh or npx claude-view with no signup, no API key, and no paywalls."
         }
       },
       {
         "@type": "Question",
-        "name": "What does the Pro plan include?",
+        "name": "Are any features locked behind a paid tier?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The Pro plan ($20/mo, coming soon) adds unlimited monitoring, cloud relay, the mobile app, remote agent control, and full analytics."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "What is the difference between Pro and Max?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Pro ($20/mo) unlocks all features including cloud relay, mobile app, and plan runner. Max ($100/mo) gives 5x usage, agent orchestration, quality gates, and priority access to new features."
+          "text": "No. Live Mission Control, cost and cache-hit tracking, full-text Rust grep search, AI Fluency Score, Kanban swimlanes, encrypted session sharing, and the Claude Code plugin are all included free."
         }
       },
       {
@@ -39,7 +31,7 @@ import { PLATFORM } from '../data/site';
         "name": "How do I install claude-view?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": `Run npx claude-view in your terminal. Requires Node.js ${PLATFORM.nodeMin}+. Works on ${PLATFORM.current}. Linux support coming in ${PLATFORM.linuxVersion}. No global install needed.`
+          "text": `Use the shell installer (curl -fsSL https://get.claudeview.ai/install.sh | sh) for native macOS & Linux binaries, or run npx claude-view (requires Node.js ${PLATFORM.nodeMin}+).`
         }
       },
       {
@@ -47,7 +39,7 @@ import { PLATFORM } from '../data/site';
         "name": "Can I monitor multiple Claude Code sessions?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. claude-view automatically discovers all active Claude Code sessions on your machine and shows them in a single dashboard with real-time cost tracking."
+          "text": "Yes. claude-view automatically discovers all active Claude Code sessions on your machine and shows them in one local dashboard with real-time cost tracking."
         }
       }
     ]
@@ -55,8 +47,8 @@ import { PLATFORM } from '../data/site';
 
   <section class="py-24 px-6">
     <div class="max-w-6xl mx-auto text-center">
-      <h1 class="text-4xl md:text-5xl font-bold text-[var(--color-text)] mb-4">Simple, transparent pricing</h1>
-      <p class="text-lg text-[var(--color-text-secondary)] mb-16">Free forever for local use. Upgrade for cloud relay, mobile app, and agent orchestration.</p>
+      <h1 class="text-4xl md:text-5xl font-bold text-[var(--color-text)] mb-4">Free. Open source. Local-first.</h1>
+      <p class="text-lg text-[var(--color-text-secondary)] mb-16">Every feature ships free under the MIT license — no accounts, no paywalls, no artificial limits.</p>
       <PricingCards />
     </div>
   </section>
