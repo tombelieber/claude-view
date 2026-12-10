@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="270" viewBox="0 0 960 270" fill="none">
+  <title>claude-view Local-First Architecture</title>
+  <rect width="960" height="270" rx="16" fill="#0F1117"/>
+  <rect x="1" y="1" width="958" height="268" rx="15" stroke="#272A36" stroke-width="2"/>
+  <text x="32" y="40" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" letter-spacing="0.4">LOCAL-FIRST ARCHITECTURE · ZERO ACCOUNTS · ~10 MB RUST BINARY</text>
+  <rect x="748" y="20" width="180" height="28" rx="14" fill="#1B231E" stroke="#22C55E" stroke-width="1"/>
+  <text x="838" y="38" text-anchor="middle" fill="#4ADE80" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">100% ON YOUR MACHINE</text>
+
+  <!-- Box 1: Sources -->
+  <rect x="32" y="68" width="236" height="168" rx="12" fill="#171B26" stroke="#2D3548" stroke-width="1.5"/>
+  <text x="52" y="96" fill="#F0997B" font-family="ui-monospace, monospace" font-size="12" font-weight="700">01 · CLAUDE CODE INPUTS</text>
+  <text x="52" y="124" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="14" font-weight="600">~/.claude/projects/*.jsonl</text>
+  <text x="52" y="148" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12.5">• Terminal, VS Code, Cursor, SDK</text>
+  <text x="52" y="170" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12.5">• Pre/Post tool lifecycle hooks</text>
+  <text x="52" y="192" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12.5">• Multi-profile config dirs</text>
+  <text x="52" y="214" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12.5">• Sub-agent &amp; team transcripts</text>
+
+  <!-- Arrow 1 -->
+  <path d="M268 152H316" stroke="#D97757" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M308 144L318 152L308 160" stroke="#D97757" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Box 2: Rust Core -->
+  <rect x="324" y="68" width="292" height="168" rx="12" fill="#1C191F" stroke="#D97757" stroke-width="1.5"/>
+  <text x="344" y="96" fill="#D97757" font-family="ui-monospace, monospace" font-size="12" font-weight="700">02 · RUST ENGINE (AXUM + SIMD)</text>
+  <text x="344" y="124" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="14" font-weight="600">mmap + memchr + ripgrep-core</text>
+  <text x="344" y="148" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12.5">• Indexes 1,500 sessions in &lt; 1 s</text>
+  <text x="344" y="170" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12.5">• SQLite metadata + zero-copy search</text>
+  <text x="344" y="192" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12.5">• File watcher → SSE + WebSocket</text>
+  <text x="344" y="214" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12.5">• FSM chat &amp; workflow stage runner</text>
+
+  <!-- Arrow 2 -->
+  <path d="M616 152H664" stroke="#D97757" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M656 144L666 152L656 160" stroke="#D97757" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Box 3: Surfaces -->
+  <rect x="672" y="68" width="256" height="168" rx="12" fill="#171B26" stroke="#2D3548" stroke-width="1.5"/>
+  <text x="692" y="96" fill="#60A5FA" font-family="ui-monospace, monospace" font-size="12" font-weight="700">03 · MISSION CONTROL SURFACES</text>
+  <text x="692" y="124" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="14" font-weight="600">React Dashboard + MCP Plugin</text>
+  <text x="692" y="148" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12.5">• Live Monitor, Kanban &amp; Split Chat</text>
+  <text x="692" y="170" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12.5">• Cost, Context Gauge &amp; Sub-Agents</text>
+  <text x="692" y="192" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12.5">• 85 MCP tools + 9 slash skills</text>
+  <text x="692" y="214" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="12.5">• Opt-in E2E AES-256-GCM share</text>
+</svg>

@@ -1,42 +1,88 @@
-<div align="center">
-
-# claude-view
-
-**Mission Control for Claude Code**
-
-You have 10 AI agents running. One finished 12 minutes ago. Another hit its context limit. A third needs tool approval. You're <kbd>Cmd</kbd>+<kbd>Tab</kbd>-bing through terminals, burning $200/mo blind.
-
-<p>
-  <a href="https://www.npmjs.com/package/claude-view"><img src="https://img.shields.io/npm/v/claude-view.svg" alt="npm version"></a>
-  <a href="https://claudeview.ai"><img src="https://img.shields.io/badge/docs-claudeview.ai-orange" alt="Website"></a>
-  <a href="https://www.npmjs.com/package/@claude-view/plugin"><img src="https://img.shields.io/npm/v/@claude-view/plugin.svg?label=plugin" alt="plugin version"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/Platform-macOS-lightgrey.svg" alt="macOS">
-  <a href="https://discord.gg/G7wdZTpRfu"><img src="https://img.shields.io/discord/1325420051266592859?color=5865F2&logo=discord&logoColor=white&label=Discord" alt="Discord"></a>
-  <a href="https://github.com/tombelieber/claude-view/stargazers"><img src="https://img.shields.io/github/stars/tombelieber/claude-view?style=social" alt="GitHub stars"></a>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/logo-light.svg">
+    <img alt="claude-view" src="./docs/assets/logo-dark.svg" width="420">
+  </picture>
 </p>
 
-<p>
-  <a href="./README.md">English</a> ·
-  <a href="./README.zh-TW.md">繁體中文</a> ·
-  <a href="./README.zh-CN.md">简体中文</a> ·
-  <a href="./README.ja.md">日本語</a> ·
-  <a href="./README.es.md">Español</a> ·
-  <a href="./README.fr.md">Français</a> ·
-  <a href="./README.de.md">Deutsch</a> ·
-  <a href="./README.pt.md">Português</a> ·
-  <a href="./README.it.md">Italiano</a> ·
-  <a href="./README.ko.md">한국어</a> ·
+<h3 align="center">Mission Control for Claude Code &mdash; monitor every live agent, cost, and sub-agent in real time.</h3>
+<p align="center">10 sessions running. One finished 12 minutes ago. Another hit its context limit. Stop <kbd>Cmd</kbd>+<kbd>Tab</kbd>-bing blind.</p>
+
+<p align="center">
+  <a href="#preview--architecture"><strong>Preview</strong></a>
+  &nbsp;&bull;&nbsp;
+  <a href="#installation"><strong>Install</strong></a>
+  &nbsp;&bull;&nbsp;
+  <a href="#live-monitor"><strong>Live Monitor</strong></a>
+  &nbsp;&bull;&nbsp;
+  <a href="#plugin"><strong>85 MCP Tools</strong></a>
+  &nbsp;&bull;&nbsp;
+  <a href="#how-it-compares"><strong>Compare</strong></a>
+  &nbsp;&bull;&nbsp;
+  <a href="#privacy--telemetry"><strong>Privacy</strong></a>
+</p>
+
+<p align="center">
+  <a href="./README.md"><strong>English</strong></a> &middot;
+  <a href="./README.zh-TW.md">繁體中文</a> &middot;
+  <a href="./README.zh-CN.md">简体中文</a> &middot;
+  <a href="./README.ja.md">日本語</a> &middot;
+  <a href="./README.es.md">Español</a> &middot;
+  <a href="./README.fr.md">Français</a> &middot;
+  <a href="./README.de.md">Deutsch</a> &middot;
+  <a href="./README.pt.md">Português</a> &middot;
+  <a href="./README.it.md">Italiano</a> &middot;
+  <a href="./README.ko.md">한국어</a> &middot;
   <a href="./README.nl.md">Nederlands</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/tombelieber/claude-view/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/tombelieber/claude-view?style=flat-square&color=D97757&logo=github&logoColor=white&label=Stars"></a>
+  <a href="https://www.npmjs.com/package/claude-view"><img alt="npm version" src="https://img.shields.io/npm/v/claude-view?style=flat-square&color=CB3837&logo=npm&logoColor=white&label=claude-view"></a>
+  <a href="https://www.npmjs.com/package/@claude-view/plugin"><img alt="plugin version" src="https://img.shields.io/npm/v/@claude-view/plugin?style=flat-square&color=6366F1&logo=npm&logoColor=white&label=plugin"></a>
+  <a href="./Cargo.toml"><img alt="Rust + React" src="https://img.shields.io/badge/Rust%20%2B%20React-~10%20MB%20binary-18181B?style=flat-square&logo=rust&logoColor=D97757"></a>
+  <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-E3B341?style=flat-square"></a>
+</p>
+
+<p align="center">
+  <a href="https://claudeview.ai"><img alt="Docs at claudeview.ai" src="https://img.shields.io/badge/Docs-claudeview.ai-D97757?style=for-the-badge&logo=bookstack&logoColor=white"></a>
+  <a href="https://discord.gg/G7wdZTpRfu"><img alt="Join Discord" src="https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
+  <a href="https://x.com/Tangwingho"><img alt="Follow @Tangwingho on X" src="https://img.shields.io/badge/X%20%40Tangwingho-000000?style=for-the-badge&logo=x&logoColor=white"></a>
+  <a href="https://www.threads.com/@tomtang3.ai"><img alt="Follow @tomtang3.ai on Threads" src="https://img.shields.io/badge/Threads%20%40tomtang3.ai-101010?style=for-the-badge&logo=threads&logoColor=white"></a>
+</p>
+
+<p align="center">
+  &#11088; <em>Star this repo if you ever lost track of 10 Claude sessions burning tokens in background tabs.</em>
 </p>
 
 ```bash
 curl -fsSL https://get.claudeview.ai/install.sh | sh
+# or run instantly:
+npx claude-view
 ```
 
-**One command. Every session visible. Real-time.**
+---
 
-</div>
+## Preview &amp; Architecture
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/images/releases/v0.46.0/after-workflow-desktop.png" alt="claude-view Workflow and Agent Execution Trace" width="100%" />
+      <br /><sub><strong>Workflow &amp; Agent Execution Trace</strong> &mdash; phases, spawned agents, tool inputs/outputs, and timing (synthetic demo data)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/images/releases/v0.46.0/after-profiles.png" alt="claude-view Multi-Profile Session Filter and Cost Tracking" width="100%" />
+      <br /><sub><strong>Multi-Profile Sessions &amp; Cost Filters</strong> &mdash; filter by config dir, skills, re-edit rate, and token spend</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="./docs/assets/architecture.svg" alt="claude-view Local-First Rust Architecture: JSONL and Hooks to Axum SIMD Engine to React Dashboard and 85 MCP Tools" width="100%" />
+</p>
+
+<p align="center"><em>Zero accounts, zero cloud sync required. Rust backend with SIMD JSONL parsing + mmap + ripgrep-core search (~10 MB binary, &lt;500 ms startup).</em></p>
 
 ---
 
@@ -575,11 +621,11 @@ git push origin main --tags    # triggers CI → builds → auto-publishes to np
 If **claude-view** helps you see what your AI agents are doing, consider giving it a star.
 
 <a href="https://github.com/tombelieber/claude-view/stargazers">
-  <img src="https://img.shields.io/github/stars/tombelieber/claude-view?style=for-the-badge&logo=github" alt="Star on GitHub">
+  <img src="https://img.shields.io/github/stars/tombelieber/claude-view?style=for-the-badge&color=D97757&logo=github&logoColor=white" alt="Star on GitHub">
 </a>
 
 <br><br>
 
-MIT &copy; 2026
+[MIT](./LICENSE) &mdash; Built by Tom Tang ([X `@Tangwingho`](https://x.com/Tangwingho) &middot; [Threads `@tomtang3.ai`](https://www.threads.com/@tomtang3.ai) &middot; [GitHub `@tombelieber`](https://github.com/tombelieber)).
 
 </div>

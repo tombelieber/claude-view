@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="112" viewBox="0 0 520 112" fill="none">
+  <title>claude-view</title>
+  <rect x="8" y="16" width="80" height="80" rx="20" fill="#18181B"/>
+  <rect x="20" y="28" width="56" height="56" rx="12" stroke="#D97757" stroke-width="3.5" opacity="0.35"/>
+  <path d="M38 38L66 56L38 74V38Z" fill="#D97757"/>
+  <circle cx="68" cy="36" r="5" fill="#22C55E"/>
+  <text x="108" y="68" fill="#18181B" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="48" font-weight="800" letter-spacing="-1.5">CLAUDE VIEW</text>
+  <text x="110" y="92" fill="#C25E3E" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13.5" font-weight="700" letter-spacing="2.1">MISSION CONTROL FOR CLAUDE CODE</text>
+</svg>
