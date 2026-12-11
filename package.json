@@ -5,6 +5,10 @@
   "description": "You have 10 Claude sessions running. What are they doing? Live dashboard for Claude Code — monitor every session, track costs, search history, see sub-agents. One command: npx claude-view",
   "type": "module",
   "packageManager": "bun@1.3.14",
+  "engines": {
+    "node": ">=24.0.0",
+    "bun": ">=1.3.14"
+  },
   "workspaces": [
     "apps/*",
     "packages/*",
@@ -64,6 +68,7 @@
     "prepare": "node scripts/install-hooks.mjs",
     "check:arch": "node tools/harness/bin/tom-harness.mts lint",
     "check:fast": "node tools/check-fast.mts",
+    "check:privacy": "node tools/harness/bin/tom-harness.mts privacy",
     "perf:stats": "node tools/harness/bin/tom-harness.mts perf",
     "verify:affected": "bun tools/verify-affected.mts"
   },

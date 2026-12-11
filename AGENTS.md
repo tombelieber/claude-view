@@ -19,6 +19,8 @@ Project-wide instructions for Codex/Codex-style agents working in this repo.
 | Bootstrap a sibling worktree | `bun run worktree:new -- <branch> [base-ref]` |
 | Run parallel local browser checks | `bun run test:e2e:local` |
 | Architecture and static checks | `bun run check:fast` |
+| Privacy & secret hygiene scan | `bun run check:privacy` |
+| Local harness speed telemetry | `bun run perf:stats` |
 | See affected verification | `bun run verify:affected -- --plan` |
 | Run affected verification | `bun run verify:affected` |
 | Regenerate Rust contracts | `./scripts/generate-types.sh` |
@@ -30,6 +32,13 @@ Project-wide instructions for Codex/Codex-style agents working in this repo.
 directed layer imports, cycle freedom, documentation paths, and local CI policy.
 Use workspace package names to import across packages. The 600-line ratchet caps new
 production modules and freezes the maximum size of existing larger modules.
+
+Collaborator & agent harness contract: pin Node 26 (`.nvmrc`) and Bun 1.4.5
+(`.bun-version`). `bun install` auto-installs Git hooks via `prepare`. The shared
+harness engine in `tools/harness/` and `tools/harness.manifest.json` is vendored and
+SHA-256 checked—contributors need no external harness install and must never hand-edit
+`tools/harness/`. Put repo-specific rules in `tools/custom-lint.mts` and budgets/config
+in `harness.config.json` and `tools/speed-budgets.json`.
 
 ## CI Rules
 
