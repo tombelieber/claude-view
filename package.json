@@ -13,7 +13,7 @@
   "scripts": {
     "dev": "bash scripts/dev.sh",
     "dev:isolated": "bun tools/dev-harness.mts",
-    "worktree:new": "bun tools/worktree-new.mts",
+    "worktree:new": "node tools/worktree-new.mts",
     "test:e2e:local": "bun tools/e2e-shards.mts",
     "dev:cleanup": "bash scripts/dev-cleanup.sh",
     "dev:web": "turbo dev --filter=@claude-view/web",
@@ -62,8 +62,9 @@
     "release:push": "git push && git push --tags",
     "postinstall": "cd infra/share-worker && bun install --frozen-lockfile",
     "prepare": "node scripts/install-hooks.mjs",
-    "check:arch": "bun tools/arch-lint.mts",
-    "check:fast": "bun run check:arch && bun run check",
+    "check:arch": "node tools/harness/bin/tom-harness.mts lint",
+    "check:fast": "node tools/check-fast.mts",
+    "perf:stats": "node tools/harness/bin/tom-harness.mts perf",
     "verify:affected": "bun tools/verify-affected.mts"
   },
   "keywords": [

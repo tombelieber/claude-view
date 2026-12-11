@@ -50,7 +50,7 @@ export class ClaudeViewClient {
   ): Promise<T> {
     const url = new URL(path, this.baseUrl)
     if (options?.params) {
-      for (const [key, value] of Object.entries(options.params)) {
+      for (const [key, value] of Object.entries(options.params ?? {})) {
         if (value !== undefined) {
           url.searchParams.set(key, String(value))
         }

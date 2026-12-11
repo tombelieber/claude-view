@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+exec ./node_modules/.bin/lefthook run post-merge "$@"

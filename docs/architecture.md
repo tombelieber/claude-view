@@ -55,7 +55,7 @@ types. The workspace-hack crate holds Cargo feature unification dependencies.
 ## Cross-layer contracts
 
 1. Rust types use ts-rs with an opt-in `codegen` feature. Run
-   `./scripts/generate-types.sh` to refresh the committed
+   [the type generator](../scripts/generate-types.sh) to refresh the committed
    [shared bindings](../packages/shared/src/types/generated) and
    [web bindings](../apps/web/src/types/generated).
 2. Axum routes and `utoipa` attributes feed [OpenAPI](../crates/server/src/openapi.rs).
@@ -74,29 +74,30 @@ types. The workspace-hack crate holds Cargo feature unification dependencies.
 | Architecture and Biome | `bun run check:fast` |
 | Inspect branch and local verification | `bun run verify:affected -- --plan` |
 | Verify a committed range | `bun run verify:affected -- --base origin/main` |
-| Web integration | `bun run --cwd apps/web test:e2e` |
-| Complete local release gates | `./scripts/ci-local.sh` |
+| Web integration | `bun run test:e2e:local` |
+| Complete local release gates | `bash scripts/ci-local.sh` |
 
-[Architecture lint](../tools/arch-lint.mts) checks dependency versions, module
-size, documentation and contract coverage. [Lefthook](../lefthook.yml) runs
-staged formatting and architecture at commit. Pre-push routes tasks via
-[affected verification](../tools/verify-affected.mts) and checks supply chain
-and hook regressions. The router prints follow-up commands for browser flows
-and release qualification. GitHub Actions handle release builds and publishing.
+[Harness configuration](../harness.config.json) defines architecture, privacy,
+supply-chain and local verification rules. [Lefthook](../lefthook.yml) runs
+staged formatting and architecture through the repository hooks. Pre-push runs
+[affected verification](../tools/verify-affected.mts) and the existing Cargo
+and hook checks. Use `bun run verify:affected -- --e2e` to include browser
+verification when the changed paths affect the Web stack. GitHub Actions handle
+release builds and publishing.
 
-Use `./scripts/cq` for build, test, check, Clippy, run, bench and doc tasks.
+Use [scripts/cq](../scripts/cq) for build, test, check, Clippy, run, bench and doc tasks.
 It queues heavy jobs and shares the Cargo target directory across worktrees.
 
 
 ## Isolated development and E2E
 
-If Chromium is missing, run `bun run --cwd apps/web playwright install --only-shell chromium`.
+If Chromium is missing, run `bun x --no-install playwright install --only-shell chromium`.
 
 - `bun run worktree:new -- <branch> [base-ref]` creates a linked checkout in
   `<repoParent>/<repoName>-worktrees/<branch-slug>` and installs frozen
   dependencies and hooks. Use `--existing` to check out an existing local
   branch, `--dir` to pick another directory, or `--no-install` to skip
-  dependency and hook setup. Use `--dry-run --json` to inspect the plan.
+  dependency installation. Use `--dry-run --json` to inspect the plan.
 - `bun run dev:isolated` (also `bun dev -- --isolated`) starts Rust, the Sidecar
   and Vite on ephemeral loopback ports. It reports URLs and log paths after
   all three respond. Use `--json` for a single machine-readable line. Ctrl-C

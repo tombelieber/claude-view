@@ -210,7 +210,7 @@ describe.skipIf(!HAS_API_KEY)('Sidecar V1 Integration Tests', () => {
   beforeAll(async () => {
     // Strip CLAUDE* env vars (blocks nested sessions)
     const env: Record<string, string> = {}
-    for (const [k, v] of Object.entries(process.env)) {
+    for (const [k, v] of Object.entries(process.env ?? {})) {
       if (!k.startsWith('CLAUDE') && v !== undefined) {
         env[k] = v
       }
