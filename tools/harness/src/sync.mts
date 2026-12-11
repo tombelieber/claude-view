@@ -45,6 +45,19 @@ function verifyNoSymlink(root: string, file: string): void {
   if (lstatSync(path, {throwIfNoEntry: false})?.isSymbolicLink()) throw new Error(`Refusing to sync through symbolic link ${file}.`);
 }
 
+function sameFileHashes(a: Record<string, string>, b: Record<string, string>): boolean {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(key => a[key] === b[key]);
+}
+
+function installedFilesMatch(target: string, payload: {file: string}[], hashes: Record<string, string>): boolean {
+  return payload.every(({file}) => {
+    const installed = join(target, managedHarnessDir, file);
+    const stat = lstatSync(installed, {throwIfNoEntry: false});
+    return Boolean(stat?.isFile() && sha256(readFileSync(installed)) === hashes[file]);
+  });
+}
+
 export function syncHarnessToRepo(engineRoot: string, targetRepo: string, {register: shouldRegister = true} = {}): HarnessManifest {
   const target = resolve(targetRepo);
   if (!lstatSync(target, {throwIfNoEntry: false})?.isDirectory()) throw new Error('Sync target must be an existing repository directory.');
@@ -68,46 +81,58 @@ export function syncHarnessToRepo(engineRoot: string, targetRepo: string, {regis
   const lock = join(tools, '.harness-sync.lock');
   mkdirSync(lock);
   let preserveBackup = false;
+  let result = manifest;
   try {
     const oldManifest = join(target, defaultManifestPath);
-    const previouslyManaged = existsSync(oldManifest) ? Object.keys(readJson<HarnessManifest>(oldManifest).files) : [];
+    const previous = existsSync(oldManifest) ? readJson<HarnessManifest>(oldManifest) : null;
+    const previouslyManaged = previous ? Object.keys(previous.files) : [];
     const managed = new Set([...paths, ...previouslyManaged].map(file => `${managedHarnessDir}/${file}`));
     const unmanaged = walkFiles(target, [managedHarnessDir], []).filter(file => !managed.has(file));
     if (unmanaged.length) throw new Error(`Unmanaged files in ${managedHarnessDir}: ${unmanaged.join(', ')}`);
-    const stage = mkdtempSync(join(lock, 'stage-'));
-    const stagedFiles = join(stage, 'harness');
-    for (const {file, data} of payload) {
-      const destination = join(stagedFiles, file);
-      mkdirSync(dirname(destination), {recursive: true});
-      writeFileSync(destination, data, {mode: file.startsWith('bin/') ? 0o755 : 0o644});
-    }
-    const stagedManifest = join(stage, 'manifest.json');
-    writeFileSync(stagedManifest, JSON.stringify(manifest, null, 2) + '\n');
-    const destination = join(target, managedHarnessDir);
-    const backup = join(lock, 'previous');
-    const destinationManifest = join(target, defaultManifestPath);
-    const hadPrevious = existsSync(destination);
-    if (hadPrevious) renameSync(destination, backup);
-    let installed = false;
-    try {
-      renameSync(stagedFiles, destination);
-      installed = true;
-      renameSync(stagedManifest, destinationManifest);
-    } catch (error) {
-      try {
-        if (installed) rmSync(destination, {recursive: true});
-        if (hadPrevious) renameSync(backup, destination);
-      } catch (restoreError) {
-        preserveBackup = true;
-        throw new AggregateError([error, restoreError], `Sync failed and its previous copy is in ${lock}.`);
+    if (
+      previous &&
+      previous.version === version &&
+      previous.engineHead === manifest.engineHead &&
+      sameFileHashes(previous.files, manifest.files) &&
+      installedFilesMatch(target, payload, manifest.files)
+    ) {
+      result = previous;
+    } else {
+      const stage = mkdtempSync(join(lock, 'stage-'));
+      const stagedFiles = join(stage, 'harness');
+      for (const {file, data} of payload) {
+        const destination = join(stagedFiles, file);
+        mkdirSync(dirname(destination), {recursive: true});
+        writeFileSync(destination, data, {mode: file.startsWith('bin/') ? 0o755 : 0o644});
       }
-      throw error;
+      const stagedManifest = join(stage, 'manifest.json');
+      writeFileSync(stagedManifest, JSON.stringify(manifest, null, 2) + '\n');
+      const destination = join(target, managedHarnessDir);
+      const backup = join(lock, 'previous');
+      const destinationManifest = join(target, defaultManifestPath);
+      const hadPrevious = existsSync(destination);
+      if (hadPrevious) renameSync(destination, backup);
+      let installed = false;
+      try {
+        renameSync(stagedFiles, destination);
+        installed = true;
+        renameSync(stagedManifest, destinationManifest);
+      } catch (error) {
+        try {
+          if (installed) rmSync(destination, {recursive: true});
+          if (hadPrevious) renameSync(backup, destination);
+        } catch (restoreError) {
+          preserveBackup = true;
+          throw new AggregateError([error, restoreError], `Sync failed and its previous copy is in ${lock}.`);
+        }
+        throw error;
+      }
     }
   } finally {
     if (!preserveBackup) rmSync(lock, {recursive: true, force: true});
   }
   if (shouldRegister) register(target);
-  return manifest;
+  return result;
 }
 
 export function syncAllRepos(engineRoot: string): {repo: string; version?: string; error?: string}[] {

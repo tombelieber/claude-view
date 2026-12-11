@@ -1,7 +1,7 @@
 {
   "version": "1.0.1",
-  "generatedAt": "2026-12-11T11:26:39.139Z",
-  "engineHead": "7af303fc8a37e6e9b757a32b41005d3c16af9275",
+  "generatedAt": "2026-12-11T15:33:17.600Z",
+  "engineHead": "1677b19a9cf285d9a7112c1d68cc499ce4a2f217",
   "files": {
     "bin/tom-harness.mts": "3d7e6f7019213ed2d93981af2db47b9c353d58eaa50926b4b65fb06a718e0c46",
     "src/affected.mts": "543c0d2756e68652018e382fbaf63b04ae3b8511d9c73a19afa302a0c8830cdf",
@@ -36,7 +36,7 @@
     "src/release.mts": "33ad29fdd3e72255c461b833e23c057a8362b3d75230d29b3f2d07dd3646ccce",
     "src/scaffold.mts": "806715920eef396eb926165de649f1322a643d72a1931d982b497ead0453a0ed",
     "src/shards.mts": "f629bbd0f12a8c004f6cd44b8566bb9715fe012e10a4f3d19152c6f49b8cf1ca",
-    "src/sync.mts": "ea0cc11c1d2eb904352feef70603804b2bc53c2bb8d1b12e085b50cfbbca41a0",
+    "src/sync.mts": "9d19facf1ba8da4d4b080f8c68833fffd91104fc3e27014755680c7edf3714f2",
     "src/verified-check.mts": "eba1ade7d0791ebb964b041d905e22ded265d56df13f6e2e8bdcccbc15ff7784",
     "src/worktree.mts": "b8d26caaa861629b7bc54b45e97567384176022fa9f3a7505d4949d2dde1d98a"
   }
