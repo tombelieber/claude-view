@@ -799,3 +799,13 @@ mark {
   outline: 2px solid white;
   outline-offset: 2px;
 }
+
+@keyframes shell-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+[aria-busy="true"] {
+  cursor: progress;
+}

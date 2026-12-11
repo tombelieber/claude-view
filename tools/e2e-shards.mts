@@ -1,35 +1,11 @@
-import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import { tmpdir } from 'node:os'
+import { tmpdir, userInfo } from 'node:os'
 import { join } from 'node:path'
 import { LocalProcesses, localSignals, runLogged } from './local-processes.mts'
 import { buildRust, isolatedEnv, root, webDir, withStack } from './local-stack.mts'
+import { type Shard, shardNames, shards, verifySpecCoverage } from './web-e2e-shards.mts'
 
-const shards = {
-  smoke: ['smoke'],
-  dashboard: [
-    'dashboard',
-    'dashboard-ai-generation',
-    'dashboard-heatmap-tooltips',
-    'dashboard-sync-button',
-    'dashboard-time-range',
-    'insights-range-contract',
-  ],
-  'sessions-settings': [
-    'accessibility',
-    'command-palette',
-    'export',
-    'plugins',
-    'session-detail',
-    'sessions',
-    'settings',
-    'settings-storage-overview',
-  ],
-  'chat-ui': ['chat-v2-dockview', 'chat-v2-keyboard', 'chat-v2-resume', 'chat-v2-takeover'],
-  'chat-live': ['chat-lifecycle', 'chat-fsm-modes', 'chat-v2-full-lifecycle'],
-}
-type Shard = keyof typeof shards
-const names = Object.keys(shards) as Shard[]
 const usage =
   'Usage: bun run test:e2e:local -- [--list] [--shard NAME]... [--concurrency N] [--json]'
 
@@ -55,7 +31,7 @@ function parseArgs(args: string[]) {
         break
       case '--shard': {
         const name = args.shift() as Shard
-        if (!names.includes(name)) throw new Error(`Unknown shard: ${name ?? '(missing)'}`)
+        if (!shardNames.includes(name)) throw new Error(`Unknown shard: ${name ?? '(missing)'}`)
         selected.add(name)
         break
       }
@@ -76,28 +52,21 @@ function parseArgs(args: string[]) {
     json,
     help,
     concurrency,
-    selected: selected.size ? [...selected] : names.filter((name) => name !== 'chat-live'),
-  }
-}
-
-async function verifySpecCoverage() {
-  const actual = (await readdir(join(webDir, 'e2e')))
-    .filter((name) => name.endsWith('.spec.ts'))
-    .sort()
-  const configured = Object.values(shards)
-    .flat()
-    .map((name) => `${name}.spec.ts`)
-    .sort()
-  if (actual.join('\n') !== configured.join('\n')) {
-    throw new Error('Shard assignments must cover each apps/web/e2e/*.spec.ts file exactly once')
+    selected: selected.size ? [...selected] : shardNames.filter((name) => name !== 'chat-live'),
   }
 }
 
 const elapsed = (start: number) => Math.round(performance.now() - start)
 
 async function build(logDir: string, buildDir: string, signal: AbortSignal) {
-  const processes = new LocalProcesses(signal)
+  // The engine gives a shard an empty HOME. Keep compiler caches available
+  // to the build without sharing the E2E services' home or data directory.
+  const toolchainHome = userInfo().homedir
   const env = isolatedEnv()
+  const processes = new LocalProcesses(signal, {
+    CARGO_HOME: env.CARGO_HOME ?? join(toolchainHome, '.cargo'),
+    RUSTUP_HOME: env.RUSTUP_HOME ?? join(toolchainHome, '.rustup'),
+  })
   try {
     await runLogged(
       processes,
@@ -177,9 +146,9 @@ async function main(signal: AbortSignal) {
     process.stdout.write(`${usage}\n`)
     return
   }
-  await verifySpecCoverage()
+  verifySpecCoverage(root)
   if (list) {
-    const manifest = names.map((name) => ({
+    const manifest = shardNames.map((name) => ({
       name,
       optIn: name === 'chat-live',
       specs: shards[name].map((spec) => `${spec}.spec.ts`),

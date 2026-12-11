@@ -15,6 +15,7 @@
       "!!**/.expo",
       "!!**/.tamagui",
       "!!private",
+      "!!tools/harness",
       "!!**/.tmp",
       "!!**/.astro",
       "!**/*.astro",

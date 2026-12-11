@@ -1,14 +1,21 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseArgs } from 'node:util'
-import { cargoPackageName, git, gitPaths, repoRoot, tsExport } from './lint/repo.mts'
+import { fileURLToPath } from 'node:url'
+import { cargoPackageName, tsExport } from './cargo-workspace.mts'
+import { parseOptions } from './harness/src/commands.mts'
+import { loadHarnessConfig } from './harness/src/config.mts'
+import { git, nulPaths, tryGit } from './harness/src/git.mts'
+import { matchesPath } from './harness/src/paths.mts'
+
+const repoRoot = fileURLToPath(new URL('../', import.meta.url))
+const publicPaths = ['--', '.', ':(exclude)private']
 
 type Gate = { command: string; args: string[]; env?: NodeJS.ProcessEnv }
 
 const tsRoots = /^(apps\/[^/]+|packages\/[^/]+|sidecar)(?:\/|$)/
 const tsHarness =
-  /^(?:tools\/|package\.json$|bun\.lock$|bunfig\.toml$|biome\.json$|lefthook\.yml$|tsconfig\.base\.json$|turbo\.json$|scripts\/install-hooks\.mjs$)/
+  /^(?:tools\/|package\.json$|bun\.lock$|bunfig\.toml$|harness\.config\.json$|biome\.json$|lefthook\.yml$|tsconfig\.base\.json$|turbo\.json$|scripts\/install-hooks\.mjs$)/
 const rustHarness =
   /^(?:Cargo\.(?:toml|lock)$|rust-toolchain\.toml$|\.cargo\/|workspace-hack\/|scripts\/cq$)/
 const contractPath =
@@ -35,39 +42,33 @@ function isReleaseBumpOnly(root: string, files: string[], base: string, includeW
   return sawChange
 }
 
-function defaultBase(root: string) {
-  try {
-    return git(root, ['show-ref', '--verify', '--hash', 'refs/remotes/origin/main']).trim()
-  } catch {
-    return git(root, ['rev-parse', 'HEAD']).trim()
+function changedPaths(root: string, base: string, includeWorktree: boolean) {
+  // Diff from the merge base to the reviewed tree. An explicit --base is used by
+  // pre-push and only considers committed changes, even with local edits.
+  const diff = ['diff', '--name-only', '--no-renames', '-z']
+  const paths = nulPaths(git(root, [...diff, base, 'HEAD', ...publicPaths]))
+  if (includeWorktree) {
+    paths.push(...nulPaths(git(root, [...diff, 'HEAD', ...publicPaths])))
+    paths.push(
+      ...nulPaths(git(root, ['ls-files', '-z', '--others', '--exclude-standard', ...publicPaths])),
+    )
   }
+  return [...new Set(paths)].sort()
 }
 
-function pickChanges(root: string, from: string, includeWorktree: boolean) {
-  const committed = gitPaths(root, [
-    'diff',
-    '--name-only',
-    '--no-renames',
-    '-z',
-    from,
-    'HEAD',
-    '--',
-  ])
-  if (!includeWorktree) return [...new Set(committed)].sort()
-  const tracked = gitPaths(root, ['diff', '--name-only', '--no-renames', '-z', 'HEAD', '--'])
-  const untracked = gitPaths(root, ['ls-files', '-z', '--others', '--exclude-standard'])
-  return [...new Set([...committed, ...tracked, ...untracked])].sort()
-}
-
-function contractChanged(root: string, file: string, base: string) {
+function contractChanged(root: string, file: string, base: string, includeWorktree: boolean) {
   if (contractPath.test(file)) return true
   if (!/^crates\/[^/]+\/.*\.rs$/.test(file)) return false
   const absolute = join(root, file)
-  const current = existsSync(absolute) ? readFileSync(absolute, 'utf8') : ''
+  const current = includeWorktree
+    ? existsSync(absolute)
+      ? readFileSync(absolute, 'utf8')
+      : ''
+    : (tryGit(root, ['show', `HEAD:${file}`]) ?? '')
   if (tsExport.test(current) || routeCode.test(current)) return true
   // Cover deleted files and removed annotations as well as newly added exports.
-  const previous = spawnSync('git', ['show', `${base}:${file}`], { cwd: root, encoding: 'utf8' })
-  return tsExport.test(previous.stdout ?? '') || routeCode.test(previous.stdout ?? '')
+  const previous = tryGit(root, ['show', `${base}:${file}`]) ?? ''
+  return tsExport.test(previous) || routeCode.test(previous)
 }
 
 export function planVerification(
@@ -75,6 +76,7 @@ export function planVerification(
   files: string[],
   base: string,
   includeWorktree: boolean,
+  e2e = false,
 ) {
   const gates: Gate[] = [{ command: 'bun', args: ['run', 'check:fast'] }]
   const followUps = new Set<string>()
@@ -136,20 +138,23 @@ export function planVerification(
       { command: './scripts/cq', args: ['test', ...selection] },
     )
   }
-  if (files.some((file) => contractChanged(root, file, base)) || allRust) {
+  if (allRust || files.some((file) => contractChanged(root, file, base, includeWorktree))) {
     for (const script of ['check-openapi-drift', 'check-generated-types']) {
       gates.push({ command: 'bash', args: [`scripts/ci/${script}.sh`] })
     }
   }
 
-  if (
-    files.some((file) =>
-      /^(?:apps\/web\/|packages\/shared\/|sidecar\/|crates\/server[^/]*\/|e2e\/)/.test(file),
-    )
-  ) {
-    followUps.add(
-      'bun run --cwd apps/web test:e2e (Playwright, when validating affected browser flows)',
-    )
+  const { affectedRoutes, shards } = loadHarnessConfig(root)
+  const browserAffected = affectedRoutes.some(
+    ({ pattern, shards: selected }) =>
+      selected?.includes('web') && files.some((file) => matchesPath(file, pattern)),
+  )
+  if (browserAffected) {
+    if (e2e) {
+      for (const script of shards.web) gates.push({ command: 'bun', args: ['run', script] })
+    } else {
+      followUps.add('bun run test:e2e:local (Playwright, when validating affected browser flows)')
+    }
   }
   if (
     tsDirs.size ||
@@ -165,13 +170,19 @@ export function planVerification(
 }
 
 function main() {
-  const { values } = parseArgs({
-    args: process.argv.slice(2).filter((arg, index) => arg !== '--' || index !== 0),
-    options: { plan: { type: 'boolean' }, base: { type: 'string' } },
-    strict: true,
+  const args = process.argv.slice(2)
+  if (args[0] === '--') args.shift()
+  const { values, positionals } = parseOptions(args, {
+    plan: { type: 'boolean' },
+    base: { type: 'string' },
+    e2e: { type: 'boolean' },
   })
+  if (positionals.length) throw new Error('Usage: verify:affected [--base REF] [--plan] [--e2e]')
   const includeWorktree = values.base === undefined
-  const ref = values.base ?? defaultBase(repoRoot)
+  const ref =
+    values.base ??
+    (tryGit(repoRoot, ['show-ref', '--verify', '--hash', 'refs/remotes/origin/main'])?.trim() ||
+      'HEAD')
   const base = git(repoRoot, [
     'rev-parse',
     '--verify',
@@ -179,12 +190,13 @@ function main() {
     `${ref}^{commit}`,
   ]).trim()
   const mergeBase = git(repoRoot, ['merge-base', base, 'HEAD']).trim()
-  const files = pickChanges(repoRoot, mergeBase, includeWorktree)
+  const files = changedPaths(repoRoot, mergeBase, includeWorktree)
   const { gates, followUps, tsDirs, crates } = planVerification(
     repoRoot,
     files,
     mergeBase,
     includeWorktree,
+    values.e2e,
   )
   console.info(
     `Affected verification from ${values.base ?? mergeBase.slice(0, 12)} (${includeWorktree ? 'branch and local changes' : 'committed changes'})`,
