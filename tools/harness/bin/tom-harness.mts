@@ -2,10 +2,13 @@
 import {existsSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {runAffected} from '../src/affected.mts';
+import {manageSkill} from '../src/agent-skill.mts';
 import {auditRepository} from '../src/audit.mts';
 import {lintRepositoryAsync} from '../src/checks.mts';
 import {parseOptions} from '../src/commands.mts';
 import {loadHarnessConfig} from '../src/config.mts';
+import {diagnose} from '../src/doctor.mts';
+import {version} from '../src/inputs.mts';
 import {installHooks} from '../src/hooks.mts';
 import {scanPrivacy} from '../src/lint/privacy-safety.mts';
 import {perfLogPath, summarizePerf} from '../src/perf.mts';
@@ -18,7 +21,7 @@ import {syncAllRepos, syncHarnessToRepo} from '../src/sync.mts';
 import {printLint, runCheck} from '../src/verified-check.mts';
 import {createWorktree} from '../src/worktree.mts';
 
-const commands = 'init, hooks, lint, check, affected, worktree, dev, shards, perf, audit, privacy, release-proof, safe-push, sync, scaffold';
+const commands = 'init, doctor, skill, agent-check, hooks, lint, check, affected, worktree, dev, shards, perf, audit, privacy, release-proof, safe-push, sync, scaffold';
 const printJson = (value: unknown) => console.log(JSON.stringify(value, null, 2));
 
 async function runLint(root: string, json = false, toStderr = false): Promise<number> {
@@ -29,7 +32,7 @@ async function runLint(root: string, json = false, toStderr = false): Promise<nu
   return Number(result.violations.length > 0);
 }
 
-function initialize(root: string): void {
+function initialize(root: string, dryRun: boolean): void {
   const path = join(root, 'harness.config.json');
   if (existsSync(path)) {
     console.log(`harness.config.json already exists at ${path}`);
@@ -41,17 +44,40 @@ function initialize(root: string): void {
     ...(config.motionCss ? {motionCss: config.motionCss} : {}),
     maxLines: config.maxLines, disallowCloudCi: config.disallowCloudCi, budgets: config.budgets,
   };
+  if (dryRun) return printJson(template);
   writeFileSync(path, JSON.stringify(template, null, 2) + '\n', {flag: 'wx'});
-  console.log(`Initialized ${path}`);
+  console.log(`Initialized ${path}\nNext: tom-harness doctor followed by tom-harness check`);
 }
 
 async function main(command: string, args: string[]): Promise<number> {
   const cwd = process.cwd();
+  if (args.includes('--dry-run') && !['init', 'skill', 'worktree', 'safe-push'].includes(command)) {
+    throw new Error('Preview is supported for init, skill, worktree and safe-push only.');
+  }
   switch (command) {
+    case 'skill':
+      manageSkill(cwd, args);
+      return 0;
+    case 'agent-check':
+      if (args.length) throw new Error('Usage: tom-harness agent-check');
+      return runCheck(cwd, false, true);
+    case '--version':
+    case '-v':
+      console.log(version);
+      return 0;
     case 'help':
     case '--help':
     case '-h':
-      console.log(`Usage: tom-harness <command> [options]\nCommands: ${commands}`);
+      console.log(`Usage: tom-harness <command> [options]\nCommands: ${commands}\n
+Start in a trusted Git repository:
+  init [repo] --dry-run    Preview the detected config. Remove --dry-run to create it.
+  doctor [repo] [--json]   Inspect available checks and the last matching receipt.
+  skill [--dry-run]        Install the project skill for agy and Codex. Use --remove to undo.
+  agent-check              Fresh JSON report without writing Git receipts.
+  check [--allow-cached]   Run lint and detected typecheck/test scripts.
+  affected --json         Plan changed-file checks. Add --run to execute, --e2e for shards.
+  safe-push --dry-run     Validate a clean commit locally without contacting the remote.
+  --version               Print the engine version.`);
       return 0;
     case 'affected':
       return runAffected(cwd, args, () => runLint(cwd, false, args.includes('--json')));
@@ -107,14 +133,24 @@ async function main(command: string, args: string[]): Promise<number> {
   }
 
   const {values, positionals} = parseOptions(args, {
-    json: {type: 'boolean'}, 'allow-cached': {type: 'boolean'}, preserve: {type: 'boolean'},
+    'dry-run': {type: 'boolean'}, json: {type: 'boolean'}, 'allow-cached': {type: 'boolean'}, preserve: {type: 'boolean'},
   });
   if (positionals.length > 1) throw new Error(`Usage: tom-harness ${command} [repo-path]`);
   const root = resolve(positionals[0] ?? cwd);
   switch (command) {
     case 'init':
-      initialize(root);
+      initialize(root, !!values['dry-run']);
       return 0;
+    case 'doctor': {
+      const report = diagnose(root);
+      if (values.json) printJson(report);
+      else {
+        console.log('Tom Harness ' + version + ' · ' + report.packageManager + ' · ' + report.checks.join(', '));
+        console.log(report.receipt ? 'Verified ' + report.receipt.head : 'No matching receipt. Run tom-harness check.');
+        for (const issue of report.issues) console.error(issue);
+      }
+      return Number(report.issues.length > 0);
+    }
     case 'hooks':
       installHooks(root, {preserve: values.preserve ?? true});
       console.log('Installed executable local Git hooks.');
@@ -145,7 +181,7 @@ async function main(command: string, args: string[]): Promise<number> {
       const report = auditRepository(root);
       if (values.json) printJson(report);
       else {
-        console.log(`=== @tomtang/harness Audit: ${report.repo} (${report.score}/${report.maxScore}) ===`);
+        console.log(`=== Configuration audit only (no checks executed): ${report.repo} (${report.score}/${report.maxScore}) ===`);
         for (const c of report.checks) console.log(`  [${c.passed ? 'PASS' : 'MISS'}] ${c.pillar}: ${c.detail}`);
         console.log(`Recommended next migration step: ${report.recommendedLevel}`);
       }

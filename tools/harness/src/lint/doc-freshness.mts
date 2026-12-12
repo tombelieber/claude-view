@@ -1,5 +1,6 @@
 import {existsSync, readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
+import {tryGit} from '../git.mts';
 import {checkedPath, walkFiles} from '../paths.mts';
 import {readPackage} from '../project.mts';
 import type {HarnessViolation, LintContext} from './types.mts';
@@ -29,11 +30,13 @@ function localTarget(target: string): string | undefined {
 }
 
 export function checkDocFreshness({root, config}: LintContext): HarnessViolation[] {
-  const {docs = ['AGENTS.md', 'CLAUDE.md', 'README.md'], checkSkills} = config.docFreshness;
+  const {docs = ['AGENTS.md', 'GEMINI.md', 'README.md', 'CLAUDE.md'], checkSkills} = config.docFreshness;
   const files = new Set(docs);
   if (checkSkills !== false) {
+    const ignored = new Set((tryGit(root, ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--', '.agents/skills']) ?? '')
+      .split('\0').filter(Boolean));
     for (const file of walkFiles(root, ['.agents/skills'], config.excludeDirs)) {
-      if (/^\.agents\/skills\/[^/]+\/SKILL\.md$/.test(file)) files.add(file);
+      if (/^\.agents\/skills\/[^/]+\/SKILL\.md$/.test(file) && !ignored.has(file)) files.add(file);
     }
   }
   const scripts = readPackage(root).scripts ?? {};
