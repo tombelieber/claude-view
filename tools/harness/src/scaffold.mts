@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process';
-import {chmodSync, cpSync, existsSync, mkdirSync, readdirSync} from 'node:fs';
+import {chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {engineRoot} from './project.mts';
 
@@ -29,6 +29,9 @@ export function scaffoldProject(targetDir: string, options: {templateName?: stri
     },
   });
 
+  if ((options.templateName ?? DEFAULT_TEMPLATE_NAME) === DEFAULT_TEMPLATE_NAME && !existsSync(join(dest, '.gitignore'))) {
+    copyFileSync(join(packageRoot, 'dist/starter-ignore'), join(dest, '.gitignore'));
+  }
   for (const hook of ['.githooks/pre-commit', '.githooks/pre-push']) {
     const abs = join(dest, hook);
     if (existsSync(abs)) chmodSync(abs, 0o755);

@@ -2,6 +2,7 @@ import {createHash, randomUUID} from 'node:crypto';
 import {existsSync, lstatSync, readFileSync, readlinkSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {loadHarnessConfig} from './config.mts';
+import {runtimeInputs} from './inputs.mts';
 import {git, nulPaths, tryGit} from './git.mts';
 import {defaultManifestPath, managedHarnessDir} from './lint/integrity.mts';
 import {checkedPath, physicalPath, walkFiles} from './paths.mts';
@@ -10,6 +11,7 @@ const DEFAULT_TTL_MS = 15 * 60 * 1000;
 
 export interface CheckReceipt {
   fingerprint: string;
+  checks: string[];
   createdAtMs: number;
   head: string;
   durationSec: number;
@@ -21,7 +23,7 @@ function receiptPath(root: string): string {
 
 export function computeFingerprint(root: string): string {
   const hash = createHash('sha256');
-  hash.update(JSON.stringify(['tom-harness-receipt-v1', process.version, process.versions.bun])).update('\0');
+  hash.update(JSON.stringify(['tom-harness-receipt-v2', process.version, process.versions.bun])).update('\0');
   const diff = ['diff', '--binary', '--no-ext-diff', '--no-textconv', '--no-color', '--ignore-submodules=none'];
   const status = git(root, ['status', '--porcelain=v2', '-z', '--untracked-files=all', '--ignore-submodules=none']);
   if (status.split('\0').some(line => /^[12] \S+ S.(?:M.|.U)/.test(line))) {
@@ -32,6 +34,7 @@ export function computeFingerprint(root: string): string {
   hash.update(git(root, [...diff, '--cached', '--'])).update('\0');
   hash.update(git(root, [...diff, '--'])).update('\0');
   const config = loadHarnessConfig(root);
+  hash.update(runtimeInputs(root, config));
   const files = new Set(nulPaths(git(root, ['ls-files', '-z', '--others', '--exclude-standard'])));
   const explicitInputs = [
     'harness.config.json', config.customLintModule, config.archRatchetFile, config.sizeRatchetFile, config.motionCss,
@@ -54,12 +57,17 @@ export function computeFingerprint(root: string): string {
   return hash.digest('hex');
 }
 
+function selectedChecks(root: string): string[] {
+  const {commands} = loadHarnessConfig(root);
+  return ['lint', ...(['typecheck', 'test'] as const).filter(key => commands[key])];
+}
+
 export function readValidReceipt(root: string, ttlMs = DEFAULT_TTL_MS): CheckReceipt | null {
   if (process.env.TOM_HARNESS_NO_CACHE === '1') return null;
   try {
     const parsed = JSON.parse(readFileSync(receiptPath(root), 'utf8')) as CheckReceipt;
     const age = Date.now() - parsed.createdAtMs;
-    if (!Number.isFinite(age) || age < 0 || age > ttlMs ||
+    if (JSON.stringify(parsed.checks) !== JSON.stringify(selectedChecks(root)) || !Number.isFinite(age) || age < 0 || age > ttlMs ||
         !Number.isFinite(parsed.durationSec) || parsed.durationSec < 0 ||
         !/^[a-f\d]{40,64}$/.test(parsed.head) ||
         parsed.head !== git(root, ['rev-parse', '--verify', 'HEAD']).trim() ||
@@ -86,6 +94,7 @@ export function writeReceipt(root: string, durationSec: number, expectedFingerpr
     const fingerprint = computeFingerprint(root);
     if (expectedFingerprint !== undefined && expectedFingerprint !== fingerprint) return false;
     const receipt: CheckReceipt = {
+      checks: selectedChecks(root),
       fingerprint, createdAtMs: Date.now(), head, durationSec: Number(durationSec.toFixed(2)),
     };
     temporary = `${path}.${randomUUID()}.tmp`;

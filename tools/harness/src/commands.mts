@@ -7,8 +7,8 @@ export function parseOptions<T extends NonNullable<ParseArgsConfig['options']>>(
   return parseArgs({args, options, allowPositionals: true, strict: true});
 }
 
-export function shell(command: string, root: string): number {
-  const result = spawnSync(command, {cwd: root, shell: true, stdio: 'inherit'});
+export function shell(command: string, root: string, stderrOnly = false): number {
+  const result = spawnSync(command, {cwd: root, shell: true, stdio: stderrOnly ? ['ignore', 2, 2] : 'inherit'});
   if (result.error) throw result.error;
   return result.status ?? 1;
 }

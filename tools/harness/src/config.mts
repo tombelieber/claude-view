@@ -11,6 +11,7 @@ export interface SpeedBudgets {
 }
 
 export interface HarnessConfig {
+  cache?: {env?: string[]; files?: string[]; tools?: string[]};
   name: string;
   packageManager: 'auto' | 'npm' | 'bun';
   sourceRoots: string[];
@@ -88,6 +89,7 @@ export function loadHarnessConfig(root: string): ResolvedHarnessConfig {
   const manifestPath = raw.integrity?.manifestPath ?? 'tools/harness.manifest.json';
 
   return {
+    cache: raw.cache,
     name: raw.name ?? pkg.name ?? basename(resolve(root)),
     packageManager,
     typedConfigs,
