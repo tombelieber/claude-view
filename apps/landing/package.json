@@ -14,7 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "astro": "^5",
+    "astro": "^5.18.2",
     "@astrojs/starlight": "^0.37",
     "@astrojs/sitemap": "^3",
     "tailwindcss": "^4.3.5",
