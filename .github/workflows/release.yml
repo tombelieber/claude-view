@@ -90,8 +90,8 @@ jobs:
       - name: Stage JS assets
         run: |
           mkdir -p js-bundle/sidecar
-          cp -r apps/web/dist js-bundle/dist
-          cp -r sidecar/dist js-bundle/sidecar/dist
+          cp -R apps/web/dist js-bundle/dist
+          cp -R sidecar/dist js-bundle/sidecar/dist
 
       - name: Upload JS bundle
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
@@ -324,7 +324,7 @@ jobs:
           tar -xzf artifacts/claude-view-linux-arm64.tar.gz -C "$tmp"
           arch_info=$(file "$tmp/claude-view")
           echo "linux-arm64 binary: $arch_info"
-          echo "$arch_info" | grep -qi 'aarch64\|arm64' || {
+          grep -qi 'aarch64\|arm64' <<<"$arch_info" || {
             echo "::error::linux-arm64 tarball contains wrong architecture"
             exit 1
           }
@@ -337,7 +337,7 @@ jobs:
           tar -xzf artifacts/claude-view-darwin-x64.tar.gz -C "$tmp"
           arch_info=$(file "$tmp/claude-view")
           echo "darwin-x64 binary: $arch_info"
-          echo "$arch_info" | grep -qi 'x86_64' || {
+          grep -qi 'x86_64' <<<"$arch_info" || {
             echo "::error::darwin-x64 tarball contains wrong architecture"
             exit 1
           }
