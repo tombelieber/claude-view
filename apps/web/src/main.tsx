@@ -9,6 +9,10 @@ import { PostHogTelemetryProvider } from './providers/PostHogTelemetryProvider'
 import { router } from './router'
 import './index.css'
 
+// iOS PWA anti-zoom gesture lock (prevents involuntary standalone pinch trapping).
+document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false })
+document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false })
+
 Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN,
   environment: import.meta.env.MODE,

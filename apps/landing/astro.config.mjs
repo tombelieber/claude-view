@@ -49,6 +49,32 @@ export default defineConfig({
       ],
       customCss: ['./src/styles/starlight.css'],
       head: [
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#faf9f7' } },
+        { tag: 'meta', attrs: { property: 'og:site_name', content: 'claude-view' } },
+        {
+          tag: 'meta',
+          attrs: { property: 'og:image', content: 'https://claudeview.ai/og-image.png' },
+        },
+        { tag: 'meta', attrs: { property: 'og:image:type', content: 'image/png' } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image:alt',
+            content: 'claude-view — Mission Control for AI coding agents',
+          },
+        },
+        { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+        {
+          tag: 'meta',
+          attrs: { name: 'twitter:image', content: 'https://claudeview.ai/og-image.png' },
+        },
+        {
+          tag: 'link',
+          attrs: { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+        },
+        { tag: 'link', attrs: { rel: 'manifest', href: '/site.webmanifest' } },
         {
           tag: 'script',
           attrs: { type: 'application/ld+json' },

@@ -2,7 +2,7 @@ import {existsSync, lstatSync, readFileSync, readdirSync, realpathSync} from 'no
 import {isAbsolute, join, matchesGlob, relative, resolve, sep} from 'node:path';
 
 export const defaultExcludeDirs = [
-  'node_modules', '.git', '.wrangler', 'target', 'dist', 'dist-shell', 'build', '.next', '.artifacts', 'tools/harness',
+  'node_modules', '.venv', '.git', '.wrangler', 'target', 'dist', 'dist-shell', 'build', '.next', '.artifacts', 'tools/harness',
 ];
 
 export function repoPath(root: string, path: string): string {

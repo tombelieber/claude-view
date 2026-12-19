@@ -35,8 +35,8 @@ const isCompact = variant === 'compact'
         autocomplete="email"
         placeholder="you@example.com"
         class:list={[
-          'flex-1 rounded-lg border border-[var(--color-border)] bg-white text-[var(--color-text)] placeholder-[var(--color-text-tertiary)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)] transition-colors',
-          isCompact ? 'px-3 py-2 text-sm' : 'px-4 py-3',
+          'flex-1 rounded-lg border border-[var(--color-border)] bg-white text-base text-[var(--color-text)] placeholder-[var(--color-text-tertiary)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)] transition-colors',
+          isCompact ? 'px-3 py-2' : 'px-4 py-3',
         ]}
       />
       <!-- Honeypot: invisible to humans, bots fill it -->
@@ -52,7 +52,7 @@ const isCompact = variant === 'compact'
       </button>
     </div>
     <!-- Turnstile widget — below the input row so it doesn't break the layout -->
-    <div class="turnstile-container flex justify-center"></div>
+    <div class="turnstile-container flex justify-center w-full min-h-[65px] overflow-visible"></div>
   </form>
 
   <!-- Error message -->
@@ -65,16 +65,18 @@ const isCompact = variant === 'compact'
     </p>
     <p class="text-[var(--color-text-secondary)] text-sm mb-3">Share to help us grow:</p>
     <div class="flex flex-col sm:flex-row gap-2 mb-3">
-      <div class="flex-1 flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-white/80 px-3 py-2">
+      <button
+        type="button"
+        class="waitlist-copy flex-1 min-w-0 flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-white/80 hover:bg-white px-3 py-2.5 text-left transition-colors cursor-pointer"
+        aria-label="Copy referral link"
+      >
         <code class="waitlist-referral-link text-[var(--accent)] text-sm truncate flex-1"></code>
-        <button
-          type="button"
-          class="waitlist-copy text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors text-sm font-medium whitespace-nowrap"
-          aria-label="Copy referral link"
-        >
-          Copy
-        </button>
-      </div>
+        <svg class="w-4 h-4 shrink-0 text-[var(--color-text-secondary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="waitlist-copy-label text-[var(--color-text-secondary)] text-xs font-medium whitespace-nowrap">Copy</span>
+      </button>
     </div>
     <a
       class="waitlist-share-x inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:border-[rgba(0,0,0,0.12)] transition-colors"
@@ -142,8 +144,29 @@ const isCompact = variant === 'compact'
       const positionEl = container.querySelector<HTMLSpanElement>('.waitlist-position')!
       const linkEl = container.querySelector<HTMLElement>('.waitlist-referral-link')!
       const copyBtn = container.querySelector<HTMLButtonElement>('.waitlist-copy')!
+      const copyLabel = container.querySelector<HTMLSpanElement>('.waitlist-copy-label')!
       const shareXLink = container.querySelector<HTMLAnchorElement>('.waitlist-share-x')!
       const turnstileContainer = container.querySelector<HTMLDivElement>('.turnstile-container')!
+
+      function showToast(message: string) {
+        let toast = document.getElementById('cv-toast')
+        if (!toast) {
+          toast = document.createElement('div')
+          toast.id = 'cv-toast'
+          toast.className = 'cv-toast'
+          toast.setAttribute('role', 'status')
+          toast.setAttribute('aria-live', 'polite')
+          document.body.appendChild(toast)
+        }
+        toast.textContent = message
+        toast.dataset.visible = 'true'
+        window.clearTimeout(Number(toast.dataset.timer || '0'))
+        toast.dataset.timer = String(window.setTimeout(() => {
+          toast!.dataset.visible = 'false'
+        }, 2000))
+      }
+
+      const turnstileSize = () => (window.innerWidth < 340 ? 'compact' : 'normal')
 
       // Load Turnstile SDK and render widget
       function loadTurnstile() {
@@ -178,7 +201,7 @@ const isCompact = variant === 'compact'
                   // Re-issue a fresh token automatically — user doesn't see an error
                   ;(window as any).turnstile.reset(widgetId)
                 },
-                size: 'flexible',
+                size: window.innerWidth < 340 ? 'compact' : 'normal',
                 theme: 'light',
               })
             }
@@ -197,7 +220,7 @@ const isCompact = variant === 'compact'
             container.dataset.turnstileToken = ''
             ;(window as any).turnstile.reset(widgetId)
           },
-          size: 'flexible',
+          size: turnstileSize(),
           theme: 'light',
         })
       }
@@ -280,18 +303,20 @@ const isCompact = variant === 'compact'
         }
       })
 
-      // Copy referral link
+      // Copy referral link (full tap-to-copy row + toast feedback)
       copyBtn.addEventListener('click', async () => {
         const link = linkEl.textContent || ''
         try {
           await navigator.clipboard.writeText(link)
-          copyBtn.textContent = 'Copied!'
-          setTimeout(() => { copyBtn.textContent = 'Copy' }, 2000)
+          copyLabel.textContent = 'Copied!'
+          showToast('Copied referral link')
+          setTimeout(() => { copyLabel.textContent = 'Copy' }, 2000)
         } catch {
           selectNodeContents(linkEl)
-          copyBtn.textContent = 'Press Cmd+C'
+          copyLabel.textContent = 'Selected'
+          showToast('Selected link — press Copy')
           setTimeout(() => {
-            copyBtn.textContent = 'Copy'
+            copyLabel.textContent = 'Copy'
             window.getSelection()?.removeAllRanges()
           }, 2000)
         }

@@ -1,7 +1,7 @@
 import { SessionInfoPanel } from '@claude-view/shared'
 import type { SharePayload } from '@claude-view/shared/types/message'
 import * as Sentry from '@sentry/react'
-import { PanelRight } from 'lucide-react'
+import { Check, Copy, Lock, PanelRight } from 'lucide-react'
 import posthog from 'posthog-js'
 import { useEffect, useState } from 'react'
 import { decryptShareBlob } from './crypto'
@@ -11,14 +11,14 @@ type DisplayMode = 'chat' | 'developer'
 
 function ModeToggle({ mode, onChange }: { mode: DisplayMode; onChange: (m: DisplayMode) => void }) {
   return (
-    <div className="flex items-center gap-1 p-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-sm">
+    <div className="flex items-center gap-1 p-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-xs sm:text-sm shrink-0">
       {(['chat', 'developer'] as const).map((m) => (
         <button
           type="button"
           key={m}
           onClick={() => onChange(m)}
           className={[
-            'px-2.5 py-1 rounded transition-colors capitalize',
+            'px-2 sm:px-2.5 py-1 rounded transition-colors capitalize cursor-pointer',
             mode === m
               ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm'
               : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300',
@@ -51,13 +51,17 @@ export default function App() {
 
   const [session, setSession] = useState<SharePayload | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(Boolean(token && keyBase64url))
   const [displayMode, setDisplayMode] = useState<DisplayMode>('chat')
   const [panelOpen, setPanelOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
+
+  const missingToken = !token
+  const missingKey = Boolean(token && !keyBase64url)
 
   useEffect(() => {
     if (!token) {
-      setError('No share token in URL')
       setLoading(false)
       return
     }
@@ -98,22 +102,71 @@ export default function App() {
     }
   }, [session?.shareMetadata])
 
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(null), 2000)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+
+  const copyShareUrl = async () => {
+    const url = window.location.href
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      setToast('Link copied')
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setToast('Copy the URL from the address bar')
+    }
+  }
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-white dark:bg-gray-950 flex items-center justify-center">
+      <div
+        className="min-h-[100dvh] bg-white dark:bg-gray-950 flex flex-col items-center justify-center gap-3 px-6"
+        role="status"
+        aria-busy="true"
+      >
+        <div className="w-6 h-6 rounded-full border-2 border-gray-200 dark:border-gray-800 border-t-[#d97757] animate-spin" />
         <div className="text-gray-500 dark:text-gray-400 text-sm">Decrypting conversation...</div>
       </div>
     )
   }
 
-  if (error) {
+  if (missingToken) {
     return (
-      <div className="min-h-screen bg-white dark:bg-gray-950 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-600 dark:text-red-400 text-sm mb-2">{error}</p>
+      <div className="min-h-[100dvh] bg-[#faf9f7] dark:bg-gray-950 text-gray-900 dark:text-gray-100 flex items-center justify-center px-5 py-12">
+        <div className="w-full max-w-md rounded-2xl border border-gray-200/80 dark:border-gray-800 bg-white dark:bg-gray-900 p-7 sm:p-8 shadow-sm text-center">
+          <div className="mx-auto mb-5 w-12 h-12 rounded-xl bg-[#d97757] flex items-center justify-center shadow-sm">
+            <Lock className="w-5 h-5 text-white" aria-hidden="true" />
+          </div>
+          <h1 className="text-xl font-semibold tracking-tight mb-2">claude-view Share</h1>
+          <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-6">
+            Open an end-to-end encrypted share link to view a conversation here. Decryption runs
+            locally in your browser from the URL fragment.
+          </p>
           <a
             href="https://claudeview.ai"
-            className="text-gray-500 dark:text-gray-400 text-xs hover:text-gray-700 dark:hover:text-gray-300"
+            className="inline-flex items-center justify-center w-full px-4 py-2.5 rounded-lg bg-[#d97757] hover:bg-[#c4674a] text-white text-sm font-semibold transition-colors"
+          >
+            Go to claudeview.ai &rarr;
+          </a>
+        </div>
+      </div>
+    )
+  }
+
+  if (error || missingKey) {
+    return (
+      <div className="min-h-[100dvh] bg-[#faf9f7] dark:bg-gray-950 text-gray-900 dark:text-gray-100 flex items-center justify-center px-5 py-12">
+        <div className="w-full max-w-md rounded-2xl border border-gray-200/80 dark:border-gray-800 bg-white dark:bg-gray-900 p-7 text-center shadow-sm">
+          <p className="text-red-600 dark:text-red-400 text-sm font-medium mb-2">{error}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-5">
+            Ask the sender for the complete link including the #k= fragment.
+          </p>
+          <a
+            href="https://claudeview.ai"
+            className="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-xs font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
             What is claude-view?
           </a>
@@ -123,26 +176,40 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100">
-      {/* Sticky header with backdrop-blur */}
-      <header className="sticky top-0 z-10 border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-950/80 backdrop-blur-sm px-4 py-2.5 flex items-center justify-between">
+    <div className="min-h-[100dvh] bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100">
+      {/* Sticky header with backdrop-blur & mobile-safe widths */}
+      <header className="sticky top-0 z-10 border-b border-gray-200 dark:border-gray-800 bg-white/85 dark:bg-gray-950/85 backdrop-blur-sm px-3 sm:px-4 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 flex items-center justify-between gap-2">
         {/* Left: branding */}
-        <div className="flex items-center gap-2 text-sm">
-          <span className="font-semibold text-gray-900 dark:text-white">claude-view</span>
-          <span className="text-gray-400 dark:text-gray-500">Shared conversation</span>
+        <div className="flex items-center gap-2 text-sm min-w-0">
+          <span className="font-semibold text-gray-900 dark:text-white whitespace-nowrap">
+            claude-view
+          </span>
+          <span className="hidden md:inline text-gray-400 dark:text-gray-500 whitespace-nowrap">
+            Shared conversation
+          </span>
         </div>
 
         {/* Center: view mode toggle */}
         <ModeToggle mode={displayMode} onChange={setDisplayMode} />
 
-        {/* Right: panel toggle + CTA */}
-        <div className="flex items-center gap-2">
+        {/* Right: copy + panel toggle + CTA */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={copyShareUrl}
+            className="p-1.5 rounded-md text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+            aria-label="Copy share link"
+            title="Copy share link"
+          >
+            {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+          </button>
           {session?.shareMetadata && (
             <button
               type="button"
               onClick={() => setPanelOpen((v) => !v)}
-              className="p-1.5 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+              className="hidden lg:inline-flex p-1.5 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
               title={panelOpen ? 'Hide session info' : 'Show session info'}
+              aria-label={panelOpen ? 'Hide session info' : 'Show session info'}
             >
               <PanelRight className="w-4 h-4" />
             </button>
@@ -151,7 +218,7 @@ export default function App() {
             href="https://claudeview.ai"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs font-medium px-3 py-1.5 rounded-md bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:bg-gray-700 dark:hover:bg-gray-200 transition-colors"
+            className="hidden sm:inline-flex text-xs font-medium px-3 py-1.5 rounded-md bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:bg-gray-700 dark:hover:bg-gray-200 transition-colors whitespace-nowrap"
           >
             Get claude-view &rarr;
           </a>
@@ -160,7 +227,7 @@ export default function App() {
 
       {/* Main content: two-column on desktop */}
       <div className="flex">
-        <main className="flex-1 min-w-0 py-8 px-4">
+        <main className="flex-1 min-w-0 py-6 sm:py-8 px-3 sm:px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
           {session && (
             <SharedConversationView messages={session.messages} displayMode={displayMode} />
           )}
@@ -168,11 +235,21 @@ export default function App() {
 
         {/* Collapsible side panel */}
         {panelOpen && session?.shareMetadata && (
-          <aside className="hidden lg:block w-72 shrink-0 border-l border-gray-200 dark:border-gray-800 p-4 sticky top-[49px] h-[calc(100vh-49px)] overflow-y-auto">
+          <aside className="hidden lg:block w-72 shrink-0 border-l border-gray-200 dark:border-gray-800 p-4 sticky top-[49px] h-[calc(100dvh-49px)] overflow-y-auto">
             <SessionInfoPanel metadata={session.shareMetadata} />
           </aside>
         )}
       </div>
+
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed left-1/2 bottom-[max(1.25rem,env(safe-area-inset-bottom))] -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gray-900 text-white dark:bg-white dark:text-gray-900 text-xs font-medium shadow-lg"
+        >
+          {toast}
+        </div>
+      )}
     </div>
   )
 }

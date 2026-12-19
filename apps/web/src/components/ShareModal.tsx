@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { Copy, Link2, Loader2, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Check, Copy, Link2, Loader2, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useAuth } from '../hooks/use-auth'
 import { useConfig } from '../hooks/use-config'
@@ -36,6 +36,7 @@ export function ShareModal({ sessionId, messages, projectName }: ShareModalProps
   const [msgCopied, setMsgCopied] = useState(false)
   const { openSignIn } = useAuth()
   const createShare = useCreateShare()
+  const linkTextRef = useRef<HTMLSpanElement>(null)
 
   const sessionTitle = getSessionTitle(messages, projectName)
 
@@ -74,15 +75,32 @@ export function ShareModal({ sessionId, messages, projectName }: ShareModalProps
 
   const copyLink = async () => {
     if (!shareUrl) return
-    await navigator.clipboard.writeText(shareUrl)
-    setLinkCopied(true)
-    setTimeout(() => setLinkCopied(false), 2000)
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setLinkCopied(true)
+      toast.success('Copied share link')
+      setTimeout(() => setLinkCopied(false), 2000)
+    } catch {
+      if (linkTextRef.current) {
+        const range = document.createRange()
+        range.selectNodeContents(linkTextRef.current)
+        const sel = window.getSelection()
+        sel?.removeAllRanges()
+        sel?.addRange(range)
+      }
+      toast.info('Link selected — press Copy')
+    }
   }
 
   const copyMessage = async () => {
-    await navigator.clipboard.writeText(shareMessage)
-    setMsgCopied(true)
-    setTimeout(() => setMsgCopied(false), 2000)
+    try {
+      await navigator.clipboard.writeText(shareMessage)
+      setMsgCopied(true)
+      toast.success('Copied message')
+      setTimeout(() => setMsgCopied(false), 2000)
+    } catch {
+      toast.error('Copy failed — select text manually')
+    }
   }
 
   // Local mode — show disabled button with explanation
@@ -125,26 +143,36 @@ export function ShareModal({ sessionId, messages, projectName }: ShareModalProps
             </div>
           ) : shareUrl ? (
             <div className="mt-4 space-y-4">
-              {/* Copy Link */}
-              <div className="flex gap-2">
-                <input
-                  readOnly
-                  value={shareUrl}
-                  className="flex-1 text-sm px-3 py-2 rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100"
-                />
-                <button
-                  type="button"
-                  onClick={copyLink}
-                  className={cn(
-                    'px-3 py-2 text-sm rounded-md border transition-colors',
-                    linkCopied
-                      ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700',
-                  )}
+              {/* Inline tap-to-copy link row */}
+              <button
+                type="button"
+                onClick={copyLink}
+                className={cn(
+                  'w-full flex items-center gap-2 text-sm px-3 py-2.5 rounded-lg border text-left transition-colors cursor-pointer',
+                  linkCopied
+                    ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800'
+                    : 'bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700',
+                )}
+                aria-label="Copy share link"
+              >
+                <span
+                  ref={linkTextRef}
+                  className="truncate flex-1 min-w-0 font-mono text-xs sm:text-sm"
                 >
-                  {linkCopied ? 'Copied!' : 'Copy Link'}
-                </button>
-              </div>
+                  {shareUrl}
+                </span>
+                {linkCopied ? (
+                  <Check
+                    className="w-4 h-4 shrink-0 text-green-600 dark:text-green-400"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Copy
+                    className="w-4 h-4 shrink-0 text-gray-500 dark:text-gray-400"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
 
               {/* Divider */}
               <div className="flex items-center gap-3 text-xs text-gray-400">
@@ -158,7 +186,7 @@ export function ShareModal({ sessionId, messages, projectName }: ShareModalProps
                 readOnly
                 value={shareMessage}
                 rows={4}
-                className="w-full text-sm px-3 py-2 rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 resize-none"
+                className="w-full text-base px-3 py-2 rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 resize-none"
               />
               <button
                 type="button"

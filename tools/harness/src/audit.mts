@@ -6,6 +6,7 @@ import {checkAsyncMotion} from './lint/async-motion.mts';
 import {createLintContext} from './lint/files.mts';
 import {cloudWorkflows, disallowedWorkflows, executableHook, hookFiles} from './lint/local-ci.mts';
 import {checkMobileOverflow} from './lint/mobile-overflow.mts';
+import {checkPwaSocialMeta} from './lint/pwa-social-meta.mts';
 import {checkSupplyChain} from './lint/supply-chain.mts';
 import {readPackage} from './project.mts';
 
@@ -51,9 +52,15 @@ export function auditRepository(root: string): AuditReport {
     'Affected verification routes or entry point present', 'Missing affected verification entry point or routes');
   add('Worktree Isolation', script('worktree:new', 'worktree') || has('tools/worktree-new.mts') || Object.keys(config.devApps).length > 0,
     'Isolated worktree or dev entry point present', 'Missing isolated worktree or dev entry point');
-  add('Mobile Zero-Overflow + Async Motion', !css || Boolean(config.motionCss && cssFindings.length === 0),
-    css ? `Overflow and motion checks pass for ${ctx.cssFiles.length} CSS file(s)` : 'No CSS detected (N/A pass)',
-    cssFindings.length ? `${cssFindings.length} CSS guard finding(s)` : 'Missing motion CSS configuration');
+  const social = config.pwaSocialMeta.enabled ? checkPwaSocialMeta(ctx) : [];
+  const uiIssues = [
+    css && !config.motionCss ? 'Missing motion CSS configuration' : '',
+    cssFindings.length ? `${cssFindings.length} CSS guard finding(s)` : '',
+    ...social.map(issue => `${issue.file}: ${issue.message}`),
+  ].filter(Boolean);
+  const cssDetail = css ? `Overflow and motion checks pass for ${ctx.cssFiles.length} CSS file(s)` : 'No CSS detected (N/A pass)';
+  add('Mobile Zero-Overflow + Async Motion', uiIssues.length === 0,
+    cssDetail + (config.pwaSocialMeta.enabled ? ', social meta OK' : ''), uiIssues.join('; '));
   add('Strict Typecheck / Typed Config', typed.length > 0, typed.join(', '), 'No TypeScript, Cargo, or Python project config detected');
   add('Minimal Cloud CI Overhead', blockedWorkflows.length === 0,
     workflowCount ? `${workflowCount} allowed cloud workflow(s)` : 'Zero cloud workflows',

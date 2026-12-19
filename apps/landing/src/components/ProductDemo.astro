@@ -146,6 +146,7 @@
   }
 
   .mock-main {
+    min-width: 0;
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -228,23 +229,33 @@
     font-weight: 500;
     color: var(--color-text);
     width: 100px;
+    flex-shrink: 0;
   }
   .mock-agent-row .status {
     color: var(--color-text-tertiary);
     flex: 1;
+    min-width: 0;
   }
   .mock-agent-row .tokens {
     font-family: var(--font-mono);
     font-size: 11px;
     color: var(--color-text-secondary);
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
   }
 
   @media (max-width: 768px) {
-    .mock-dash { grid-template-columns: 1fr; }
+    .mock-dash { grid-template-columns: minmax(0, 1fr); }
     .mock-sidebar { display: none; }
   }
   @media (max-width: 480px) {
+    .product-section { padding: 0 16px; }
+    .mock-main { padding: 14px; }
     .mock-stat-row { flex-wrap: wrap; }
-    .mock-stat { min-width: calc(50% - 5px); }
+    .mock-stat { min-width: calc(50% - 5px); padding: 12px; }
+    .mock-agent-row { flex-wrap: wrap; gap: 6px 8px; padding: 10px 12px; }
+    .mock-agent-row .name { width: auto; }
+    .mock-agent-row .status { flex-basis: 100%; order: 3; font-size: 11.5px; }
+    .mock-agent-row .tokens { margin-left: auto; }
   }
 </style>

@@ -158,6 +158,10 @@
   },
   "webCssDirs": ["apps/web/src", "apps/share/src", "apps/landing/src", "packages/shared/src"],
   "motionCss": "apps/web/src/index.css",
+  "pwaSocialMeta": {
+    "enabled": true,
+    "htmlFiles": ["apps/share/index.html", "apps/web/index.html"]
+  },
   "budgets": {
     "checkFastSec": 1.5,
     "typecheckSec": 12,

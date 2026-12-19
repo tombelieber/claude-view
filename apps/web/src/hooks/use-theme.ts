@@ -18,10 +18,12 @@ export function useTheme() {
     const root = document.documentElement
 
     function apply(resolved: 'light' | 'dark') {
-      if (resolved === 'dark') {
-        root.classList.add('dark')
-      } else {
-        root.classList.remove('dark')
+      root.classList.toggle('dark', resolved === 'dark')
+      root.dataset.theme = resolved
+      root.style.colorScheme = resolved
+      const meta = document.querySelector('meta[name="theme-color"]')
+      if (meta) {
+        meta.setAttribute('content', resolved === 'dark' ? '#030712' : '#f5f5f7')
       }
     }
 

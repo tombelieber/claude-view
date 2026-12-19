@@ -58,7 +58,13 @@ import { GITHUB_REPO, GITHUB_URL, MCP_TOOL_COUNT, PLUGIN_SKILL_COUNT, PLUGIN_PAC
       <div class="install-strip" role="button" tabindex="0" id="install-copy" data-command="curl -fsSL https://get.claudeview.ai/install.sh | sh">
         <span class="dollar">$</span>
         <span class="cmd" id="install-cmd-text">curl -fsSL https://get.claudeview.ai/install.sh | sh</span>
-        <span class="copy-hint">copy</span>
+        <span class="copy-hint">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="install-copy-label">copy</span>
+        </span>
       </div>
     </div>
 
@@ -294,17 +300,46 @@ import { GITHUB_REPO, GITHUB_URL, MCP_TOOL_COUNT, PLUGIN_SKILL_COUNT, PLUGIN_PAC
     });
   });
 
-  // Copy on click
+  // Copy on click with toast feedback
+  function showLandingToast(message: string) {
+    let toast = document.getElementById('cv-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'cv-toast';
+      toast.className = 'cv-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.dataset.visible = 'true';
+    window.clearTimeout(Number(toast.dataset.timer || '0'));
+    toast.dataset.timer = String(window.setTimeout(() => {
+      toast!.dataset.visible = 'false';
+    }, 2000));
+  }
+
   if (strip) {
     strip.addEventListener('click', async () => {
+      const cmd = strip.dataset.command ?? '';
+      const label = document.getElementById('install-copy-label');
       try {
-        await navigator.clipboard.writeText(strip.dataset.command ?? '');
-        const hint = strip.querySelector('.copy-hint');
-        if (hint) {
-          hint.textContent = 'copied!';
-          setTimeout(() => { hint.textContent = 'copy'; }, 2000);
+        await navigator.clipboard.writeText(cmd);
+        if (label) {
+          label.textContent = 'copied!';
+          setTimeout(() => { label.textContent = 'copy'; }, 2000);
         }
-      } catch {}
+        showLandingToast('Copied install command');
+      } catch {
+        if (cmdText) {
+          const range = document.createRange();
+          range.selectNodeContents(cmdText);
+          const sel = window.getSelection();
+          sel?.removeAllRanges();
+          sel?.addRange(range);
+        }
+        showLandingToast('Selected command — press Copy');
+      }
     });
     strip.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -475,6 +510,9 @@ import { GITHUB_REPO, GITHUB_URL, MCP_TOOL_COUNT, PLUGIN_SKILL_COUNT, PLUGIN_PAC
   .dollar { color: var(--color-text-tertiary); }
   .cmd { color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .copy-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     font-family: var(--font-body);
     font-size: 11px;
     color: var(--color-text-tertiary);
@@ -801,6 +839,8 @@ import { GITHUB_REPO, GITHUB_URL, MCP_TOOL_COUNT, PLUGIN_SKILL_COUNT, PLUGIN_PAC
     font-family: var(--font-mono);
     font-size: 13px;
     color: var(--color-text);
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
   .install-note {
     font-size: 12px;
@@ -839,19 +879,19 @@ import { GITHUB_REPO, GITHUB_URL, MCP_TOOL_COUNT, PLUGIN_SKILL_COUNT, PLUGIN_PAC
   /* ─── Responsive ─── */
   @media (max-width: 768px) {
     .value-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 40px;
     }
     .value-grid.reverse {
       direction: ltr;
     }
     .features-grid {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (max-width: 480px) {
     .features-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .cta-group {
       flex-direction: column;

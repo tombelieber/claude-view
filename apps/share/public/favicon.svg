@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>claude-view</title>
+  <rect width="32" height="32" rx="7" fill="#d97757"/>
+  <path d="M11 8.5l12 7.5-12 7.5V8.5z" fill="#fff"/>
+</svg>

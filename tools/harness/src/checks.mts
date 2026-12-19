@@ -13,8 +13,10 @@ import {checkMobileOverflow} from './lint/mobile-overflow.mts';
 import {checkModuleGraph} from './lint/module-graph.mts';
 import {scanPrivacy} from './lint/privacy-safety.mts';
 import {checkSizeRatchet} from './lint/size-ratchet.mts';
+import {checkPwaSocialMeta} from './lint/pwa-social-meta.mts';
 import {checkSupplyChain} from './lint/supply-chain.mts';
 import {checkTsRuntimeSafety} from './lint/ts-runtime-safety.mts';
+import {checkWebglSafety} from './lint/webgl-safety.mts';
 import type {HarnessViolation, LintContext} from './lint/types.mts';
 
 export type {ArchRatchet, HarnessViolation, LintContext} from './lint/types.mts';
@@ -32,6 +34,7 @@ function lint(ctx: LintContext): LintResult {
       ...checkSizeRatchet(ctx),
       ...checkMobileOverflow(ctx),
       ...checkAsyncMotion(ctx),
+      ...(config.pwaSocialMeta.enabled ? checkPwaSocialMeta(ctx) : []),
       ...checkLocalCi(ctx),
       ...(config.depParity.enabled ? checkDepParity(ctx) : []),
       ...(config.cycles.enabled || config.boundaries.enabled ? checkModuleGraph(ctx) : []),
@@ -39,6 +42,7 @@ function lint(ctx: LintContext): LintResult {
       ...(config.privacy.enabled ? scanPrivacy(root, config) : []),
       ...(config.supplyChain.enabled ? checkSupplyChain(ctx) : []),
       ...(config.tsRuntimeSafety.enabled ? checkTsRuntimeSafety(ctx) : []),
+      ...(config.webglSafety.enabled ? checkWebglSafety(ctx) : []),
       ...(config.i18n.enabled ? checkI18n(ctx) : []),
       ...(config.harnessBudget.enabled ? checkHarnessBudget(ctx) : []),
       ...(config.integrity.enabled ? checkIntegrity(ctx) : []),

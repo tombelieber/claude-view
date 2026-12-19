@@ -679,7 +679,7 @@ export function Sidebar({ projects, collapsed = false }: SidebarProps) {
       >
         <div className="w-px h-full mx-auto bg-transparent group-hover:bg-amber-500/40 group-active:bg-amber-500/60 transition-colors" />
       </div>
-      <div className="flex-1 min-h-0 flex flex-col">
+      <div className="flex-1 min-h-0 flex flex-col overflow-y-auto">
         {/* ─── Zone 1: Navigation Tabs ─── */}
         <div className="flex-none">
           <SectionHeader
@@ -881,7 +881,12 @@ export function Sidebar({ projects, collapsed = false }: SidebarProps) {
         </div>
 
         {/* ─── Zone 2: Scope Panel ─── */}
-        <div className={cn('flex flex-col min-h-0', !sidebarScopeCollapsed && 'flex-1')}>
+        <div
+          className={cn(
+            'flex flex-col min-h-0 overflow-hidden',
+            !sidebarScopeCollapsed && 'flex-1 min-h-[120px]',
+          )}
+        >
           <SectionHeader
             title="Scope"
             collapsed={sidebarScopeCollapsed}

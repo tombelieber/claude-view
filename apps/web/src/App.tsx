@@ -1,5 +1,5 @@
 import { type CodeRenderContextValue, CodeRenderProvider } from '@claude-view/shared'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { AuthBanner } from './components/AuthBanner'
 import { CodeBlock } from './components/CodeBlock'
@@ -44,6 +44,7 @@ export default function App() {
     audioUnlocked,
   } = useNotificationSound(activeSessions, { initialized: liveInitialized })
   const liveContext = useLiveCommandStore((s) => s.context)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   usePatternAlert()
 
   // Provide shiki-based code renderers to shared components via context
@@ -97,7 +98,7 @@ export default function App() {
 
   return (
     <CodeRenderProvider value={codeRenderValue}>
-      <div className="h-screen flex flex-col bg-white dark:bg-gray-950">
+      <div className="h-[100dvh] flex flex-col bg-white dark:bg-gray-950 overflow-x-clip">
         <a href="#main" className="skip-to-content">
           Skip to content
         </a>
@@ -106,6 +107,7 @@ export default function App() {
           onSoundSettingsChange={updateSoundSettings}
           onSoundPreview={previewSound}
           audioUnlocked={audioUnlocked}
+          onOpenMobileMenu={() => setMobileNavOpen(true)}
         />
         <AuthBanner />
         <Banner variant="experimental" layout="bar" dismissKey="cli-beta-dismissed">
@@ -114,10 +116,25 @@ export default function App() {
         </Banner>
         <ColdStartOverlay progress={indexingProgress} />
 
-        <div className="flex-1 flex overflow-hidden">
-          <Sidebar projects={summaries ?? []} collapsed={sidebarCollapsed} />
+        <div className="flex-1 flex min-w-0 overflow-hidden relative">
+          <div className="hidden md:flex shrink-0">
+            <Sidebar projects={summaries ?? []} collapsed={sidebarCollapsed} />
+          </div>
+          {mobileNavOpen && (
+            <div className="fixed inset-0 z-50 md:hidden flex">
+              <button
+                type="button"
+                aria-label="Close navigation menu"
+                className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
+                onClick={() => setMobileNavOpen(false)}
+              />
+              <div className="relative z-10 flex h-full max-w-[85vw] shadow-2xl">
+                <Sidebar projects={summaries ?? []} collapsed={false} />
+              </div>
+            </div>
+          )}
 
-          <main id="main" className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-950">
+          <main id="main" className="flex-1 min-w-0 overflow-y-auto bg-gray-50 dark:bg-gray-950">
             <Outlet context={{ summaries: summaries ?? [], indexingProgress }} />
           </main>
         </div>

@@ -69,10 +69,30 @@
     "Helvetica Neue", Arial, sans-serif;
 }
 
+html {
+  touch-action: manipulation;
+  overflow-x: clip;
+}
+
 body {
   font-family: var(--font-sans);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
 }
 
 /* ── Prose: code block overrides (from web app) ── */

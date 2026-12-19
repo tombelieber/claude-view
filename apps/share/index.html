@@ -1,22 +1,55 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="touch-action: manipulation; touch-action: pan-x pan-y">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Shared Conversation — claude-view</title>
+    <meta name="description" content="View an end-to-end encrypted Claude Code conversation decrypted locally in your browser." />
+    <link rel="canonical" href="https://share.claudeview.ai/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="claude-view" />
+    <meta property="og:title" content="Shared Claude Conversation — claude-view" />
+    <meta property="og:description" content="End-to-end encrypted Claude Code conversation decrypted locally in your browser." />
+    <meta property="og:url" content="https://share.claudeview.ai/" />
+    <meta property="og:image" content="https://share.claudeview.ai/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="claude-view Shared Claude Conversation — E2E encrypted" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Shared Claude Conversation — claude-view" />
+    <meta name="twitter:description" content="End-to-end encrypted Claude Code conversation decrypted locally in your browser." />
+    <meta name="twitter:image" content="https://share.claudeview.ai/og-image.png" />
+    <meta name="twitter:image:alt" content="claude-view Shared Claude Conversation — E2E encrypted" />
+
     <!-- Self-hosted Geist variable fonts -->
     <link rel="preload" href="/fonts/geist-sans-variable.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/geist-mono-variable.woff2" as="font" type="font/woff2" crossorigin>
-    <meta name="description" content="View a shared Claude conversation" />
     <script>
-      // Sync dark mode class before first paint to prevent FOUC.
-      // Share viewer is read-only — always follows system preference (no toggle).
-      if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.documentElement.classList.add('dark')
-      }
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
-        document.documentElement.classList.toggle('dark', e.matches)
-      })
+      // Sync dark mode class, data-theme, colorScheme, and theme-color before first paint.
+      (function () {
+        var apply = function (dark) {
+          var root = document.documentElement;
+          root.classList.toggle('dark', dark);
+          root.dataset.theme = dark ? 'dark' : 'light';
+          root.style.colorScheme = dark ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#030712' : '#ffffff');
+        };
+        var mql = window.matchMedia('(prefers-color-scheme: dark)');
+        apply(mql.matches);
+        mql.addEventListener('change', function (e) { apply(e.matches); });
+      })();
     </script>
   </head>
   <body>

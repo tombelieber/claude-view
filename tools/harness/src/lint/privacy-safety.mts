@@ -14,6 +14,7 @@ const secretPatterns = [
   ['AWS secret access key', /\b(?:aws_secret_access_key|AWS_SECRET_ACCESS_KEY)\s*["']?\s*[:=]\s*["']?[A-Za-z0-9/+=]{40}\b/i],
   ['private key header', /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----/],
   ['literal bearer token', /\bBearer[ \t]+[A-Za-z0-9_+=./~-]{16,}(?=["'\x60\s;,)}\]]|$)/i],
+  ['Cloudflare Access team domain', /\b(?!(?:example|test|invalid|team|your-team)\.)[a-z0-9-]{2,63}\.cloudflareaccess\.com\b/i],
 ] as const;
 const emailPattern = /(?<![\w.%+/@-])[\w][\w.!#$%&'*+=?^\x60{|}~-]*@(?:[\w-]+\.)+[a-z]{2,}\b/gi;
 

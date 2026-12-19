@@ -62,7 +62,9 @@ export function checkDocFreshness({root, config}: LintContext): HarnessViolation
           add(`Referenced repository path "${match[1]}" does not exist.`, 'Update the path to match the repository.');
         }
       }
-      for (const [, tool, script] of line.matchAll(/\b(npm|bun)\s+run\s+([\w:@/-]+)/g)) {
+      for (const [, tool, script] of line.matchAll(/\b(npm|bun)\s+run\s+([\w:@./-]*[\w:@/-])/g)) {
+        if (tool === 'bun' && /\.[cm]?[jt]sx?$/.test(script) && !script.split('/').includes('..') &&
+            !script.startsWith('/') && existsSync(resolve(root, script))) continue;
         if (!Object.hasOwn(scripts, script)) add(`Documented command "${tool} run ${script}" is missing in package.json.`, 'Define the script or update the command.');
       }
     }

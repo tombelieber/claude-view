@@ -122,8 +122,46 @@
 
 html {
   scroll-behavior: smooth;
+  touch-action: manipulation;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
+}
+
+.cv-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translate(-50%, 10px);
+  z-index: 120;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #141413;
+  color: #faf9f7;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.cv-toast[data-visible="true"] {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 body {

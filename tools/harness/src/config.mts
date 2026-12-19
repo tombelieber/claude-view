@@ -37,6 +37,8 @@ export interface HarnessConfig {
   privacy: {enabled?: boolean; scanNpmPack?: boolean; extraDirs?: string[]; allowedEmailDomains?: string[]; ignorePaths?: string[]};
   supplyChain: {enabled?: boolean; minReleaseAgeSec?: number};
   tsRuntimeSafety: {enabled?: boolean; roots?: string[]};
+  webglSafety: {enabled?: boolean; roots?: string[]};
+  pwaSocialMeta: {enabled?: boolean; htmlFiles?: string[]};
   i18n: {enabled?: boolean; localesDir?: string; referenceLocale?: string; jsxRoots?: string[]; safeLiterals?: string[]};
   harnessBudget: {
     enabled?: boolean;
@@ -112,6 +114,8 @@ export function loadHarnessConfig(root: string): ResolvedHarnessConfig {
     privacy: {enabled: raw.privacy !== undefined, ...raw.privacy},
     supplyChain: {enabled: has('bunfig.toml') || raw.supplyChain !== undefined, minReleaseAgeSec: 259200, ...raw.supplyChain},
     tsRuntimeSafety: {enabled: raw.tsRuntimeSafety !== undefined, ...raw.tsRuntimeSafety},
+    webglSafety: {enabled: true, ...raw.webglSafety},
+    pwaSocialMeta: {enabled: false, ...raw.pwaSocialMeta},
     i18n: {enabled: false, ...raw.i18n},
     harnessBudget: {enabled: has(budgetsFile) || raw.harnessBudget !== undefined, ...raw.harnessBudget, budgetsFile},
     integrity: {enabled: has(manifestPath) || raw.integrity !== undefined, ...raw.integrity, manifestPath},

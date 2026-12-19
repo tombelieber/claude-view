@@ -34,6 +34,18 @@
 /og-image.png
   Cache-Control: public, max-age=604800
   Cloudflare-CDN-Cache-Control: public, max-age=2592000
+/icon-192.png
+  Cache-Control: public, max-age=604800
+  Cloudflare-CDN-Cache-Control: public, max-age=2592000
+/icon-512.png
+  Cache-Control: public, max-age=604800
+  Cloudflare-CDN-Cache-Control: public, max-age=2592000
+/apple-touch-icon.png
+  Cache-Control: public, max-age=604800
+  Cloudflare-CDN-Cache-Control: public, max-age=2592000
+/site.webmanifest
+  Cache-Control: public, max-age=3600
+  Cloudflare-CDN-Cache-Control: public, max-age=86400
 
 # Crawler files — short browser TTL, longer at the edge.
 /robots.txt

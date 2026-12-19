@@ -108,11 +108,11 @@ export function StatusBar({ projects }: StatusBarProps) {
 
   return (
     <footer
-      className="h-8 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 px-4 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400"
+      className="min-h-8 shrink-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 px-3 sm:px-4 pb-[env(safe-area-inset-bottom)] flex items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400"
       role="contentinfo"
       aria-label="Data freshness status"
     >
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5 min-w-0 truncate">
         {isStatusLoading ? (
           <span className="animate-pulse">Loading status...</span>
         ) : isSseActive ? (
@@ -148,7 +148,7 @@ export function StatusBar({ projects }: StatusBarProps) {
             )}
           </>
         ) : (
-          <span>
+          <span className="truncate">
             Not yet synced &middot; {projects.length} projects &middot; {totalSessions} sessions
           </span>
         )}
@@ -158,7 +158,7 @@ export function StatusBar({ projects }: StatusBarProps) {
         type="button"
         onClick={handleRefresh}
         disabled={isSpinning}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 -mr-1 rounded text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 px-2 sm:px-2.5 py-1 -mr-1 rounded text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         aria-label={isSyncing || isSseActive ? 'Sync in progress' : 'Sync now'}
         data-testid="sync-button"
       >

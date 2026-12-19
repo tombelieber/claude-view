@@ -5,6 +5,7 @@ import {
   HelpCircle,
   Home,
   Keyboard,
+  Menu,
   MessageSquarePlus,
   Monitor,
   Moon,
@@ -135,6 +136,7 @@ interface HeaderProps {
   onSoundSettingsChange: (patch: Partial<NotificationSoundSettings>) => void
   onSoundPreview: () => void
   audioUnlocked: boolean
+  onOpenMobileMenu?: () => void
 }
 
 export function Header({
@@ -142,6 +144,7 @@ export function Header({
   onSoundSettingsChange,
   onSoundPreview,
   audioUnlocked,
+  onOpenMobileMenu,
 }: HeaderProps) {
   const location = useLocation()
   const navigate = useNavigate()
@@ -210,18 +213,35 @@ export function Header({
   const breadcrumbs = getBreadcrumbs()
 
   return (
-    <header className="h-12 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-4">
-      {/* Left: Logo + Breadcrumbs */}
-      <div className="flex items-center gap-2">
-        <Link to="/" className="flex items-center gap-2 hover:opacity-70 transition-opacity">
-          <Home className="w-4 h-4 text-gray-400" />
-          <h1 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Claude View</h1>
+    <header className="h-12 shrink-0 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between gap-2 px-3 sm:px-4 min-w-0">
+      {/* Left: Mobile drawer trigger + Logo + Breadcrumbs */}
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        {onOpenMobileMenu && (
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            aria-label="Open navigation menu"
+            className="md:hidden p-1.5 -ml-1 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100 rounded-md shrink-0 cursor-pointer"
+          >
+            <Menu className="w-5 h-5" aria-hidden="true" />
+          </button>
+        )}
+        <Link
+          to="/"
+          className="flex items-center gap-1.5 sm:gap-2 hover:opacity-70 transition-opacity shrink-0"
+        >
+          <Home className="w-4 h-4 text-gray-400 hidden sm:block" />
+          <h1 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap">
+            Claude View
+          </h1>
           <HealthIndicator />
         </Link>
-        <AuthPill />
+        <div className="hidden sm:flex shrink-0">
+          <AuthPill />
+        </div>
 
         {breadcrumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="flex items-center">
+          <nav aria-label="Breadcrumb" className="hidden md:flex items-center min-w-0">
             {breadcrumbs.map((crumb, i) => (
               <div key={crumb.path} className="flex items-center gap-2">
                 <ChevronRight className="w-4 h-4 text-gray-300" aria-hidden="true" />
@@ -247,9 +267,19 @@ export function Header({
       </div>
 
       {/* Right: Search + Actions */}
-      <nav className="flex items-center gap-2" aria-label="Main actions">
+      <nav className="flex items-center gap-1 sm:gap-2 shrink-0" aria-label="Main actions">
+        {/* Compact search button on small screens */}
+        <button
+          type="button"
+          onClick={() => openCommandPalette()}
+          aria-label="Search sessions (Command K)"
+          className="sm:hidden p-2 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100 rounded-md cursor-pointer"
+        >
+          <Search className="w-4 h-4" aria-hidden="true" />
+        </button>
+
         {/* Search bar - clicking opens CommandPalette */}
-        <div className="relative flex-1 max-w-md mx-4">
+        <div className="relative hidden sm:block flex-1 max-w-md mx-2 lg:mx-4">
           <div className="flex items-center">
             <Search
               className="absolute left-3 w-4 h-4 text-gray-400 pointer-events-none"
@@ -272,26 +302,29 @@ export function Header({
           </div>
         </div>
 
-        <NotificationSoundPopover
-          settings={soundSettings}
-          onSettingsChange={onSoundSettingsChange}
-          onPreview={onSoundPreview}
-          audioUnlocked={audioUnlocked}
-        />
+        <div className="hidden sm:block">
+          <NotificationSoundPopover
+            settings={soundSettings}
+            onSettingsChange={onSoundSettingsChange}
+            onPreview={onSoundPreview}
+            audioUnlocked={audioUnlocked}
+          />
+        </div>
 
         <button
+          type="button"
           onClick={handleCycleTheme}
           aria-label={`Theme: ${THEME_LABELS[theme]}. Click to cycle.`}
           title={`Theme: ${THEME_LABELS[theme]}`}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 cursor-pointer transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1 rounded-md"
+          className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 cursor-pointer transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-1 rounded-md"
         >
           <ThemeIcon className="w-4 h-4" aria-hidden="true" />
-          <span className="text-xs font-medium">{THEME_LABELS[theme]}</span>
+          <span className="hidden sm:inline text-xs font-medium">{THEME_LABELS[theme]}</span>
         </button>
 
         <UserMenu />
 
-        <div className="relative">
+        <div className="relative hidden sm:block">
           <button
             type="button"
             aria-label="Help"

@@ -96,6 +96,18 @@ artifacts/integrity/
 # Screenshots and placeholder images
 *.png
 !apps/mobile/assets/images/*.png
+!apps/landing/public/og-image.png
+!apps/landing/public/icon-192.png
+!apps/landing/public/icon-512.png
+!apps/landing/public/apple-touch-icon.png
+!apps/share/public/og-image.png
+!apps/share/public/icon-192.png
+!apps/share/public/icon-512.png
+!apps/share/public/apple-touch-icon.png
+!apps/web/public/og-image.png
+!apps/web/public/icon-192.png
+!apps/web/public/icon-512.png
+!apps/web/public/apple-touch-icon.png
 
 # Stale pre-monorepo root src/ (ts-rs now exports to apps/web/src/types/generated/)
 /src/
