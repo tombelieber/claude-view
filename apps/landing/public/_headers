@@ -32,8 +32,8 @@
   Cache-Control: public, max-age=604800
   Cloudflare-CDN-Cache-Control: public, max-age=2592000
 /og-image.png
-  Cache-Control: public, max-age=604800
-  Cloudflare-CDN-Cache-Control: public, max-age=2592000
+  Cache-Control: public, max-age=3600, must-revalidate
+  Cloudflare-CDN-Cache-Control: public, max-age=3600
 /icon-192.png
   Cache-Control: public, max-age=604800
   Cloudflare-CDN-Cache-Control: public, max-age=2592000
