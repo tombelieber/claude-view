@@ -1,6 +1,7 @@
 import { withSentry } from '@sentry/cloudflare'
 import { AuthError, requireAuth } from './auth'
 import { getCorsHeaders, getPublicCorsHeaders } from './cors'
+import { extractShareEdgeContext } from './edge-telemetry'
 import { checkRateLimit, cleanupExpiredWindows } from './rate-limit'
 import { generateToken } from './token'
 
@@ -196,9 +197,15 @@ async function handleCreateShare(
     .run()
 
   ctx.waitUntil(
-    trackEvent(env, 'share_created', user.userId, {
-      size_bytes: body.size_bytes ?? 0,
-    }).catch(logTrackingError),
+    trackEvent(
+      env,
+      'share_created',
+      user.userId,
+      {
+        size_bytes: body.size_bytes ?? 0,
+      },
+      request,
+    ).catch(logTrackingError),
   )
 
   return jsonResponse({ token })
@@ -309,7 +316,9 @@ async function handleGetShare(
 
   ctx.waitUntil(
     sha256hex(token)
-      .then((hash) => trackEventAnon(env, 'share_viewed', { token_hash: hash.slice(0, 16) }))
+      .then((hash) =>
+        trackEventAnon(env, 'share_viewed', { token_hash: hash.slice(0, 16) }, request),
+      )
       .catch(logTrackingError),
   )
 
@@ -350,7 +359,7 @@ async function handleDeleteShare(
   await env.SHARE_BUCKET.delete(`shares/${token}`)
   await env.DB.prepare("UPDATE shares SET status = 'deleted' WHERE token = ?").bind(token).run()
 
-  ctx.waitUntil(trackEvent(env, 'share_revoked', user.userId, {}).catch(logTrackingError))
+  ctx.waitUntil(trackEvent(env, 'share_revoked', user.userId, {}, request).catch(logTrackingError))
 
   return jsonResponse({ status: 'deleted' })
 }
@@ -382,7 +391,7 @@ async function handleDeleteShareBySession(
   await env.SHARE_BUCKET.delete(`shares/${row.token}`)
   await env.DB.prepare("UPDATE shares SET status = 'deleted' WHERE token = ?").bind(row.token).run()
 
-  ctx.waitUntil(trackEvent(env, 'share_revoked', user.userId, {}).catch(logTrackingError))
+  ctx.waitUntil(trackEvent(env, 'share_revoked', user.userId, {}, request).catch(logTrackingError))
   return jsonResponse({ status: 'deleted' })
 }
 
@@ -431,6 +440,7 @@ async function trackEvent(
   event: string,
   _userId: string,
   props: Record<string, unknown>,
+  request?: Request,
 ): Promise<void> {
   if (!env.POSTHOG_API_KEY) return
   await fetch('https://us.i.posthog.com/capture/', {
@@ -441,7 +451,7 @@ async function trackEvent(
       event,
       // Service counts only: never send an authenticated account ID.
       distinct_id: 'claude_view:share_service',
-      properties: shareTelemetryProperties(props),
+      properties: shareTelemetryProperties(props, request),
     }),
   })
 }
@@ -450,6 +460,7 @@ async function trackEventAnon(
   env: Env,
   event: string,
   props: Record<string, unknown>,
+  request?: Request,
 ): Promise<void> {
   if (!env.POSTHOG_API_KEY) return
   await fetch('https://us.i.posthog.com/capture/', {
@@ -459,16 +470,17 @@ async function trackEventAnon(
       api_key: env.POSTHOG_API_KEY,
       event,
       distinct_id: 'claude_view:share_service',
-      properties: shareTelemetryProperties(props),
+      properties: shareTelemetryProperties(props, request),
     }),
   })
 }
 
-function shareTelemetryProperties(props: Record<string, unknown>) {
+function shareTelemetryProperties(props: Record<string, unknown>, request?: Request) {
   return {
+    ...extractShareEdgeContext(request),
     ...props,
     product: 'claude_view',
-    schema_version: 1,
+    schema_version: 2,
     source: 'worker',
     deployment: 'share_worker',
     environment: 'production',
