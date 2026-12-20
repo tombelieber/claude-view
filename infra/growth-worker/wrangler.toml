@@ -1,0 +1,11 @@
+name = "claude-view-growth"
+main = "src/index.ts"
+compatibility_date = "2026-10-25"
+workers_dev = true
+# Only aggregate-reader capability and project-scoped capture token. No database credential.
+# Secrets: GROWTH_SYNC_SECRET, POSTHOG_API_KEY
+[triggers]
+crons = ["15 0 * * *"]
+
+[observability]
+enabled = true

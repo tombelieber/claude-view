@@ -9,3 +9,6 @@ routes = [
 
 [vars]
 GITHUB_RAW_BASE = "https://raw.githubusercontent.com/tombelieber/claude-view/main"
+
+[observability]
+enabled = true

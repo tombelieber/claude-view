@@ -108,6 +108,8 @@ const isCompact = variant === 'compact'
 </style>
 
 <script>
+  import { classifyAttribution } from '../../functions/_lib/attribution'
+
   function selectNodeContents(node: Node) {
     const selection = window.getSelection()
     if (!selection) return
@@ -269,6 +271,10 @@ const isCompact = variant === 'compact'
               ref: refParam || undefined,
               turnstile_token: token,
               company: honeypot.value, // Honeypot value (empty for humans)
+              attribution: classifyAttribution({
+                utm_source: new URLSearchParams(window.location.search).get('utm_source'),
+                referrer: document.referrer,
+              }),
             }),
           })
 

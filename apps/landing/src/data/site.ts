@@ -151,5 +151,13 @@ export const WAITLIST_API = '/api/waitlist'
  * Set PUBLIC_TURNSTILE_SITE_KEY in your Astro environment to use a real key.
  * Falls back to Cloudflare's always-passes test key for local development.
  */
+// A production build must never silently ship Cloudflare's development test key.
+if (
+  import.meta.env.PROD &&
+  (!import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ||
+    import.meta.env.PUBLIC_TURNSTILE_SITE_KEY.startsWith('1x000000'))
+) {
+  throw new Error('Production landing build requires PUBLIC_TURNSTILE_SITE_KEY')
+}
 export const TURNSTILE_SITE_KEY =
   import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x00000000000000000000AA'

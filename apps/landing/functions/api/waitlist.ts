@@ -1,3 +1,4 @@
+import { validateAttribution } from '../_lib/attribution'
 import { checkHoneypot, generateReferralCode, isValidEmail } from '../_lib/waitlist-utils'
 
 interface Env {
@@ -37,8 +38,9 @@ async function verifyTurnstile(token: string, secret: string, ip: string): Promi
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ secret, response: token, remoteip: ip }),
   })
-  const data = (await res.json()) as { success: boolean }
-  return data.success
+  if (!res.ok) return false
+  const data = (await res.json()) as { success?: boolean }
+  return data.success === true
 }
 
 /** Get total waitlist count.
@@ -60,11 +62,21 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   const { env, request } = context
 
   // Parse body
-  let body: { email?: string; ref?: string; turnstile_token?: string; company?: string }
+  let rawBody: unknown
   try {
-    body = await request.json()
+    rawBody = await request.json()
   } catch {
     return Response.json({ error: 'Invalid JSON' }, { status: 400, headers: CORS_HEADERS })
+  }
+  if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+    return Response.json({ error: 'Invalid JSON' }, { status: 400, headers: CORS_HEADERS })
+  }
+  const body = rawBody as {
+    email?: string
+    ref?: string
+    turnstile_token?: unknown
+    company?: string
+    attribution?: unknown
   }
 
   const { email, ref, turnstile_token, company } = body
@@ -84,7 +96,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   }
 
   // Validate Turnstile
-  if (!turnstile_token) {
+  if (typeof turnstile_token !== 'string' || !turnstile_token) {
     return Response.json(
       { error: 'Missing verification token' },
       { status: 400, headers: CORS_HEADERS },
@@ -130,6 +142,9 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     )
   }
 
+  // Preserve submission attribution only for a new registration.
+  const attribution = validateAttribution(body.attribution)
+
   // Insert new entry
   const referral_code = generateReferralCode()
   const insertRes = await supabaseRequest(env, '/rest/v1/waitlist', {
@@ -139,6 +154,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       email: normalizedEmail,
       referral_code,
       referred_by: normalizedRef,
+      ...attribution,
     }),
   })
 
@@ -188,6 +204,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
             email: normalizedEmail,
             referral_code,
             referred_by: null,
+            ...attribution,
           }),
         })
         if (retryInsert.ok) {

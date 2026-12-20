@@ -2,7 +2,7 @@
 import MarketingLayout from '../layouts/MarketingLayout.astro';
 
 const EFFECTIVE_DATE = 'April 17, 2026';
-const LAST_UPDATED = 'April 17, 2026';
+const LAST_UPDATED = 'October 26, 2026';
 ---
 
 <MarketingLayout
@@ -36,7 +36,7 @@ const LAST_UPDATED = 'April 17, 2026';
       <ul>
         <li><strong>Local tool (desktop/CLI):</strong> reads your Claude Code session files locally — your conversations, code, prompts and session content are never uploaded.</li>
         <li><strong>Anonymous usage analytics:</strong> official builds (<code>npx claude-view</code> / install.sh) send anonymous feature-usage counts (which screens/actions, never content) to guide development. One-command opt-out (<code>CLAUDE_VIEW_TELEMETRY=0</code>); builds from source send nothing.</li>
-        <li><strong>Waitlist:</strong> we store your email to notify you at launch.</li>
+        <li><strong>Waitlist:</strong> we store your email to notify you at launch, plus a coarse signup-source category.</li>
         <li><strong>Mobile app:</strong> requires an account for pairing and relay. We collect the minimum needed to make it work.</li>
         <li><strong>Share viewer:</strong> opt-in only. You control what gets shared and can delete it any time.</li>
         <li><strong>No advertising. No data brokering. No sale of data.</strong></li>
@@ -72,8 +72,8 @@ const LAST_UPDATED = 'April 17, 2026';
           </thead>
           <tbody>
             <tr>
-              <td class="px-3 py-2 border border-[var(--color-border)]">Waitlist email + optional name</td>
-              <td class="px-3 py-2 border border-[var(--color-border)]">Notify you at launch; one-time referral tracking</td>
+              <td class="px-3 py-2 border border-[var(--color-border)]">Waitlist email, referral code, and coarse signup source</td>
+              <td class="px-3 py-2 border border-[var(--color-border)]">Notify you at launch; measure signup sources and referrals</td>
               <td class="px-3 py-2 border border-[var(--color-border)]">Until you unsubscribe, or 12 months after launch — whichever comes first</td>
               <td class="px-3 py-2 border border-[var(--color-border)]">Yes</td>
               <td class="px-3 py-2 border border-[var(--color-border)]">Supabase</td>
@@ -206,6 +206,16 @@ const LAST_UPDATED = 'April 17, 2026';
         The landing site at claudeview.ai uses Cloudflare Web Analytics. This is cookieless, uses
         no JavaScript tracking beacon, and does not identify individual visitors or build cross-site
         profiles. We receive aggregate page view counts and referrer summaries only.
+      </p>
+      <p>
+        <strong>Waitlist signup sources.</strong> When you join, we classify the UTM source
+        in the current page URL or a recognized referring domain into a broad channel such as
+        GitHub, Google, or Reddit. We store that category and its attribution method with your
+        waitlist registration in Supabase. Unrecognized sources are grouped as other; missing
+        sources remain unknown. We do not store arbitrary UTM text, full referring URLs, URL
+        paths, search queries, or browsing history, and this adds no cookies or visitor tracking.
+        Only daily aggregate signup counts by channel and public GitHub star totals are sent
+        to PostHog; waitlist emails, referral codes, and individual signup identifiers are not.
       </p>
       <p id="analytics-app">
         <strong>Desktop app (official builds only).</strong> The prebuilt binary distributed via

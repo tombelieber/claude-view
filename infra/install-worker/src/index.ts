@@ -19,7 +19,14 @@ const CACHE_TTL_SECONDS = 300 // 5 minutes — fresh enough for updates, light o
 const VALID_SOURCES = new Set(['plugin', 'npx', 'install_sh'])
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return new Response('Method Not Allowed', {
+        status: 405,
+        headers: { Allow: 'GET, HEAD' },
+      })
+    }
+
     const url = new URL(request.url)
 
     if (url.pathname === '/' || url.pathname === '') {
@@ -27,14 +34,14 @@ export default {
     }
 
     if (url.pathname === '/install.sh') {
-      return handleInstallScript(request, env)
+      return handleInstallScript(request, env, ctx)
     }
 
     if (url.pathname === '/ping') {
-      return handlePing(url)
+      return handlePing(url, request.method)
     }
 
-    return new Response('Not Found', { status: 404 })
+    return new Response(request.method === 'HEAD' ? null : 'Not Found', { status: 404 })
   },
 } satisfies ExportedHandler<Env>
 
@@ -45,17 +52,18 @@ export default {
  * CF analytics auto-tracks: request count, geo, status code per unique URL.
  * The `source` query param appears in the pathname+query breakdown.
  */
-function handlePing(url: URL): Response {
+function handlePing(url: URL, method: string): Response {
   const source = url.searchParams.get('source') ?? 'unknown'
   const version = url.searchParams.get('v') ?? 'unknown'
+  const body = method === 'HEAD' ? null : 'ok'
 
   if (!VALID_SOURCES.has(source)) {
-    return new Response('ok', { status: 200 })
+    return new Response(body, { status: 200 })
   }
 
   // 1x1 transparent pixel response — minimal bandwidth.
   // The real value is the CF analytics entry, not the response body.
-  return new Response('ok', {
+  return new Response(body, {
     status: 200,
     headers: {
       'Cache-Control': 'no-store',
@@ -65,36 +73,75 @@ function handlePing(url: URL): Response {
   })
 }
 
-async function handleInstallScript(request: Request, env: Env): Promise<Response> {
-  // Check CF edge cache first
-  const cache = caches.default
-  const cacheKey = new Request(request.url, request)
-  const cached = await cache.match(cacheKey)
-  if (cached) return cached
+async function handleInstallScript(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
+  const isHead = request.method === 'HEAD'
+  // Always normalize the Cache API key to GET; CF caches.default.put rejects HEAD/non-GET requests.
+  const cache = typeof caches !== 'undefined' ? caches.default : undefined
+  const cacheKey = new Request(request.url, { method: 'GET' })
+
+  if (cache) {
+    try {
+      const cached = await cache.match(cacheKey)
+      if (cached) {
+        return isHead
+          ? new Response(null, { status: cached.status, headers: cached.headers })
+          : cached
+      }
+    } catch (error) {
+      console.error(
+        'install_cache_match_failed',
+        error instanceof Error ? error.message : 'unknown',
+      )
+    }
+  }
 
   // Fetch from GitHub
   const githubUrl = `${env.GITHUB_RAW_BASE}/install.sh`
-  const upstream = await fetch(githubUrl, {
-    headers: { 'User-Agent': 'claude-view-install-worker' },
-  })
+  let upstream: Response
+  try {
+    upstream = await fetch(githubUrl, {
+      headers: { 'User-Agent': 'claude-view-install-worker' },
+      signal: AbortSignal.timeout(15000),
+    })
+  } catch (error) {
+    console.error(
+      'install_upstream_fetch_failed',
+      error instanceof Error ? error.message : 'unknown',
+    )
+    return new Response(isHead ? null : 'Failed to fetch install script', {
+      status: 502,
+    })
+  }
 
   if (!upstream.ok) {
-    return new Response('Failed to fetch install script', {
+    return new Response(isHead ? null : 'Failed to fetch install script', {
       status: 502,
     })
   }
 
   const script = await upstream.text()
-  const response = new Response(script, {
-    headers: {
-      'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}`,
-      'X-Content-Type-Options': 'nosniff',
-    },
-  })
+  const headers = {
+    'Content-Type': 'text/plain; charset=utf-8',
+    'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}`,
+    'X-Content-Type-Options': 'nosniff',
+  }
+  const response = new Response(script, { headers })
 
-  // Store in edge cache (non-blocking)
-  request.cf && cache.put(cacheKey, response.clone())
+  // Store GET response in edge cache safely inside waitUntil so cache errors never crash requests.
+  if (cache && request.cf) {
+    ctx.waitUntil(
+      cache.put(cacheKey, response.clone()).catch((error) => {
+        console.error(
+          'install_cache_put_failed',
+          error instanceof Error ? error.message : 'unknown',
+        )
+      }),
+    )
+  }
 
-  return response
+  return isHead ? new Response(null, { status: 200, headers }) : response
 }

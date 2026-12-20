@@ -1,0 +1,8 @@
+{
+  "extends": "../../apps/landing/functions/tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": ["../../node_modules/@cloudflare"],
+    "types": ["workers-types"]
+  },
+  "include": ["src/**/*.ts"]
+}
