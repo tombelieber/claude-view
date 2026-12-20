@@ -1,29 +1,95 @@
 ---
-import { WAITLIST_API, SITE_URL, TURNSTILE_SITE_KEY } from '../data/site';
+import { WAITLIST_API, SITE_URL, TURNSTILE_SITE_KEY, PUBLIC_POSTHOG_KEY } from '../data/site';
+import type { ConversionSurface, TierInterest } from '../../functions/_lib/conversion-context';
 
 interface Props {
-  /** 'default' for hero/feature sections, 'compact' for docs pages */
-  variant?: 'default' | 'compact'
+  /** 'default' for hero/pricing sections, 'compact' for docs pages */
+  variant?: 'default' | 'compact';
+  /** Surface identifier recorded with waitlist signup & conversion analytics */
+  surface?: ConversionSurface;
+  /** Default selected tier interest */
+  defaultTier?: TierInterest;
+  /** Show the Pro / Team / All Early Access tier selector pills */
+  showTierSelector?: boolean;
 }
 
-const { variant = 'default' } = Astro.props
-const isCompact = variant === 'compact'
+const {
+  variant = 'default',
+  surface = 'landing_hero',
+  defaultTier = 'general',
+  showTierSelector = variant !== 'compact',
+} = Astro.props;
+const isCompact = variant === 'compact';
+
+const TIER_OPTIONS: ReadonlyArray<{ id: TierInterest; label: string; hint: string }> = [
+  {
+    id: 'general',
+    label: 'All Updates',
+    hint: 'Mobile companion, hosted relay & cloud release updates',
+  },
+  {
+    id: 'pro',
+    label: 'Pro Cloud',
+    hint: 'Hosted E2E mobile relay, persistent shares & cross-machine sync',
+  },
+  {
+    id: 'team',
+    label: 'Team Cloud',
+    hint: 'Org share library, team cost & AI fluency dashboards, spend budgets',
+  },
+];
 ---
 
 <div
-  class:list={['waitlist-form', { 'max-w-md mx-auto': isCompact, 'max-w-lg mx-auto': !isCompact }]}
+  class:list={['waitlist-form scroll-mt-24', { 'max-w-md mx-auto': isCompact, 'max-w-lg mx-auto': !isCompact }]}
   data-api={WAITLIST_API}
   data-site-url={SITE_URL}
   data-site-key={TURNSTILE_SITE_KEY}
+  data-posthog-key={PUBLIC_POSTHOG_KEY}
+  data-surface={surface}
+  data-default-tier={defaultTier}
   id="waitlist"
 >
   <!-- NOTE: id="waitlist" is used as the scroll target for all '#waitlist' anchors.
        Only place ONE WaitlistForm per page — duplicate ids violate HTML uniqueness.
        If you need a second CTA on the same page, use <a href="#waitlist"> to scroll to this one. -->
+
   <!-- Social proof counter -->
   <p class:list={['waitlist-counter text-[var(--color-text-secondary)] mb-3', isCompact ? 'text-xs' : 'text-sm']}>
     <span class="waitlist-count-text">Join the early access waitlist</span>
   </p>
+
+  <!-- Optional tier-interest selector (Pro / Team / General) -->
+  {showTierSelector && (
+    <div class="mb-3">
+      <div
+        class="waitlist-tier-group grid grid-cols-3 sm:inline-flex gap-1 p-1 rounded-xl bg-black/[0.035] border border-[var(--color-border)] w-full sm:w-auto max-w-full"
+        role="radiogroup"
+        aria-label="Cloud early access interest"
+      >
+        {TIER_OPTIONS.map((opt) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={opt.id === defaultTier ? 'true' : 'false'}
+            data-tier-option={opt.id}
+            data-tier-hint={opt.hint}
+            class:list={[
+              'waitlist-tier-pill px-2 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap text-center',
+              opt.id === defaultTier
+                ? 'bg-white text-[var(--color-text)] shadow-xs border border-[var(--color-border)]'
+                : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)] border border-transparent',
+            ]}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+      <p class="waitlist-tier-hint text-xs text-[var(--color-text-secondary)] mt-2 min-h-[1.125rem]">
+        {TIER_OPTIONS.find((o) => o.id === defaultTier)?.hint}
+      </p>
+    </div>
+  )}
 
   <!-- Form state: default -->
   <form class="waitlist-default flex flex-col gap-2">
@@ -34,8 +100,9 @@ const isCompact = variant === 'compact'
         required
         autocomplete="email"
         placeholder="you@example.com"
+        aria-label="Email address"
         class:list={[
-          'flex-1 rounded-lg border border-[var(--color-border)] bg-white text-base text-[var(--color-text)] placeholder-[var(--color-text-tertiary)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)] transition-colors',
+          'flex-1 min-w-0 rounded-lg border border-[var(--color-border)] bg-white text-base text-[var(--color-text)] placeholder-[var(--color-text-tertiary)] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)] transition-colors',
           isCompact ? 'px-3 py-2' : 'px-4 py-3',
         ]}
       />
@@ -43,12 +110,14 @@ const isCompact = variant === 'compact'
       <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0;" />
       <button
         type="submit"
+        aria-busy="false"
         class:list={[
-          'waitlist-submit rounded-lg font-semibold transition-all bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap',
-          isCompact ? 'px-4 py-2 text-sm' : 'px-6 py-3',
+          'waitlist-submit inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer',
+          isCompact ? 'px-4 py-2 text-sm' : 'px-6 py-3 text-sm sm:text-base',
         ]}
       >
-        Join waitlist
+        <span class="waitlist-spinner hidden w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true"></span>
+        <span class="waitlist-submit-label">Join waitlist</span>
       </button>
     </div>
     <!-- Turnstile widget — below the input row so it doesn't break the layout -->
@@ -56,13 +125,14 @@ const isCompact = variant === 'compact'
   </form>
 
   <!-- Error message -->
-  <p class="waitlist-error text-red-400 text-sm mt-2 hidden"></p>
+  <p class="waitlist-error text-red-600 text-sm mt-2 hidden" role="alert"></p>
 
   <!-- Success state (hidden by default) -->
-  <div class="waitlist-success hidden">
-    <p class:list={['font-semibold text-[var(--accent)] mb-3', isCompact ? 'text-base' : 'text-lg']}>
+  <div class="waitlist-success hidden rounded-xl border border-[var(--accent-border)] bg-white/75 backdrop-blur-sm p-5" role="status" aria-live="polite">
+    <p class:list={['font-semibold text-[var(--accent-text)] mb-1.5', isCompact ? 'text-base' : 'text-lg']}>
       You're <span class="waitlist-position font-bold">#—</span> on the waitlist!
     </p>
+    <p class="waitlist-tier-confirm text-xs text-[var(--color-text-secondary)] mb-3 hidden"></p>
     <p class="text-[var(--color-text-secondary)] text-sm mb-3">Share to help us grow:</p>
     <div class="flex flex-col sm:flex-row gap-2 mb-3">
       <button
@@ -109,6 +179,26 @@ const isCompact = variant === 'compact'
 
 <script>
   import { classifyAttribution } from '../../functions/_lib/attribution'
+  import {
+    type ConversionSurface,
+    parseConversionQueryParams,
+    type TierInterest,
+  } from '../../functions/_lib/conversion-context'
+  import { trackConversionEvent } from '../lib/conversion-telemetry'
+
+  const TIER_CTA_LABELS: Record<TierInterest, string> = {
+    general: 'Join waitlist',
+    pro: 'Join Pro waitlist',
+    team: 'Join Team waitlist',
+    mobile: 'Join waitlist',
+  }
+
+  const TIER_CONFIRM_LABELS: Record<TierInterest, string> = {
+    general: 'Reserved for early access & cloud updates. Local CLI remains free forever.',
+    pro: 'Reserved for Pro Cloud early access (hosted mobile relay, persistent shares & sync).',
+    team: 'Reserved for Team Cloud early access (org share library, team dashboards & budgets).',
+    mobile: 'Reserved for mobile companion & hosted relay early access.',
+  }
 
   function selectNodeContents(node: Node) {
     const selection = window.getSelection()
@@ -121,34 +211,92 @@ const isCompact = variant === 'compact'
 
   function initWaitlistForms() {
     const forms = document.querySelectorAll<HTMLDivElement>('.waitlist-form')
-    const refParam = new URLSearchParams(window.location.search).get('ref')
+    const params = new URLSearchParams(window.location.search)
+    const refParam = params.get('ref')
+    const queryContext = parseConversionQueryParams(window.location.search)
 
     forms.forEach((container) => {
-      // Guard: skip containers already initialized.
-      // Without this, `astro:after-swap` fires on every page navigation re-run
-      // and adds duplicate submit/copy event listeners, causing N API calls per submit
-      // after N page navigations.
       if (container.dataset.initialized) return
       container.dataset.initialized = 'true'
 
-      const api = container.dataset.api!
-      const siteUrl = container.dataset.siteUrl!
-      const siteKey = container.dataset.siteKey!
+      const api = container.dataset.api || '/api/waitlist'
+      const siteUrl = container.dataset.siteUrl || 'https://claudeview.ai'
+      const siteKey = container.dataset.siteKey || ''
+      const posthogKey = container.dataset.posthogKey || ''
+      const defaultSurface = (container.dataset.surface || 'landing_hero') as ConversionSurface
+      let activeSurface: ConversionSurface = queryContext.surface ?? defaultSurface
+      let selectedTier: TierInterest =
+        queryContext.tier_interest ?? ((container.dataset.defaultTier || 'general') as TierInterest)
 
-      const form = container.querySelector<HTMLFormElement>('.waitlist-default')!
-      const emailInput = form.querySelector<HTMLInputElement>('input[name="email"]')!
-      const honeypot = form.querySelector<HTMLInputElement>('input[name="company"]')!
-      const submitBtn = form.querySelector<HTMLButtonElement>('.waitlist-submit')!
-      const errorEl = container.querySelector<HTMLParagraphElement>('.waitlist-error')!
-      const successEl = container.querySelector<HTMLDivElement>('.waitlist-success')!
-      const counterEl = container.querySelector<HTMLParagraphElement>('.waitlist-counter')!
-      const countTextEl = container.querySelector<HTMLSpanElement>('.waitlist-count-text')!
-      const positionEl = container.querySelector<HTMLSpanElement>('.waitlist-position')!
-      const linkEl = container.querySelector<HTMLElement>('.waitlist-referral-link')!
-      const copyBtn = container.querySelector<HTMLButtonElement>('.waitlist-copy')!
-      const copyLabel = container.querySelector<HTMLSpanElement>('.waitlist-copy-label')!
-      const shareXLink = container.querySelector<HTMLAnchorElement>('.waitlist-share-x')!
-      const turnstileContainer = container.querySelector<HTMLDivElement>('.turnstile-container')!
+      const form = container.querySelector<HTMLFormElement>('.waitlist-default')
+      const emailInput = form?.querySelector<HTMLInputElement>('input[name="email"]')
+      const honeypot = form?.querySelector<HTMLInputElement>('input[name="company"]')
+      const submitBtn = form?.querySelector<HTMLButtonElement>('.waitlist-submit')
+      const submitLabel = form?.querySelector<HTMLSpanElement>('.waitlist-submit-label')
+      const submitSpinner = form?.querySelector<HTMLSpanElement>('.waitlist-spinner')
+      const errorEl = container.querySelector<HTMLParagraphElement>('.waitlist-error')
+      const successEl = container.querySelector<HTMLDivElement>('.waitlist-success')
+      const tierConfirmEl = container.querySelector<HTMLParagraphElement>('.waitlist-tier-confirm')
+      const counterEl = container.querySelector<HTMLParagraphElement>('.waitlist-counter')
+      const countTextEl = container.querySelector<HTMLSpanElement>('.waitlist-count-text')
+      const positionEl = container.querySelector<HTMLSpanElement>('.waitlist-position')
+      const linkEl = container.querySelector<HTMLElement>('.waitlist-referral-link')
+      const copyBtn = container.querySelector<HTMLButtonElement>('.waitlist-copy')
+      const copyLabel = container.querySelector<HTMLSpanElement>('.waitlist-copy-label')
+      const shareXLink = container.querySelector<HTMLAnchorElement>('.waitlist-share-x')
+      const turnstileContainer = container.querySelector<HTMLDivElement>('.turnstile-container')
+      const tierPills = container.querySelectorAll<HTMLButtonElement>('.waitlist-tier-pill')
+      const tierHintEl = container.querySelector<HTMLParagraphElement>('.waitlist-tier-hint')
+      const tierGroupWrapper = container.querySelector<HTMLElement>('.waitlist-tier-group')?.parentElement
+
+      if (!form || !emailInput || !honeypot || !submitBtn || !errorEl || !successEl || !turnstileContainer) {
+        return
+      }
+
+      function applySelectedTier(tier: TierInterest, announceInteraction: boolean) {
+        selectedTier = tier
+        tierPills.forEach((pill) => {
+          const isSelected = pill.dataset.tierOption === tier
+          pill.setAttribute('aria-checked', String(isSelected))
+          pill.classList.toggle('bg-white', isSelected)
+          pill.classList.toggle('text-[var(--color-text)]', isSelected)
+          pill.classList.toggle('shadow-xs', isSelected)
+          pill.classList.toggle('border-[var(--color-border)]', isSelected)
+          pill.classList.toggle('text-[var(--color-text-secondary)]', !isSelected)
+          pill.classList.toggle('border-transparent', !isSelected)
+          if (isSelected && tierHintEl && pill.dataset.tierHint) {
+            tierHintEl.textContent = pill.dataset.tierHint
+          }
+        })
+        if (submitLabel && submitBtn && !submitBtn.disabled) {
+          submitLabel.textContent = TIER_CTA_LABELS[tier] || 'Join waitlist'
+        }
+        if (announceInteraction) {
+          trackConversionEvent(posthogKey, 'pro_preview_interacted', {
+            surface: activeSurface,
+            action: 'tier_selected',
+            tier_interest: tier,
+          })
+        }
+      }
+
+      tierPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const next = (pill.dataset.tierOption || 'general') as TierInterest
+          applySelectedTier(next, true)
+        })
+      })
+
+      // Apply initial query-param or default tier selection silently
+      applySelectedTier(selectedTier, false)
+
+      // Allow PricingCards on the same page to select a tier cleanly
+      const handleExternalTierSelect = (event: Event) => {
+        const custom = event as CustomEvent<{ tier?: TierInterest; surface?: ConversionSurface }>
+        if (custom.detail?.surface) activeSurface = custom.detail.surface
+        if (custom.detail?.tier) applySelectedTier(custom.detail.tier, true)
+      }
+      window.addEventListener('cv:select-waitlist-tier', handleExternalTierSelect)
 
       function showToast(message: string) {
         let toast = document.getElementById('cv-toast')
@@ -163,45 +311,58 @@ const isCompact = variant === 'compact'
         toast.textContent = message
         toast.dataset.visible = 'true'
         window.clearTimeout(Number(toast.dataset.timer || '0'))
-        toast.dataset.timer = String(window.setTimeout(() => {
-          toast!.dataset.visible = 'false'
-        }, 2000))
+        toast.dataset.timer = String(
+          window.setTimeout(() => {
+            if (toast) toast.dataset.visible = 'false'
+          }, 2000),
+        )
+      }
+
+      function setSubmitting(busy: boolean) {
+        submitBtn!.disabled = busy
+        submitBtn!.setAttribute('aria-busy', String(busy))
+        submitSpinner?.classList.toggle('hidden', !busy)
+        if (submitLabel) {
+          submitLabel.textContent = busy
+            ? 'Joining...'
+            : TIER_CTA_LABELS[selectedTier] || 'Join waitlist'
+        }
       }
 
       const turnstileSize = () => (window.innerWidth < 340 ? 'compact' : 'normal')
 
-      // Load Turnstile SDK and render widget
       function loadTurnstile() {
-        if ((window as any).turnstile) {
+        const win = window as unknown as {
+          turnstile?: {
+            render: (el: HTMLElement, opts: Record<string, unknown>) => string
+            reset: (id: string) => void
+          }
+          onTurnstileLoad?: () => void
+        }
+        if (win.turnstile) {
           renderTurnstile()
           return
         }
-        // Guard: only inject Turnstile SDK once per page (multiple forms would each call this).
-        // The script tag guard also ensures window.onTurnstileLoad is only set once —
-        // by whichever form runs loadTurnstile() first. That callback iterates ALL
-        // .waitlist-form containers, so every form on the page gets a widget regardless
-        // of which form registered the callback.
         if (document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')) {
           return
         }
         const script = document.createElement('script')
-        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad'
+        script.src =
+          'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad'
         script.async = true
-        ;(window as any).onTurnstileLoad = () => {
+        win.onTurnstileLoad = () => {
           document.querySelectorAll<HTMLDivElement>('.waitlist-form').forEach((c) => {
             const tc = c.querySelector<HTMLDivElement>('.turnstile-container')
-            if (tc && !tc.dataset.rendered) {
+            if (tc && !tc.dataset.rendered && win.turnstile) {
               tc.dataset.rendered = 'true'
-              // Capture widgetId to enable reset on token expiry
-              const widgetId = (window as any).turnstile.render(tc, {
+              const widgetId = win.turnstile.render(tc, {
                 sitekey: c.dataset.siteKey,
                 callback: (token: string) => {
                   c.dataset.turnstileToken = token
                 },
                 'expired-callback': () => {
                   c.dataset.turnstileToken = ''
-                  // Re-issue a fresh token automatically — user doesn't see an error
-                  ;(window as any).turnstile.reset(widgetId)
+                  win.turnstile?.reset(widgetId)
                 },
                 size: window.innerWidth < 340 ? 'compact' : 'normal',
                 theme: 'light',
@@ -213,14 +374,22 @@ const isCompact = variant === 'compact'
       }
 
       function renderTurnstile() {
-        if (turnstileContainer.dataset.rendered) return
-        turnstileContainer.dataset.rendered = 'true'
-        const widgetId = (window as any).turnstile.render(turnstileContainer, {
+        const win = window as unknown as {
+          turnstile?: {
+            render: (el: HTMLElement, opts: Record<string, unknown>) => string
+            reset: (id: string) => void
+          }
+        }
+        if (turnstileContainer!.dataset.rendered || !win.turnstile) return
+        turnstileContainer!.dataset.rendered = 'true'
+        const widgetId = win.turnstile.render(turnstileContainer!, {
           sitekey: siteKey,
-          callback: (token: string) => { container.dataset.turnstileToken = token },
+          callback: (token: string) => {
+            container.dataset.turnstileToken = token
+          },
           'expired-callback': () => {
             container.dataset.turnstileToken = ''
-            ;(window as any).turnstile.reset(widgetId)
+            win.turnstile?.reset(widgetId)
           },
           size: turnstileSize(),
           theme: 'light',
@@ -232,12 +401,12 @@ const isCompact = variant === 'compact'
       // Fetch waitlist count for social proof
       fetch(api)
         .then((r) => r.json())
-        .then((data: any) => {
-          if (data.total_count > 0) {
+        .then((data: { total_count?: number }) => {
+          if (typeof data.total_count === 'number' && data.total_count > 0 && countTextEl) {
             countTextEl.textContent = `Join ${data.total_count.toLocaleString()} developers on the waitlist`
           }
         })
-        .catch(() => {}) // Silent fail — counter is nice-to-have
+        .catch(() => {})
 
       // Form submission
       form.addEventListener('submit', async (e) => {
@@ -246,9 +415,21 @@ const isCompact = variant === 'compact'
         errorEl.textContent = ''
 
         const email = emailInput.value.trim()
+        const attribution = classifyAttribution({
+          utm_source: new URLSearchParams(window.location.search).get('utm_source'),
+          referrer: document.referrer,
+        })
+
         if (!email) {
           errorEl.textContent = 'Please enter your email'
           errorEl.classList.remove('hidden')
+          trackConversionEvent(posthogKey, 'waitlist_submitted', {
+            surface: activeSurface,
+            tier_interest: selectedTier,
+            attribution_source: attribution.attribution_source,
+            attribution_method: attribution.attribution_method as 'utm' | 'referrer' | 'unknown',
+            outcome: 'validation_error',
+          })
           return
         }
 
@@ -256,11 +437,17 @@ const isCompact = variant === 'compact'
         if (!token) {
           errorEl.textContent = 'Verification loading — please try again in a moment'
           errorEl.classList.remove('hidden')
+          trackConversionEvent(posthogKey, 'waitlist_submitted', {
+            surface: activeSurface,
+            tier_interest: selectedTier,
+            attribution_source: attribution.attribution_source,
+            attribution_method: attribution.attribution_method as 'utm' | 'referrer' | 'unknown',
+            outcome: 'validation_error',
+          })
           return
         }
 
-        submitBtn.disabled = true
-        submitBtn.textContent = 'Joining...'
+        setSubmitting(true)
 
         try {
           const res = await fetch(api, {
@@ -270,59 +457,90 @@ const isCompact = variant === 'compact'
               email,
               ref: refParam || undefined,
               turnstile_token: token,
-              company: honeypot.value, // Honeypot value (empty for humans)
-              attribution: classifyAttribution({
-                utm_source: new URLSearchParams(window.location.search).get('utm_source'),
-                referrer: document.referrer,
-              }),
+              company: honeypot.value,
+              attribution,
+              tier_interest: selectedTier,
+              surface: activeSurface,
             }),
           })
 
-          const data = await res.json()
+          const data = (await res.json()) as {
+            error?: string
+            position?: number
+            referral_code?: string
+            duplicate?: boolean
+          }
 
           if (!res.ok) {
             errorEl.textContent = data.error || 'Something went wrong. Please try again.'
             errorEl.classList.remove('hidden')
-            submitBtn.disabled = false
-            submitBtn.textContent = 'Join waitlist'
+            setSubmitting(false)
+            trackConversionEvent(posthogKey, 'waitlist_submitted', {
+              surface: activeSurface,
+              tier_interest: selectedTier,
+              attribution_source: attribution.attribution_source,
+              attribution_method: attribution.attribution_method as 'utm' | 'referrer' | 'unknown',
+              outcome: 'api_error',
+            })
             return
           }
 
-          // Success — transform to success state
           const referralUrl = `${siteUrl}?ref=${data.referral_code}`
-          positionEl.textContent = `#${data.position}`
-          linkEl.textContent = referralUrl
+          if (positionEl) positionEl.textContent = `#${data.position}`
+          if (linkEl) linkEl.textContent = referralUrl
+          if (tierConfirmEl) {
+            tierConfirmEl.textContent = TIER_CONFIRM_LABELS[selectedTier]
+            tierConfirmEl.classList.remove('hidden')
+          }
 
           const shareText = encodeURIComponent(
-            `I just joined the claude-view waitlist — Mission Control for AI coding agents. Join me:`
+            `I just joined the claude-view waitlist — Mission Control for AI coding agents. Join me:`,
           )
-          shareXLink.href = `https://x.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(referralUrl)}`
+          if (shareXLink) {
+            shareXLink.href = `https://x.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(referralUrl)}`
+          }
+
+          trackConversionEvent(posthogKey, 'waitlist_submitted', {
+            surface: activeSurface,
+            tier_interest: selectedTier,
+            attribution_source: attribution.attribution_source,
+            attribution_method: attribution.attribution_method as 'utm' | 'referrer' | 'unknown',
+            outcome: data.duplicate ? 'duplicate' : 'success',
+          })
 
           form.classList.add('hidden')
-          counterEl.classList.add('hidden')
+          counterEl?.classList.add('hidden')
+          tierGroupWrapper?.classList.add('hidden')
           successEl.classList.remove('hidden')
         } catch {
           errorEl.textContent = 'Network error. Please check your connection and try again.'
           errorEl.classList.remove('hidden')
-          submitBtn.disabled = false
-          submitBtn.textContent = 'Join waitlist'
+          setSubmitting(false)
+          trackConversionEvent(posthogKey, 'waitlist_submitted', {
+            surface: activeSurface,
+            tier_interest: selectedTier,
+            attribution_source: attribution.attribution_source,
+            attribution_method: attribution.attribution_method as 'utm' | 'referrer' | 'unknown',
+            outcome: 'api_error',
+          })
         }
       })
 
-      // Copy referral link (full tap-to-copy row + toast feedback)
-      copyBtn.addEventListener('click', async () => {
-        const link = linkEl.textContent || ''
+      copyBtn?.addEventListener('click', async () => {
+        const link = linkEl?.textContent || ''
         try {
           await navigator.clipboard.writeText(link)
-          copyLabel.textContent = 'Copied!'
+          if (copyLabel) copyLabel.textContent = 'Copied!'
           showToast('Copied referral link')
-          setTimeout(() => { copyLabel.textContent = 'Copy' }, 2000)
+          setTimeout(() => {
+            if (copyLabel) copyLabel.textContent = 'Copy'
+          }, 2000)
         } catch {
-          selectNodeContents(linkEl)
-          copyLabel.textContent = 'Selected'
+          if (linkEl) selectNodeContents(linkEl)
+          if (copyLabel) copyLabel.textContent = 'Selected'
           showToast('Selected link — press Copy')
           setTimeout(() => {
-            copyLabel.textContent = 'Copy'
+            if (copyLabel) copyLabel.textContent = 'Copy'
             window.getSelection()?.removeAllRanges()
           }, 2000)
         }
@@ -330,7 +548,6 @@ const isCompact = variant === 'compact'
     })
   }
 
-  // Run on initial load and after Astro view transitions
   initWaitlistForms()
   document.addEventListener('astro:after-swap', initWaitlistForms)
 </script>

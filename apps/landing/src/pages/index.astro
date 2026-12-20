@@ -35,7 +35,7 @@ import { GITHUB_REPO, GITHUB_URL, MCP_TOOL_COUNT, PLUGIN_SKILL_COUNT, PLUGIN_PAC
     <p class="subtitle">The observability layer for Claude Code. Monitor agents, track spend, approve actions — from your browser or phone.</p>
 
     <div class="mt-10 mb-8">
-      <WaitlistForm />
+      <WaitlistForm surface="landing_hero" defaultTier="general" />
     </div>
 
     <div class="cta-group">
@@ -249,11 +249,11 @@ import { GITHUB_REPO, GITHUB_URL, MCP_TOOL_COUNT, PLUGIN_SKILL_COUNT, PLUGIN_PAC
   <!-- Pricing Preview -->
   <section class="pricing-section" id="pricing">
     <div class="section-label" style="text-align:center">Pricing</div>
-    <h2 class="section-heading" style="text-align:center">Free. Forever. For local use.</h2>
-    <p class="pricing-subtitle">Open source under the MIT license — no accounts, no paywalls.</p>
-    <PricingCards />
+    <h2 class="section-heading" style="text-align:center">Free local CLI forever. Optional Cloud add-ons.</h2>
+    <p class="pricing-subtitle">100% MIT open source locally with zero paywalls. Join the waitlist for hosted Pro &amp; Team Cloud.</p>
+    <PricingCards surface="landing_pricing" />
     <a href="/pricing/" class="pricing-link">
-      See full pricing &amp; FAQ &rarr;
+      Compare Local OSS vs. Cloud &amp; FAQ &rarr;
     </a>
   </section>
 
@@ -855,6 +855,7 @@ import { GITHUB_REPO, GITHUB_URL, MCP_TOOL_COUNT, PLUGIN_SKILL_COUNT, PLUGIN_PAC
     max-width: 1060px;
     margin: 0 auto;
     padding: 100px 24px 0;
+    scroll-margin-top: 84px;
   }
   .pricing-subtitle {
     font-size: 15px;
