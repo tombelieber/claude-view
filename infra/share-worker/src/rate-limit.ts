@@ -41,8 +41,15 @@ export async function checkRateLimit(
   return { allowed, remaining, resetAt }
 }
 
-/** Periodic cleanup — call from scheduled handler. */
-export async function cleanupExpiredWindows(db: D1Database): Promise<void> {
+/** Periodic cleanup — call from scheduled handler. Uses idx_rate_limits_window and caps batch size. */
+export async function cleanupExpiredWindows(db: D1Database, batchLimit = 500): Promise<void> {
   const cutoff = Math.floor(Date.now() / 1000) - 3600 // keep 1 hour of history
-  await db.prepare(`DELETE FROM rate_limits WHERE window < ?`).bind(cutoff).run()
+  await db
+    .prepare(
+      `DELETE FROM rate_limits WHERE rowid IN (
+         SELECT rowid FROM rate_limits WHERE window < ? ORDER BY window LIMIT ?
+       )`,
+    )
+    .bind(cutoff, batchLimit)
+    .run()
 }

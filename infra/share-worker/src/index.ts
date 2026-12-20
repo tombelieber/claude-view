@@ -37,7 +37,7 @@ export default withSentry(
     tracesSampleRate: 0.1,
   }),
   {
-    async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
+    async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
       const url = new URL(request.url)
       const corsHeaders = getCorsHeaders(request, env)
 
@@ -46,7 +46,7 @@ export default withSentry(
       }
 
       try {
-        const response = await route(url, request, env)
+        const response = await route(url, request, env, ctx)
         // Only apply default CORS if handler didn't set its own
         // (e.g. handleGetShare uses permissive Access-Control-Allow-Origin: *)
         if (!response.headers.has('Access-Control-Allow-Origin')) {
@@ -75,7 +75,7 @@ export default withSentry(
     ): Promise<void> {
       const cutoff = Math.floor(Date.now() / 1000) - 3600
       const { results } = await env.DB.prepare(
-        "SELECT token FROM shares WHERE status = 'pending' AND created_at < ?",
+        "SELECT token FROM shares WHERE status = 'pending' AND created_at < ? ORDER BY created_at ASC LIMIT 100",
       )
         .bind(cutoff)
         .all<{ token: string }>()
@@ -100,12 +100,17 @@ export default withSentry(
   },
 )
 
-async function route(url: URL, request: Request, env: Env): Promise<Response> {
+async function route(
+  url: URL,
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
   const path = url.pathname
   const method = request.method
 
   if (path === '/api/share' && method === 'POST') {
-    return handleCreateShare(request, env)
+    return handleCreateShare(request, env, ctx)
   }
 
   const blobMatch = path.match(/^\/api\/share\/([\w]+)\/blob$/)
@@ -117,17 +122,17 @@ async function route(url: URL, request: Request, env: Env): Promise<Response> {
   const shareMatch = path.match(/^\/api\/share\/([\w]+)$/)
   if (shareMatch && method === 'GET') {
     if (!TOKEN_PATTERN.test(shareMatch[1])) return jsonResponse({ error: 'Invalid token' }, 400)
-    return handleGetShare(shareMatch[1], request, env)
+    return handleGetShare(shareMatch[1], request, env, ctx)
   }
 
   if (shareMatch && method === 'DELETE') {
     if (!TOKEN_PATTERN.test(shareMatch[1])) return jsonResponse({ error: 'Invalid token' }, 400)
-    return handleDeleteShare(shareMatch[1], request, env)
+    return handleDeleteShare(shareMatch[1], request, env, ctx)
   }
 
   const sessionDeleteMatch = path.match(/^\/api\/shares\/by-session\/([\w-]+)$/)
   if (sessionDeleteMatch && method === 'DELETE') {
-    return handleDeleteShareBySession(sessionDeleteMatch[1], request, env)
+    return handleDeleteShareBySession(sessionDeleteMatch[1], request, env, ctx)
   }
 
   if (path === '/api/shares' && method === 'GET') {
@@ -139,7 +144,11 @@ async function route(url: URL, request: Request, env: Env): Promise<Response> {
 
 // ---- Handlers ----
 
-async function handleCreateShare(request: Request, env: Env): Promise<Response> {
+async function handleCreateShare(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
   const user = await requireAuth(request, env.SUPABASE_URL)
 
   const rl = await checkRateLimit(
@@ -186,9 +195,11 @@ async function handleCreateShare(request: Request, env: Env): Promise<Response> 
     .bind(token, user.userId, body.session_id, body.title ?? null, body.size_bytes ?? 0, now)
     .run()
 
-  trackEvent(env, 'share_created', user.userId, {
-    size_bytes: body.size_bytes ?? 0,
-  }).catch(logTrackingError)
+  ctx.waitUntil(
+    trackEvent(env, 'share_created', user.userId, {
+      size_bytes: body.size_bytes ?? 0,
+    }).catch(logTrackingError),
+  )
 
   return jsonResponse({ token })
 }
@@ -246,7 +257,12 @@ async function handleUploadBlob(token: string, request: Request, env: Env): Prom
   return jsonResponse({ status: 'ready', size_bytes: body.byteLength })
 }
 
-async function handleGetShare(token: string, request: Request, env: Env): Promise<Response> {
+async function handleGetShare(
+  token: string,
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown'
   const rl = await checkRateLimit(
     env.DB,
@@ -284,14 +300,18 @@ async function handleGetShare(token: string, request: Request, env: Env): Promis
       headers: getPublicCorsHeaders(),
     })
 
-  env.DB.prepare('UPDATE shares SET view_count = view_count + 1 WHERE token = ?')
-    .bind(token)
-    .run()
-    .catch(logTrackingError)
+  ctx.waitUntil(
+    env.DB.prepare('UPDATE shares SET view_count = view_count + 1 WHERE token = ?')
+      .bind(token)
+      .run()
+      .catch(logTrackingError),
+  )
 
-  sha256hex(token)
-    .then((hash) => trackEventAnon(env, 'share_viewed', { token_hash: hash.slice(0, 16) }))
-    .catch(logTrackingError)
+  ctx.waitUntil(
+    sha256hex(token)
+      .then((hash) => trackEventAnon(env, 'share_viewed', { token_hash: hash.slice(0, 16) }))
+      .catch(logTrackingError),
+  )
 
   return new Response(obj.body, {
     headers: {
@@ -302,7 +322,12 @@ async function handleGetShare(token: string, request: Request, env: Env): Promis
   })
 }
 
-async function handleDeleteShare(token: string, request: Request, env: Env): Promise<Response> {
+async function handleDeleteShare(
+  token: string,
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
   const user = await requireAuth(request, env.SUPABASE_URL)
 
   const rl = await checkRateLimit(
@@ -325,7 +350,7 @@ async function handleDeleteShare(token: string, request: Request, env: Env): Pro
   await env.SHARE_BUCKET.delete(`shares/${token}`)
   await env.DB.prepare("UPDATE shares SET status = 'deleted' WHERE token = ?").bind(token).run()
 
-  trackEvent(env, 'share_revoked', user.userId, {}).catch(logTrackingError)
+  ctx.waitUntil(trackEvent(env, 'share_revoked', user.userId, {}).catch(logTrackingError))
 
   return jsonResponse({ status: 'deleted' })
 }
@@ -334,6 +359,7 @@ async function handleDeleteShareBySession(
   sessionId: string,
   request: Request,
   env: Env,
+  ctx: ExecutionContext,
 ): Promise<Response> {
   const user = await requireAuth(request, env.SUPABASE_URL)
 
@@ -356,7 +382,7 @@ async function handleDeleteShareBySession(
   await env.SHARE_BUCKET.delete(`shares/${row.token}`)
   await env.DB.prepare("UPDATE shares SET status = 'deleted' WHERE token = ?").bind(row.token).run()
 
-  trackEvent(env, 'share_revoked', user.userId, {}).catch(logTrackingError)
+  ctx.waitUntil(trackEvent(env, 'share_revoked', user.userId, {}).catch(logTrackingError))
   return jsonResponse({ status: 'deleted' })
 }
 
