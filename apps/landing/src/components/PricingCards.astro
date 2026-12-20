@@ -1,49 +1,166 @@
 ---
-import { PRICING_TIERS } from '../data/site';
+import { PRICING_TIERS, PUBLIC_POSTHOG_KEY } from '../data/site';
+import type { ConversionSurface } from '../../functions/_lib/conversion-context';
+
+interface Props {
+  /** Which surface is rendering the tier grid (for conversion attribution). */
+  surface?: ConversionSurface;
+}
+
+const { surface = 'landing_pricing' } = Astro.props;
 ---
 
-<div class="grid sm:grid-cols-2 gap-6 max-w-4xl mx-auto text-left">
+<div
+  class="pricing-cards-grid grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto text-left"
+  data-pricing-surface={surface}
+  data-posthog-key={PUBLIC_POSTHOG_KEY}
+>
   {PRICING_TIERS.map((tier) => (
-    <div class={`rounded-2xl border p-8 flex flex-col ${
-      tier.highlight
-        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)]'
-        : 'border-[var(--color-border)] bg-white/50 backdrop-blur-xl'
-    }`}>
-      <div class="flex flex-wrap items-center gap-2">
-        <h3 class="text-xl font-bold text-[var(--color-text)]">{tier.name}</h3>
+    <article
+      class:list={[
+        'min-w-0 rounded-2xl border p-7 flex flex-col transition-colors',
+        tier.highlight
+          ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] shadow-[0_2px_16px_rgba(217,119,87,0.08)]'
+          : 'border-[var(--color-border)] bg-white/60 backdrop-blur-xl',
+      ]}
+      data-tier-card={tier.id}
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-lg font-bold text-[var(--color-text)]">{tier.name}</h3>
         {tier.badge && (
-          <span class="rounded-full border border-[var(--accent-border)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-text)]">{tier.badge}</span>
+          <span
+            class:list={[
+              'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium tracking-wide uppercase',
+              tier.highlight
+                ? 'bg-white/70 text-[var(--accent-text)] border border-[var(--accent-border)]'
+                : 'bg-black/[0.04] text-[var(--color-text-secondary)] border border-[var(--color-border)]',
+            ]}
+          >
+            {tier.badge}
+          </span>
         )}
       </div>
-      <div class="mt-4 mb-2">
-        <span class="text-4xl font-bold text-[var(--color-text)]">{tier.price}</span>
+
+      <div class="mt-4 mb-2 flex items-baseline gap-1.5">
+        <span class="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-text)]">
+          {tier.price}
+        </span>
         {tier.period && (
-          <span class="text-base font-normal text-[var(--color-text-secondary)] ml-1.5">{tier.period}</span>
+          <span class="text-sm font-normal text-[var(--color-text-secondary)]">{tier.period}</span>
         )}
       </div>
-      <p class="text-sm text-[var(--color-text-secondary)] mb-6">{tier.description}</p>
-      <ul class="space-y-3 mb-8 flex-1">
+
+      <p class="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-6">
+        {tier.description}
+      </p>
+
+      <ul class="space-y-2.5 mb-7 flex-1">
         {tier.features.map((feature) => (
-          <li class="flex items-start gap-2 text-sm text-[var(--color-text-secondary)]">
-            <svg class="w-4 h-4 text-[var(--accent)] mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <li class="flex items-start gap-2.5 text-sm text-[var(--color-text-secondary)] leading-snug">
+            <svg
+              class="w-4 h-4 text-[var(--accent)] mt-0.5 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
               <polyline points="20 6 9 17 4 12" />
             </svg>
-            {feature}
+            <span>{feature}</span>
           </li>
         ))}
       </ul>
+
       <a
-        href={tier.ctaHref}
+        href={tier.tierInterest ? `${tier.ctaHref}` : tier.ctaHref}
+        data-pricing-cta={tier.id}
+        data-tier-interest={tier.tierInterest ?? 'general'}
         {...(tier.ctaHref.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
         class:list={[
-          'block text-center py-3 px-6 rounded-lg font-medium text-sm transition-colors',
+          'block text-center py-2.5 px-5 rounded-lg font-semibold text-sm transition-all cursor-pointer',
           tier.highlight
-            ? 'bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]'
-            : 'border border-[var(--accent-border)] text-[var(--accent-text)] hover:bg-[var(--accent-soft)] hover:border-[var(--accent)]',
+            ? 'bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
+            : 'border border-[var(--accent-border)] bg-white/80 text-[var(--accent-text)] hover:bg-[var(--accent-soft)] hover:border-[var(--accent)]',
         ]}
       >
         {tier.cta}
       </a>
-    </div>
+    </article>
   ))}
 </div>
+
+<script>
+  import type { ConversionSurface, TierInterest } from '../../functions/_lib/conversion-context'
+  import { trackConversionEvent, type ConversionPlacement } from '../lib/conversion-telemetry'
+
+  function initPricingCards() {
+    const grids = document.querySelectorAll<HTMLElement>('.pricing-cards-grid')
+
+    grids.forEach((grid) => {
+      if (grid.dataset.initialized) return
+      grid.dataset.initialized = 'true'
+
+      const surface = (grid.dataset.pricingSurface || 'landing_pricing') as ConversionSurface
+      const posthogKey = grid.dataset.posthogKey || ''
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue
+              trackConversionEvent(posthogKey, 'conversion_cta_viewed', {
+                surface,
+                placement: 'pricing_section',
+                tier_interest: 'general',
+              })
+              observer.disconnect()
+              break
+            }
+          },
+          { threshold: 0.25 },
+        )
+        observer.observe(grid)
+      }
+
+      const ctas = grid.querySelectorAll<HTMLAnchorElement>('[data-pricing-cta]')
+      ctas.forEach((cta) => {
+        cta.addEventListener('click', (event) => {
+          const cardId = cta.dataset.pricingCta || 'oss'
+          const tier = (cta.dataset.tierInterest || 'general') as TierInterest
+          const placement = `pricing_card_${cardId}` as ConversionPlacement
+          const isWaitlistAnchor = cta.getAttribute('href') === '#waitlist'
+
+          trackConversionEvent(posthogKey, 'conversion_cta_clicked', {
+            surface,
+            placement,
+            tier_interest: tier,
+            target: isWaitlistAnchor ? 'waitlist_scroll' : 'docs_install',
+          })
+
+          if (!isWaitlistAnchor) return
+
+          const waitlistEl = document.getElementById('waitlist')
+          if (!waitlistEl) return
+
+          event.preventDefault()
+          window.dispatchEvent(
+            new CustomEvent('cv:select-waitlist-tier', {
+              detail: { tier, surface },
+            }),
+          )
+          waitlistEl.scrollIntoView({ behavior: 'smooth', block: 'center' })
+
+          // Only auto-focus text inputs on fine pointers (desktop) — avoids iOS mobile keyboard zoom glitches
+          if (window.matchMedia('(pointer: fine)').matches) {
+            const emailInput = waitlistEl.querySelector<HTMLInputElement>('input[name="email"]')
+            window.setTimeout(() => emailInput?.focus({ preventScroll: true }), 320)
+          }
+        })
+      })
+    })
+  }
+
+  initPricingCards()
+  document.addEventListener('astro:after-swap', initPricingCards)
+</script>

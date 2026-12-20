@@ -1,10 +1,17 @@
 import { SessionInfoPanel } from '@claude-view/shared'
 import type { SharePayload } from '@claude-view/shared/types/message'
 import * as Sentry from '@sentry/react'
-import { Check, Copy, Lock, PanelRight } from 'lucide-react'
-import posthog from 'posthog-js'
+import { Check, Copy, Lock, PanelRight, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { ProCloudPreviewModal } from './components/ProCloudPreviewModal'
+import { ShareConversionBanner } from './components/ShareConversionBanner'
 import { decryptShareBlob } from './crypto'
+import {
+  buildShareLandingUrl,
+  initShareTelemetry,
+  type SharePlacement,
+  trackShareEvent,
+} from './lib/conversion-telemetry'
 import { SharedConversationView } from './SharedConversationView'
 
 type DisplayMode = 'chat' | 'developer'
@@ -38,11 +45,7 @@ Sentry.init({
   enabled: import.meta.env.PROD,
 })
 
-if (import.meta.env.PROD && import.meta.env.VITE_POSTHOG_KEY) {
-  posthog.init(import.meta.env.VITE_POSTHOG_KEY, {
-    api_host: 'https://us.i.posthog.com',
-  })
-}
+initShareTelemetry()
 
 export default function App() {
   const token = window.location.pathname.split('/s/')[1]?.split('#')[0]
@@ -56,9 +59,24 @@ export default function App() {
   const [panelOpen, setPanelOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
+  const [previewOpen, setPreviewOpen] = useState(false)
 
   const missingToken = !token
   const missingKey = Boolean(token && !keyBase64url)
+
+  const openProPreview = (placement: SharePlacement) => {
+    trackShareEvent('conversion_cta_clicked', {
+      placement,
+      tier_interest: 'pro',
+      target: 'pro_preview_modal',
+    })
+    trackShareEvent('pro_preview_interacted', {
+      placement,
+      action: 'modal_opened',
+      tier_interest: 'pro',
+    })
+    setPreviewOpen(true)
+  }
 
   useEffect(() => {
     if (!token) {
@@ -84,7 +102,7 @@ export default function App() {
       .then((blob) => decryptShareBlob(blob, keyBase64url))
       .then((data) => {
         setSession(data as SharePayload)
-        posthog.capture('share_decrypt_success', {
+        trackShareEvent('share_decrypt_success', {
           duration_ms: Date.now() - start,
         })
       })
@@ -145,13 +163,47 @@ export default function App() {
             Open an end-to-end encrypted share link to view a conversation here. Decryption runs
             locally in your browser from the URL fragment.
           </p>
-          <a
-            href="https://claudeview.ai"
-            className="inline-flex items-center justify-center w-full px-4 py-2.5 rounded-lg bg-[#d97757] hover:bg-[#c4674a] text-white text-sm font-semibold transition-colors"
-          >
-            Go to claudeview.ai &rarr;
-          </a>
+          <div className="flex flex-col gap-2.5">
+            <a
+              href={buildShareLandingUrl()}
+              onClick={() =>
+                trackShareEvent('conversion_cta_clicked', {
+                  placement: 'share_empty_state',
+                  tier_interest: 'general',
+                  target: 'landing_home',
+                })
+              }
+              className="inline-flex items-center justify-center w-full px-4 py-2.5 rounded-lg bg-[#d97757] hover:bg-[#c4674a] text-white text-sm font-semibold transition-colors"
+            >
+              Go to claudeview.ai &rarr;
+            </a>
+            <button
+              type="button"
+              data-testid="share-pro-preview-trigger"
+              onClick={() => openProPreview('share_empty_state')}
+              className="inline-flex items-center justify-center gap-1.5 w-full px-4 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 text-sm font-medium transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4 text-[#d97757]" aria-hidden="true" />
+              <span>Preview Pro &amp; Team Cloud</span>
+            </button>
+          </div>
         </div>
+
+        <ProCloudPreviewModal
+          open={previewOpen}
+          onClose={() => setPreviewOpen(false)}
+          onToast={setToast}
+        />
+
+        {toast && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed left-1/2 bottom-[max(1.25rem,env(safe-area-inset-bottom))] -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gray-900 text-white dark:bg-white dark:text-gray-900 text-xs font-medium shadow-lg"
+          >
+            {toast}
+          </div>
+        )}
       </div>
     )
   }
@@ -165,7 +217,7 @@ export default function App() {
             Ask the sender for the complete link including the #k= fragment.
           </p>
           <a
-            href="https://claudeview.ai"
+            href={buildShareLandingUrl()}
             className="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-xs font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
             What is claude-view?
@@ -176,9 +228,9 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100">
-      {/* Sticky header with backdrop-blur & mobile-safe widths */}
-      <header className="sticky top-0 z-10 border-b border-gray-200 dark:border-gray-800 bg-white/85 dark:bg-gray-950/85 backdrop-blur-sm px-3 sm:px-4 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 flex items-center justify-between gap-2">
+    <div className="h-[100dvh] flex flex-col overflow-hidden bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100">
+      {/* Top header with backdrop-blur & mobile-safe widths */}
+      <header className="shrink-0 z-10 border-b border-gray-200 dark:border-gray-800 bg-white/90 dark:bg-gray-950/90 backdrop-blur-sm px-3 sm:px-4 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 flex items-center justify-between gap-2">
         {/* Left: branding */}
         <div className="flex items-center gap-2 text-sm min-w-0">
           <span className="font-semibold text-gray-900 dark:text-white whitespace-nowrap">
@@ -192,7 +244,7 @@ export default function App() {
         {/* Center: view mode toggle */}
         <ModeToggle mode={displayMode} onChange={setDisplayMode} />
 
-        {/* Right: copy + panel toggle + CTA */}
+        {/* Right: copy + panel toggle + Cloud Pro preview + Get CLI */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
@@ -214,10 +266,25 @@ export default function App() {
               <PanelRight className="w-4 h-4" />
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => openProPreview('share_header')}
+            className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-md border border-[#d97757]/30 bg-[#d97757]/10 text-[#b85a3a] dark:text-[#e8987d] hover:bg-[#d97757]/15 transition-colors whitespace-nowrap cursor-pointer"
+          >
+            <Sparkles className="w-3 h-3" aria-hidden="true" />
+            <span>Cloud</span>
+          </button>
           <a
-            href="https://claudeview.ai"
+            href={buildShareLandingUrl()}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() =>
+              trackShareEvent('conversion_cta_clicked', {
+                placement: 'share_header',
+                tier_interest: 'general',
+                target: 'landing_home',
+              })
+            }
             className="hidden sm:inline-flex text-xs font-medium px-3 py-1.5 rounded-md bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:bg-gray-700 dark:hover:bg-gray-200 transition-colors whitespace-nowrap"
           >
             Get claude-view &rarr;
@@ -225,21 +292,39 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main content: two-column on desktop */}
-      <div className="flex">
-        <main className="flex-1 min-w-0 py-6 sm:py-8 px-3 sm:px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
-          {session && (
-            <SharedConversationView messages={session.messages} displayMode={displayMode} />
-          )}
+      {/* Main content: two-column on desktop, full-height scrollable thread on mobile */}
+      <div className="flex flex-1 min-h-0">
+        <main className="flex-1 min-w-0 min-h-0 flex flex-col">
+          <div className="flex-1 min-h-0 pt-3 sm:pt-5 px-2 sm:px-4">
+            {session && (
+              <SharedConversationView messages={session.messages} displayMode={displayMode} />
+            )}
+          </div>
+          <ShareConversionBanner
+            variant="footer"
+            onOpenPreview={openProPreview}
+            onToast={setToast}
+          />
         </main>
 
         {/* Collapsible side panel */}
         {panelOpen && session?.shareMetadata && (
-          <aside className="hidden lg:block w-72 shrink-0 border-l border-gray-200 dark:border-gray-800 p-4 sticky top-[49px] h-[calc(100dvh-49px)] overflow-y-auto">
+          <aside className="hidden lg:block w-72 shrink-0 border-l border-gray-200 dark:border-gray-800 p-4 overflow-y-auto">
             <SessionInfoPanel metadata={session.shareMetadata} />
+            <ShareConversionBanner
+              variant="sidebar"
+              onOpenPreview={openProPreview}
+              onToast={setToast}
+            />
           </aside>
         )}
       </div>
+
+      <ProCloudPreviewModal
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        onToast={setToast}
+      />
 
       {toast && (
         <div

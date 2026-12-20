@@ -24,6 +24,7 @@ export const TWITTER_HANDLE: string | null = null
 // ---------------------------------------------------------------------------
 
 export interface PricingTier {
+  id: 'oss' | 'pro' | 'team'
   name: string
   badge?: string
   price: string
@@ -32,48 +33,115 @@ export interface PricingTier {
   features: string[]
   cta: string
   ctaHref: string
+  tierInterest?: 'pro' | 'team'
   highlight?: boolean
 }
 
 export const PRICING = {
   openSource: {
+    id: 'oss',
     name: 'Open Source',
-    badge: 'MIT License',
+    badge: 'MIT · Free Forever',
     price: '$0',
     period: 'forever',
     description:
-      '100% local and open source. Every feature ships free — no account, no API key, no paywalls.',
+      '100% local and open source. Every local monitoring, search, and analytics feature stays free with zero accounts or paywalls.',
     features: [
       'Live Mission Control & unlimited local sessions',
       'Real-time token, cache-hit & USD cost tracking',
       'Full-text Rust grep search across all sessions',
       'AI Fluency Score, Kanban swimlanes & sub-agent trees',
       'Claude Code plugin (8 MCP tools, 3 skills, auto-start)',
-      'End-to-end encrypted session sharing',
-      'Native macOS & Linux binaries (shell or npx)',
+      'End-to-end encrypted single-link session sharing',
+      'Self-hostable relay & native macOS / Linux binaries',
     ],
     cta: 'Get Started Free',
     ctaHref: '/docs/',
     highlight: true,
   },
-  community: {
-    name: 'Teams & Custom',
-    price: 'GitHub',
-    period: '',
+  pro: {
+    id: 'pro',
+    name: 'Pro Cloud',
+    badge: 'Early Access',
+    price: 'Waitlist',
+    period: 'individual add-on',
     description:
-      'Deploy freely inside your team under MIT, or reach out on GitHub for feedback and requests.',
+      'Zero-setup hosted infrastructure for solo builders running Claude Code across desktop and mobile.',
     features: [
-      'MIT license — free for individual and commercial use',
-      'Zero cloud dependency — all session data stays local',
-      'Public issue tracker & release changelog on GitHub',
-      'Feature requests & PR contributions welcome',
+      'Everything in Open Source (always MIT & local-first)',
+      'Zero-setup hosted E2E mobile relay & push alerts',
+      'Persistent encrypted share links with custom expiry',
+      'Cross-machine encrypted metadata & settings sync',
+      'View & revocation controls for shared sessions',
+      'Priority access to parallel workflow runner',
     ],
-    cta: 'Open GitHub Issues',
-    ctaHref: `${GITHUB_URL}/issues`,
+    cta: 'Join Pro Waitlist',
+    ctaHref: '#waitlist',
+    tierInterest: 'pro',
+  },
+  team: {
+    id: 'team',
+    name: 'Team Cloud',
+    badge: 'Org Cloud · Preview',
+    price: 'Waitlist',
+    period: 'per seat',
+    description:
+      'Shared visibility and governance for engineering teams standardizing on AI coding agents.',
+    features: [
+      'Everything in Pro Cloud for every team member',
+      'Shared org session library on share.claudeview.ai',
+      'Team-wide cost, cache-hit & AI Fluency dashboards',
+      'Per-project spend budgets & webhook alerts',
+      'Shared workflow templates, RBAC & retention policies',
+      'SSO / SAML & compliance CSV/JSON audit exports',
+    ],
+    cta: 'Join Team Waitlist',
+    ctaHref: '#waitlist',
+    tierInterest: 'team',
   },
 } as const satisfies Record<string, PricingTier>
 
-export const PRICING_TIERS: PricingTier[] = [PRICING.openSource, PRICING.community]
+export const PRICING_TIERS: PricingTier[] = [PRICING.openSource, PRICING.pro, PRICING.team]
+
+export interface CloudComparisonRow {
+  capability: string
+  oss: string
+  pro: string
+  team: string
+}
+
+export const LOCAL_VS_CLOUD_ROWS: CloudComparisonRow[] = [
+  {
+    capability: 'Local Mission Control, search, cost & fluency',
+    oss: 'Unlimited (MIT)',
+    pro: 'Included',
+    team: 'Included',
+  },
+  {
+    capability: 'E2E encrypted share.claudeview.ai links',
+    oss: 'Single links (up to 90d)',
+    pro: 'Unlimited persistent + custom TTL',
+    team: 'Org share library + member access',
+  },
+  {
+    capability: 'Mobile E2E relay & push notifications',
+    oss: 'LAN / self-host',
+    pro: 'Hosted zero-setup relay',
+    team: 'Hosted relay + fleet revocation',
+  },
+  {
+    capability: 'Cross-machine & team dashboards',
+    oss: 'Local SQLite only',
+    pro: 'Encrypted personal sync',
+    team: 'Org spend, cache & fluency rollups',
+  },
+  {
+    capability: 'Budgets, policies & compliance export',
+    oss: '—',
+    pro: 'Personal spend alerts',
+    team: 'Team budgets, RBAC, SSO & exports',
+  },
+]
 
 // ---------------------------------------------------------------------------
 // Platform support
@@ -161,3 +229,9 @@ if (
 }
 export const TURNSTILE_SITE_KEY =
   import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x00000000000000000000AA'
+
+/**
+ * Optional PostHog project token for cookieless, zero-PII conversion events.
+ * Empty string disables client conversion telemetry completely.
+ */
+export const PUBLIC_POSTHOG_KEY = import.meta.env.PUBLIC_POSTHOG_KEY ?? ''

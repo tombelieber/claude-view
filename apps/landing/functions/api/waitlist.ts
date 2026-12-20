@@ -1,10 +1,12 @@
 import { validateAttribution } from '../_lib/attribution'
+import { type ConversionContext, validateConversionContext } from '../_lib/conversion-context'
 import { checkHoneypot, generateReferralCode, isValidEmail } from '../_lib/waitlist-utils'
 
 interface Env {
   SUPABASE_URL: string
   SUPABASE_SECRET_KEY: string
   TURNSTILE_SECRET_KEY: string
+  POSTHOG_API_KEY?: string
 }
 
 interface WaitlistRow {
@@ -12,10 +14,100 @@ interface WaitlistRow {
   referral_code: string
 }
 
+const POSTHOG_CAPTURE_URL = 'https://us.i.posthog.com/capture/'
+
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
+}
+
+/** Fire-and-forget zero-PII conversion capture (never includes email, IP, or referral code). */
+async function trackWaitlistConversion(
+  env: Env,
+  params: {
+    context: ConversionContext
+    attribution_source: string
+    attribution_method: string
+    outcome: 'success' | 'duplicate'
+  },
+): Promise<void> {
+  if (!env.POSTHOG_API_KEY) return
+  try {
+    await fetch(POSTHOG_CAPTURE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        api_key: env.POSTHOG_API_KEY,
+        event: 'waitlist_submitted',
+        distinct_id: 'claude_view:landing_waitlist',
+        properties: {
+          product: 'claude_view',
+          schema_version: 1,
+          source: 'waitlist_api',
+          deployment: 'landing_pages',
+          ingestion_path: 'waitlist_api',
+          environment: 'production',
+          surface: params.context.surface,
+          tier_interest: params.context.tier_interest,
+          attribution_source: params.attribution_source,
+          attribution_method: params.attribution_method,
+          outcome: params.outcome,
+          $process_person_profile: false,
+          $geoip_disable: true,
+          $ip: null,
+        },
+      }),
+      signal: AbortSignal.timeout(5000),
+    })
+  } catch (err) {
+    console.warn('waitlist_telemetry_failed', err instanceof Error ? err.message : 'unknown')
+  }
+}
+
+/** Parse PostgREST error code safely from a response body. */
+function parsePgErrorCode(errBody: string): string {
+  try {
+    return (JSON.parse(errBody) as { code?: string }).code || ''
+  } catch {
+    return ''
+  }
+}
+
+/** Insert a waitlist row, retrying without optional conversion columns if DB schema lags deploy. */
+async function insertWaitlistRow(
+  env: Env,
+  basePayload: Record<string, unknown>,
+  conversionFields: Partial<ConversionContext> | null,
+): Promise<{ ok: boolean; status: number; rows?: WaitlistRow[]; errBody: string }> {
+  const payload = conversionFields ? { ...basePayload, ...conversionFields } : basePayload
+  let res = await supabaseRequest(env, '/rest/v1/waitlist', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify(payload),
+  })
+  if (res.ok) {
+    return { ok: true, status: res.status, rows: (await res.json()) as WaitlistRow[], errBody: '' }
+  }
+  const errBody = await res.text()
+  // PGRST204 = column not found in PostgREST schema cache (e.g. deploy ahead of additive migration).
+  if (conversionFields && res.status === 400 && parsePgErrorCode(errBody) === 'PGRST204') {
+    res = await supabaseRequest(env, '/rest/v1/waitlist', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify(basePayload),
+    })
+    if (res.ok) {
+      return {
+        ok: true,
+        status: res.status,
+        rows: (await res.json()) as WaitlistRow[],
+        errBody: '',
+      }
+    }
+    return { ok: false, status: res.status, errBody: await res.text() }
+  }
+  return { ok: false, status: res.status, errBody }
 }
 
 /** Supabase REST helper — uses Secret key (bypasses RLS). */
@@ -77,9 +169,17 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     turnstile_token?: unknown
     company?: string
     attribution?: unknown
+    tier_interest?: unknown
+    surface?: unknown
   }
 
   const { email, ref, turnstile_token, company } = body
+  const hasConversionContext = body.tier_interest !== undefined || body.surface !== undefined
+  const conversionContext = validateConversionContext({
+    tier_interest: body.tier_interest,
+    surface: body.surface,
+  })
+  const conversionFields = hasConversionContext ? conversionContext : null
 
   // Honeypot — if filled, silently return fake success (don't tip off bots).
   // Uses real total_count to avoid fingerprinting (hardcoded 999 was detectable).
@@ -118,6 +218,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   // Sanitize ref — must be exactly 8 alphanumeric chars (our referral code format).
   // Rejects oversized/malformed values before they reach Supabase.
   const normalizedRef = typeof ref === 'string' && /^[A-Za-z0-9]{8}$/.test(ref) ? ref : null
+  const attribution = validateAttribution(body.attribution)
 
   // Check if email already exists (idempotent)
   const existingRes = await supabaseRequest(
@@ -131,44 +232,49 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   }
   const existingRows = (await existingRes.json()) as WaitlistRow[]
   if (existingRows.length > 0) {
+    if (env.POSTHOG_API_KEY) {
+      context.waitUntil(
+        trackWaitlistConversion(env, {
+          context: conversionContext,
+          attribution_source: attribution.attribution_source,
+          attribution_method: attribution.attribution_method,
+          outcome: 'duplicate',
+        }),
+      )
+    }
     const total = await getCount(env)
     return Response.json(
       {
         position: existingRows[0].position,
         referral_code: existingRows[0].referral_code,
         total_count: total,
+        duplicate: true,
       },
       { headers: CORS_HEADERS },
     )
   }
 
-  // Preserve submission attribution only for a new registration.
-  const attribution = validateAttribution(body.attribution)
-
   // Insert new entry
   const referral_code = generateReferralCode()
-  const insertRes = await supabaseRequest(env, '/rest/v1/waitlist', {
-    method: 'POST',
-    headers: { Prefer: 'return=representation' },
-    body: JSON.stringify({
+  const insertResult = await insertWaitlistRow(
+    env,
+    {
       email: normalizedEmail,
       referral_code,
       referred_by: normalizedRef,
       ...attribution,
-    }),
-  })
+    },
+    conversionFields,
+  )
 
-  if (!insertRes.ok) {
-    const errBody = await insertRes.text()
+  if (!insertResult.ok || !insertResult.rows?.length) {
+    const errBody = insertResult.errBody
 
     // PostgREST returns HTTP 409 for BOTH unique violations (23505) AND FK
     // violations (23503). We must parse the error body to distinguish them.
     // Ref: https://docs.postgrest.org/en/v14/references/errors.html
-    if (insertRes.status === 409) {
-      let pgCode = ''
-      try {
-        pgCode = (JSON.parse(errBody) as { code?: string }).code || ''
-      } catch {}
+    if (insertResult.status === 409) {
+      const pgCode = parsePgErrorCode(errBody)
 
       // 23505 = unique constraint (email already exists) — race condition with
       // concurrent signup. Re-fetch the winning row and return it.
@@ -185,6 +291,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
               position: retryRows[0].position,
               referral_code: retryRows[0].referral_code,
               total_count: total,
+              duplicate: true,
             },
             { headers: CORS_HEADERS },
           )
@@ -197,18 +304,28 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       // signup is NOT silently lost.
       if (pgCode === '23503') {
         console.warn('Invalid referral code, retrying without referred_by:', normalizedRef)
-        const retryInsert = await supabaseRequest(env, '/rest/v1/waitlist', {
-          method: 'POST',
-          headers: { Prefer: 'return=representation' },
-          body: JSON.stringify({
+        const retryInsert = await insertWaitlistRow(
+          env,
+          {
             email: normalizedEmail,
             referral_code,
             referred_by: null,
             ...attribution,
-          }),
-        })
-        if (retryInsert.ok) {
-          const [retryInserted] = (await retryInsert.json()) as WaitlistRow[]
+          },
+          conversionFields,
+        )
+        if (retryInsert.ok && retryInsert.rows?.length) {
+          const [retryInserted] = retryInsert.rows
+          if (env.POSTHOG_API_KEY) {
+            context.waitUntil(
+              trackWaitlistConversion(env, {
+                context: conversionContext,
+                attribution_source: attribution.attribution_source,
+                attribution_method: attribution.attribution_method,
+                outcome: 'success',
+              }),
+            )
+          }
           const total = await getCount(env)
           return Response.json(
             {
@@ -221,11 +338,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         }
         // Double-race: 23503 retry also hit 23505 (concurrent signup with same email).
         // Apply the same re-fetch pattern as the top-level 23505 handler.
-        const retryErrBody = await retryInsert.text()
-        let retryPgCode = ''
-        try {
-          retryPgCode = (JSON.parse(retryErrBody) as { code?: string }).code || ''
-        } catch {}
+        const retryPgCode = parsePgErrorCode(retryInsert.errBody)
         if (retryInsert.status === 409 && retryPgCode === '23505') {
           const reFetchRes = await supabaseRequest(
             env,
@@ -239,6 +352,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
                 position: reFetchRows[0].position,
                 referral_code: reFetchRows[0].referral_code,
                 total_count: total,
+                duplicate: true,
               },
               { headers: CORS_HEADERS },
             )
@@ -251,7 +365,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     return Response.json({ error: 'Something went wrong' }, { status: 500, headers: CORS_HEADERS })
   }
 
-  const [inserted] = (await insertRes.json()) as WaitlistRow[]
+  const [inserted] = insertResult.rows
 
   // Increment referrer's count (background — must use waitUntil to survive past response).
   // Without waitUntil, CF Workers cancel non-awaited fetches after the response is sent.
@@ -262,6 +376,17 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         method: 'POST',
         body: JSON.stringify({ ref_code: normalizedRef }),
       }).catch((err) => console.error('Referral increment failed:', err)),
+    )
+  }
+
+  if (env.POSTHOG_API_KEY) {
+    context.waitUntil(
+      trackWaitlistConversion(env, {
+        context: conversionContext,
+        attribution_source: attribution.attribution_source,
+        attribution_method: attribution.attribution_method,
+        outcome: 'success',
+      }),
     )
   }
 
