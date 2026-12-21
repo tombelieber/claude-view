@@ -1,14 +1,12 @@
+import { isSafeHttpUrl } from '@claude-view/shared/lib/safe-url'
 import { FileText, Link, Search, Terminal } from 'lucide-react'
 import type React from 'react'
 import Markdown from 'react-markdown'
-import rehypeRaw from 'rehype-raw'
 import remarkGfm from 'remark-gfm'
 import { cn } from '../../lib/utils'
 import { CompactCodeBlock } from './CompactCodeBlock'
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
+// --- Types ---
 
 export interface ToolRendererProps {
   inputData: Record<string, unknown>
@@ -17,9 +15,7 @@ export interface ToolRendererProps {
   blockIdPrefix?: string
 }
 
-// ---------------------------------------------------------------------------
-// Helpers: Extension -> Language
-// ---------------------------------------------------------------------------
+// --- Helpers: Extension -> Language ---
 
 const EXT_LANG: Record<string, string> = {
   rs: 'rust',
@@ -53,9 +49,7 @@ function langFromPath(filePath: string): string {
   return EXT_LANG[ext] || 'text'
 }
 
-// ---------------------------------------------------------------------------
-// Helpers: Inline Diff
-// ---------------------------------------------------------------------------
+// --- Helpers: Inline Diff ---
 
 function generateInlineDiff(oldStr: string, newStr: string): string {
   const oldLines = oldStr.split('\n')
@@ -88,9 +82,7 @@ export function Chip({
   )
 }
 
-// ---------------------------------------------------------------------------
-// Helpers: File Path Header
-// ---------------------------------------------------------------------------
+// --- Helpers: File Path Header ---
 
 export function FilePathHeader({ path }: { path: string }) {
   const ext = path.split('.').pop()?.toLowerCase() || ''
@@ -107,16 +99,12 @@ export function FilePathHeader({ path }: { path: string }) {
   )
 }
 
-// ---------------------------------------------------------------------------
-// Helpers: Inline Markdown
-// ---------------------------------------------------------------------------
+// --- Helpers: Inline Markdown ---
 
 export function InlineMarkdown({ text }: { text: string }) {
   return (
     <div className="text-xs text-gray-700 dark:text-gray-300 prose prose-sm dark:prose-invert max-w-none [&_p]:m-0 [&_p]:leading-snug [&_ul]:my-1 [&_ol]:my-1 [&_li]:my-0">
-      <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-        {text}
-      </Markdown>
+      <Markdown remarkPlugins={[remarkGfm]}>{text}</Markdown>
     </div>
   )
 }
@@ -428,14 +416,20 @@ function WebFetchRenderer({ inputData }: ToolRendererProps) {
       {url && (
         <div className="flex items-center gap-1.5">
           <Link className="w-3 h-3 text-blue-500 dark:text-blue-400 flex-shrink-0" />
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-mono text-blue-600 dark:text-blue-400 hover:underline cursor-pointer transition-colors duration-200 truncate"
-          >
-            {url}
-          </a>
+          {isSafeHttpUrl(url) ? (
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-mono text-blue-600 dark:text-blue-400 hover:underline cursor-pointer transition-colors duration-200 truncate"
+            >
+              {url}
+            </a>
+          ) : (
+            <span className="text-xs font-mono text-gray-600 dark:text-gray-400 truncate">
+              {url}
+            </span>
+          )}
         </div>
       )}
       {prompt && <InlineMarkdown text={prompt} />}

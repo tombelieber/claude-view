@@ -3,15 +3,32 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { MatchHit, SessionHit } from '../types/generated'
 
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+}
+
 /**
- * Render snippet HTML from grep search results.
- * The snippet contains only <mark> tags for highlighting matched terms.
- * These come from our own backend, not from user input.
+ * Render snippet text from grep search results safely as React nodes.
+ * Only `<mark>...</mark>` pairs emitted by our search crate are rendered as
+ * `<mark>` elements; all other text is decoded to plain strings and escaped by React.
  */
 function SnippetHighlight({ html }: { html: string }) {
-  // Only allow <mark> tags from search snippets; strip anything else as a safety measure.
-  const sanitized = html.replace(/<(?!\/?mark\b)[^>]*>/gi, '')
-  return <span dangerouslySetInnerHTML={{ __html: sanitized }} />
+  const parts = html.split(/(<mark>[\s\S]*?<\/mark>)/gi)
+  return (
+    <span>
+      {parts.map((part, i) => {
+        if (/^<mark>[\s\S]*<\/mark>$/i.test(part)) {
+          return <mark key={i}>{decodeHtmlEntities(part.slice(6, -7))}</mark>
+        }
+        return <span key={i}>{decodeHtmlEntities(part)}</span>
+      })}
+    </span>
+  )
 }
 
 function RoleIcon({ role }: { role: string }) {

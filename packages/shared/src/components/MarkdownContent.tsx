@@ -1,7 +1,7 @@
 import type { Components } from 'react-markdown'
 import Markdown from 'react-markdown'
-import rehypeRaw from 'rehype-raw'
 import remarkGfm from 'remark-gfm'
+import { isSafeHttpUrl } from '../lib/safe-url'
 import { CodeBlock } from './CodeBlock'
 
 interface MarkdownContentProps {
@@ -28,6 +28,9 @@ const components: Components = {
     )
   },
   a({ href, children }) {
+    if (!isSafeHttpUrl(href)) {
+      return <span>{children}</span>
+    }
     return (
       <a
         href={href}
@@ -63,7 +66,7 @@ const components: Components = {
 export function MarkdownContent({ content }: MarkdownContentProps) {
   return (
     <div className="prose prose-sm dark:prose-invert max-w-none prose-p:my-2 prose-li:my-0.5 prose-headings:mt-4 prose-headings:mb-2 prose-blockquote:text-gray-600 dark:prose-blockquote:text-gray-400 prose-blockquote:border-gray-300 dark:prose-blockquote:border-gray-600">
-      <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]} components={components}>
+      <Markdown remarkPlugins={[remarkGfm]} components={components}>
         {content}
       </Markdown>
     </div>

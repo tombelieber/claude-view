@@ -1,5 +1,6 @@
 import { Bot, Check, Code2, Cog, GitBranch, Loader2, type LucideIcon, X } from 'lucide-react'
 import { useConversationActions } from '../../../../contexts/conversation-actions-context'
+import { isSafeHttpUrl, isSafeImageMime } from '../../../../lib/safe-url'
 import type { UserBlock as UserBlockType } from '../../../../types/blocks'
 import { MessageTimestamp } from '../shared/MessageTimestamp'
 import { promptSourceDisplay } from '../shared/prompt-source'
@@ -91,14 +92,20 @@ export function ChatUserBlock({ block }: UserBlockProps) {
                 key={`img-${i}`}
                 className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 max-w-[240px]"
               >
-                {img.data ? (
+                {img.data && isSafeImageMime(img.mediaType) ? (
                   <img
-                    src={`data:${img.mediaType};base64,${img.data}`}
+                    src={`data:${img.mediaType.trim()};base64,${img.data}`}
                     alt={`Attachment ${i + 1}`}
+                    referrerPolicy="no-referrer"
                     className="max-w-full h-auto"
                   />
-                ) : img.url ? (
-                  <img src={img.url} alt={`Attachment ${i + 1}`} className="max-w-full h-auto" />
+                ) : img.url && isSafeHttpUrl(img.url) ? (
+                  <img
+                    src={img.url}
+                    alt={`Attachment ${i + 1}`}
+                    referrerPolicy="no-referrer"
+                    className="max-w-full h-auto"
+                  />
                 ) : (
                   <div className="px-3 py-2 text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800">
                     Image ({img.mediaType})

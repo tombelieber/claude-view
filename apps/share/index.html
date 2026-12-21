@@ -35,22 +35,7 @@
     <!-- Self-hosted Geist variable fonts -->
     <link rel="preload" href="/fonts/geist-sans-variable.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/geist-mono-variable.woff2" as="font" type="font/woff2" crossorigin>
-    <script>
-      // Sync dark mode class, data-theme, colorScheme, and theme-color before first paint.
-      (function () {
-        var apply = function (dark) {
-          var root = document.documentElement;
-          root.classList.toggle('dark', dark);
-          root.dataset.theme = dark ? 'dark' : 'light';
-          root.style.colorScheme = dark ? 'dark' : 'light';
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', dark ? '#030712' : '#ffffff');
-        };
-        var mql = window.matchMedia('(prefers-color-scheme: dark)');
-        apply(mql.matches);
-        mql.addEventListener('change', function (e) { apply(e.matches); });
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

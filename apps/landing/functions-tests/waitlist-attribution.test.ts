@@ -8,7 +8,8 @@ describe('signup attribution persists with the successful registration', () => {
     async (retry) => {
       const inserts: Record<string, unknown>[] = []
       vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
-        if (url.includes('turnstile')) return Response.json({ success: true })
+        if (url.includes('turnstile'))
+          return Response.json({ success: true, hostname: 'claudeview.ai' })
         if (url.includes('select=position')) return Response.json([])
         if (init?.method === 'POST' && url.endsWith('/waitlist')) {
           inserts.push(JSON.parse(String(init.body)))
@@ -57,7 +58,8 @@ describe('signup attribution persists with the successful registration', () => {
   it('does not overwrite an existing registration or its original attribution', async () => {
     const writes: unknown[] = []
     vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
-      if (url.includes('turnstile')) return Response.json({ success: true })
+      if (url.includes('turnstile'))
+        return Response.json({ success: true, hostname: 'claudeview.ai' })
       if (init?.method === 'POST') writes.push(url)
       if (url.includes('select=position'))
         return Response.json([{ position: 12, referral_code: 'Abcd1234' }])

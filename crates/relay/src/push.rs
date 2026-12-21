@@ -1,93 +1,13 @@
-//! OneSignal push notification helper + `/push-tokens` legacy alias registration.
+//! OneSignal push notification helper.
 //!
 //! The relay's only push responsibility is firing notifications when
-//! `session_update` arrives for a device that is offline. Mobile apps
-//! register their OneSignal player_id → device_id alias directly with
-//! OneSignal during onboarding (Phase 4), but we keep the `/push-tokens`
-//! HTTP shim so devices built against the old relay can still register.
-//! Once Phase 4 ships and all mobile builds have migrated, this endpoint
-//! can be deleted.
+//! `session_update` arrives for a device that is offline (after verifying
+//! device ownership via `DeviceCache`). Mobile apps register their OneSignal
+//! `player_id → device_id` alias directly with OneSignal during onboarding.
 
-use axum::{extract::State, http::StatusCode, Json};
-use serde::{Deserialize, Serialize};
 use tracing::warn;
 
 use crate::state::RelayState;
-
-#[derive(Deserialize)]
-pub struct RegisterPushTokenRequest {
-    pub device_id: String,
-    pub onesignal_player_id: String,
-}
-
-#[derive(Serialize)]
-pub struct RegisterPushTokenResponse {
-    pub ok: bool,
-}
-
-/// POST /push-tokens — Register a OneSignal push token for a device.
-/// Rate limited to 10 requests/min per device_id.
-pub async fn register_push_token(
-    State(state): State<RelayState>,
-    Json(req): Json<RegisterPushTokenRequest>,
-) -> Result<Json<RegisterPushTokenResponse>, StatusCode> {
-    if req.device_id.is_empty() || req.onesignal_player_id.is_empty() {
-        return Err(StatusCode::BAD_REQUEST);
-    }
-
-    if !state.push_rate_limiter.check(&req.device_id).await {
-        return Err(StatusCode::TOO_MANY_REQUESTS);
-    }
-
-    let (app_id, api_key, client) = match (
-        &state.onesignal_app_id,
-        &state.onesignal_rest_api_key,
-        &state.onesignal_http,
-    ) {
-        (Some(a), Some(k), Some(c)) => (a.clone(), k.clone(), c.clone()),
-        _ => {
-            // OneSignal not configured — accept silently (no-op)
-            return Ok(Json(RegisterPushTokenResponse { ok: true }));
-        }
-    };
-
-    // Link the OneSignal player to this device_id via the external_id alias.
-    let url = format!(
-        "https://api.onesignal.com/apps/{app_id}/users/by/onesignal_id/{player_id}",
-        app_id = app_id,
-        player_id = req.onesignal_player_id,
-    );
-    let payload = serde_json::json!({
-        "identity": { "external_id": req.device_id }
-    });
-
-    match client
-        .patch(&url)
-        .header("Authorization", format!("Basic {api_key}"))
-        .header("Content-Type", "application/json")
-        .json(&payload)
-        .send()
-        .await
-    {
-        Ok(resp) if !resp.status().is_success() => {
-            let status = resp.status();
-            let body = match resp.text().await {
-                Ok(b) => b,
-                Err(e) => {
-                    tracing::error!(error = %e, "failed to read push notification response body");
-                    String::new()
-                }
-            };
-            warn!("OneSignal token registration failed ({status}): {body}");
-        }
-        Err(e) => {
-            warn!("OneSignal token registration request error: {e}");
-        }
-        _ => {}
-    }
-
-    Ok(Json(RegisterPushTokenResponse { ok: true }))
-}
 
 /// Send a push notification via OneSignal REST API.
 ///

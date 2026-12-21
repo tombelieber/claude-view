@@ -16,16 +16,22 @@ export interface Env {
 
 const MAX_BLOB_BYTES = 50 * 1024 * 1024 // 50MB
 const MAX_JSON_BODY_BYTES = 1024 // 1KB for JSON endpoints
+const MAX_ACTIVE_SHARES_PER_USER = 50
+const MAX_TOTAL_BYTES_PER_USER = 250 * 1024 * 1024 // 250MB
+const SHARE_TTL_SECS = 90 * 24 * 3600 // 90 days
+const MAX_SESSION_ID_LENGTH = 128
+const MAX_TITLE_LENGTH = 200
 const TOKEN_PATTERN = /^[a-zA-Z0-9]{22}$/ // 22-char base62
 
 const SECURITY_HEADERS = {
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
 } as const
 
 const RATE_LIMITS = {
-  create: { limit: 200, windowSecs: 3600 },
+  create: { limit: 10, windowSecs: 3600 },
   read: { limit: 300, windowSecs: 60 },
   delete: { limit: 100, windowSecs: 3600 },
   list: { limit: 60, windowSecs: 60 },
@@ -74,7 +80,8 @@ export default withSentry(
       env: Env,
       _ctx: ExecutionContext,
     ): Promise<void> {
-      const cutoff = Math.floor(Date.now() / 1000) - 3600
+      const now = Math.floor(Date.now() / 1000)
+      const cutoff = now - 3600
       const { results } = await env.DB.prepare(
         "SELECT token FROM shares WHERE status = 'pending' AND created_at < ? ORDER BY created_at ASC LIMIT 100",
       )
@@ -94,6 +101,27 @@ export default withSentry(
       }
       if (results.length > 0) {
         console.log(`Cleaned ${cleaned}/${results.length} stale pending shares`)
+      }
+
+      const { results: expiredResults } = await env.DB.prepare(
+        "SELECT token FROM shares WHERE status = 'ready' AND expires_at IS NOT NULL AND expires_at <= ? ORDER BY expires_at ASC LIMIT 100",
+      )
+        .bind(now)
+        .all<{ token: string }>()
+
+      let expiredCleaned = 0
+      for (const row of expiredResults) {
+        try {
+          await env.SHARE_BUCKET.delete(`shares/${row.token}`)
+          await env.DB.prepare('DELETE FROM shares WHERE token = ?').bind(row.token).run()
+          expiredCleaned++
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Unknown error'
+          console.error(`Failed to purge expired share ${row.token}: ${msg}`)
+        }
+      }
+      if (expiredResults.length > 0) {
+        console.log(`Purged ${expiredCleaned}/${expiredResults.length} expired ready shares`)
       }
 
       await cleanupExpiredWindows(env.DB)
@@ -171,29 +199,73 @@ async function handleCreateShare(
     )
   }
 
-  const contentLength = Number.parseInt(request.headers.get('Content-Length') || '0')
-  if (contentLength > MAX_JSON_BODY_BYTES) {
+  const contentLength = Number.parseInt(request.headers.get('Content-Length') || '0', 10)
+  if (Number.isFinite(contentLength) && contentLength > MAX_JSON_BODY_BYTES) {
     return jsonResponse({ error: 'Request body too large' }, 413)
   }
 
-  const body = (await request.json()) as {
-    session_id?: string
-    title?: string
-    size_bytes?: number
+  const rawText = await request.text()
+  if (new TextEncoder().encode(rawText).byteLength > MAX_JSON_BODY_BYTES) {
+    return jsonResponse({ error: 'Request body too large' }, 413)
   }
 
-  if (!body.session_id) {
+  let body: {
+    session_id?: unknown
+    title?: unknown
+    size_bytes?: unknown
+  }
+  try {
+    const parsed = JSON.parse(rawText) as unknown
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return jsonResponse({ error: 'Invalid JSON body' }, 400)
+    }
+    body = parsed as typeof body
+  } catch {
+    return jsonResponse({ error: 'Invalid JSON body' }, 400)
+  }
+
+  if (
+    typeof body.session_id !== 'string' ||
+    body.session_id.length === 0 ||
+    body.session_id.length > MAX_SESSION_ID_LENGTH
+  ) {
     return jsonResponse({ error: 'session_id required' }, 400)
   }
 
-  const token = generateToken()
+  const title = typeof body.title === 'string' ? body.title.slice(0, MAX_TITLE_LENGTH) : null
+  const declaredSize =
+    typeof body.size_bytes === 'number' && Number.isFinite(body.size_bytes) && body.size_bytes >= 0
+      ? Math.floor(body.size_bytes)
+      : 0
+  if (declaredSize > MAX_BLOB_BYTES) {
+    return jsonResponse({ error: 'Blob too large (max 50MB)' }, 413)
+  }
+
   const now = Math.floor(Date.now() / 1000)
+  const quota = await env.DB.prepare(
+    `SELECT COUNT(*) AS count, COALESCE(SUM(size_bytes), 0) AS total_bytes
+     FROM shares
+     WHERE user_id = ? AND status IN ('pending', 'ready')
+       AND (expires_at IS NULL OR expires_at > ?)`,
+  )
+    .bind(user.userId, now)
+    .first<{ count: number; total_bytes: number }>()
+
+  if ((quota?.count ?? 0) >= MAX_ACTIVE_SHARES_PER_USER) {
+    return jsonResponse({ error: 'Share limit reached (max 50 active shares)' }, 429)
+  }
+  if ((quota?.total_bytes ?? 0) + declaredSize > MAX_TOTAL_BYTES_PER_USER) {
+    return jsonResponse({ error: 'Storage quota exceeded (max 250MB)' }, 413)
+  }
+
+  const token = generateToken()
+  const expiresAt = now + SHARE_TTL_SECS
 
   await env.DB.prepare(
-    `INSERT INTO shares (token, user_id, session_id, title, size_bytes, status, created_at)
-     VALUES (?, ?, ?, ?, ?, 'pending', ?)`,
+    `INSERT INTO shares (token, user_id, session_id, title, size_bytes, status, created_at, expires_at)
+     VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)`,
   )
-    .bind(token, user.userId, body.session_id, body.title ?? null, body.size_bytes ?? 0, now)
+    .bind(token, user.userId, body.session_id, title, declaredSize, now, expiresAt)
     .run()
 
   ctx.waitUntil(
@@ -202,13 +274,13 @@ async function handleCreateShare(
       'share_created',
       user.userId,
       {
-        size_bytes: body.size_bytes ?? 0,
+        size_bytes: declaredSize,
       },
       request,
     ).catch(logTrackingError),
   )
 
-  return jsonResponse({ token })
+  return jsonResponse({ token, expires_at: expiresAt })
 }
 
 async function handleUploadBlob(token: string, request: Request, env: Env): Promise<Response> {
@@ -253,6 +325,21 @@ async function handleUploadBlob(token: string, request: Request, env: Env): Prom
     return jsonResponse({ error: 'Blob too large (max 50MB)' }, 413)
   }
 
+  // Enforce per-user byte quota against the actual uploaded blob size.
+  const now = Math.floor(Date.now() / 1000)
+  const quota = await env.DB.prepare(
+    `SELECT COALESCE(SUM(size_bytes), 0) AS total_bytes
+     FROM shares
+     WHERE user_id = ? AND status IN ('pending', 'ready') AND token <> ?
+       AND (expires_at IS NULL OR expires_at > ?)`,
+  )
+    .bind(user.userId, token, now)
+    .first<{ total_bytes: number }>()
+
+  if ((quota?.total_bytes ?? 0) + body.byteLength > MAX_TOTAL_BYTES_PER_USER) {
+    return jsonResponse({ error: 'Storage quota exceeded (max 250MB)' }, 413)
+  }
+
   await env.SHARE_BUCKET.put(`shares/${token}`, body, {
     httpMetadata: { contentType: 'application/octet-stream' },
   })
@@ -281,11 +368,13 @@ async function handleGetShare(
     return jsonResponse({ error: 'Rate limit exceeded' }, 429)
   }
 
+  const now = Math.floor(Date.now() / 1000)
   const row = await env.DB.prepare(
     `SELECT token, session_id, title, created_at, view_count
-     FROM shares WHERE token = ? AND status = 'ready'`,
+     FROM shares
+     WHERE token = ? AND status = 'ready' AND (expires_at IS NULL OR expires_at > ?)`,
   )
-    .bind(token)
+    .bind(token, now)
     .first<{
       token: string
       session_id: string
@@ -326,7 +415,7 @@ async function handleGetShare(
     headers: {
       ...getPublicCorsHeaders(),
       'Content-Type': 'application/octet-stream',
-      'Cache-Control': 'public, max-age=300',
+      'Cache-Control': 'private, no-store',
     },
   })
 }
@@ -380,19 +469,29 @@ async function handleDeleteShareBySession(
   )
   if (!rl.allowed) return jsonResponse({ error: 'Rate limit exceeded' }, 429)
 
-  const row = await env.DB.prepare(
+  const { results } = await env.DB.prepare(
     "SELECT token, user_id FROM shares WHERE session_id = ? AND user_id = ? AND status = 'ready'",
   )
     .bind(sessionId, user.userId)
-    .first<{ token: string; user_id: string }>()
+    .all<{ token: string; user_id: string }>()
 
-  if (!row) return jsonResponse({ error: 'Share not found' }, 404)
+  if (!results || results.length === 0) return jsonResponse({ error: 'Share not found' }, 404)
 
-  await env.SHARE_BUCKET.delete(`shares/${row.token}`)
-  await env.DB.prepare("UPDATE shares SET status = 'deleted' WHERE token = ?").bind(row.token).run()
+  for (const row of results) {
+    await env.SHARE_BUCKET.delete(`shares/${row.token}`)
+  }
+  await env.DB.prepare(
+    "UPDATE shares SET status = 'deleted' WHERE session_id = ? AND user_id = ? AND status = 'ready'",
+  )
+    .bind(sessionId, user.userId)
+    .run()
 
-  ctx.waitUntil(trackEvent(env, 'share_revoked', user.userId, {}, request).catch(logTrackingError))
-  return jsonResponse({ status: 'deleted' })
+  ctx.waitUntil(
+    trackEvent(env, 'share_revoked', user.userId, { count: results.length }, request).catch(
+      logTrackingError,
+    ),
+  )
+  return jsonResponse({ status: 'deleted', count: results.length })
 }
 
 async function handleListShares(request: Request, env: Env): Promise<Response> {

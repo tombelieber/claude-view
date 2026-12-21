@@ -19,6 +19,12 @@ pub struct SupabaseClaims {
     pub iss: String,
 }
 
+#[derive(Debug, Clone)]
+pub struct ValidatedJwt {
+    pub user_id: String,
+    pub exp: u64,
+}
+
 /// Supabase JWT validator. In tests we substitute a no-verify mock — see
 /// `SupabaseAuth::mock_for_test()`.
 pub struct SupabaseAuth {
@@ -95,6 +101,10 @@ impl SupabaseAuth {
     }
 
     pub fn validate(&self, token: &str) -> anyhow::Result<String> {
+        self.validate_claims(token).map(|c| c.user_id)
+    }
+
+    pub fn validate_claims(&self, token: &str) -> anyhow::Result<ValidatedJwt> {
         match &self.kind {
             SupabaseAuthKind::Real {
                 decoding_key,
@@ -106,7 +116,10 @@ impl SupabaseAuth {
                 v.set_issuer(&[issuer]);
                 v.set_audience(&["authenticated"]);
                 let data = decode::<SupabaseClaims>(token, decoding_key, &v)?;
-                Ok(data.claims.sub)
+                Ok(ValidatedJwt {
+                    user_id: data.claims.sub,
+                    exp: data.claims.exp,
+                })
             }
             SupabaseAuthKind::Mock => {
                 // Parse the JWT payload manually, no signature verification.
@@ -124,7 +137,18 @@ impl SupabaseAuth {
                     .and_then(|v| v.as_str())
                     .ok_or_else(|| anyhow::anyhow!("no sub claim"))?
                     .to_string();
-                Ok(sub)
+                let exp = payload
+                    .get("exp")
+                    .and_then(|v| v.as_u64())
+                    .ok_or_else(|| anyhow::anyhow!("no exp claim"))?;
+                let now = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_secs();
+                if exp <= now {
+                    return Err(anyhow::anyhow!("token expired"));
+                }
+                Ok(ValidatedJwt { user_id: sub, exp })
             }
         }
     }
@@ -168,8 +192,16 @@ pub fn validate_jwt(
     jwt: &str,
     supabase_auth: Option<&Arc<SupabaseAuth>>,
 ) -> Result<String, String> {
+    validate_jwt_claims(jwt, supabase_auth).map(|c| c.user_id)
+}
+
+/// Free-function wrapper: validate a JWT and return its user_id and expiry timestamp.
+pub fn validate_jwt_claims(
+    jwt: &str,
+    supabase_auth: Option<&Arc<SupabaseAuth>>,
+) -> Result<ValidatedJwt, String> {
     let auth = supabase_auth.ok_or_else(|| "Supabase auth not configured".to_string())?;
-    auth.validate(jwt).map_err(|e| e.to_string())
+    auth.validate_claims(jwt).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

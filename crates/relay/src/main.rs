@@ -57,9 +57,8 @@ async fn main() {
     );
     let device_cache = Arc::new(DeviceCache::new(supabase_client, Duration::from_secs(60)));
 
-    // Rate limiters: WS per-message (60/min = 1/s) and /push-tokens (10/min)
+    // Rate limiter: WS per-message (60/min = 1/s)
     let ws_rl = Arc::new(RateLimiter::new(1.0, 60.0));
-    let push_rl = Arc::new(RateLimiter::new(10.0 / 60.0, 10.0));
 
     let onesignal_app_id = std::env::var("ONESIGNAL_APP_ID").ok();
     let onesignal_rest_api_key = std::env::var("ONESIGNAL_REST_API_KEY").ok();
@@ -85,20 +84,17 @@ async fn main() {
         posthog_api_key,
         posthog_http,
         ws_rate_limiter: ws_rl.clone(),
-        push_rate_limiter: push_rl.clone(),
     };
 
     let app = claude_view_relay::app(state);
 
     // Spawn periodic rate-limiter bucket eviction (every 5 min, stale after 10 min)
     let ws_rl_evict = ws_rl.clone();
-    let push_rl_evict = push_rl.clone();
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(Duration::from_secs(300));
         loop {
             interval.tick().await;
             ws_rl_evict.evict_stale(Duration::from_secs(600)).await;
-            push_rl_evict.evict_stale(Duration::from_secs(600)).await;
         }
     });
 

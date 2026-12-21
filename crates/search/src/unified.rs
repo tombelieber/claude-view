@@ -174,7 +174,23 @@ fn regex_escape_for_literal(input: &str) -> String {
     escaped
 }
 
-/// Truncate raw JSONL line content and wrap match region with <mark> tags.
+/// Escape HTML special characters so snippet text cannot inject markup.
+fn escape_html(input: &str) -> String {
+    let mut escaped = String::with_capacity(input.len());
+    for ch in input.chars() {
+        match ch {
+            '&' => escaped.push_str("&amp;"),
+            '<' => escaped.push_str("&lt;"),
+            '>' => escaped.push_str("&gt;"),
+            '"' => escaped.push_str("&quot;"),
+            '\'' => escaped.push_str("&#39;"),
+            _ => escaped.push(ch),
+        }
+    }
+    escaped
+}
+
+/// Truncate raw JSONL line content, HTML-escape segments, and wrap match region with <mark> tags.
 fn truncate_and_highlight(content: &str, match_start: usize, match_end: usize) -> String {
     let chars: Vec<char> = content.chars().collect();
     let total = chars.len();
@@ -193,7 +209,12 @@ fn truncate_and_highlight(content: &str, match_start: usize, match_end: usize) -
         .collect();
     let after: String = chars[match_end.min(total)..end].iter().collect();
 
-    format!("{prefix}{before}<mark>{matched}</mark>{after}{suffix}")
+    format!(
+        "{prefix}{}<mark>{}</mark>{}{suffix}",
+        escape_html(&before),
+        escape_html(&matched),
+        escape_html(&after),
+    )
 }
 
 #[cfg(test)]
@@ -348,5 +369,18 @@ mod tests {
         assert_eq!(regex_escape_for_literal("a|b"), "a\\|b");
         // CJK passes through unchanged
         assert_eq!(regex_escape_for_literal("部署"), "部署");
+    }
+
+    #[test]
+    fn test_truncate_and_highlight_escapes_html_segments() {
+        let content = r#"<img src=x onerror="alert(1)"> match <script>'xss'</script>"#;
+        let match_start = content.find("match").unwrap();
+        let match_end = match_start + "match".len();
+        let snippet = truncate_and_highlight(content, match_start, match_end);
+        assert!(snippet.contains("<mark>match</mark>"), "got: {snippet}");
+        assert!(!snippet.contains("<img"), "raw img leaked: {snippet}");
+        assert!(!snippet.contains("<script"), "raw script leaked: {snippet}");
+        assert!(snippet.contains("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;"));
+        assert!(snippet.contains("&lt;script&gt;&#39;xss&#39;&lt;/script&gt;"));
     }
 }

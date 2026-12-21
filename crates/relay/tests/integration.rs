@@ -37,7 +37,6 @@ fn test_state() -> RelayState {
         posthog_api_key: None,
         posthog_http: None,
         ws_rate_limiter: Arc::new(RateLimiter::new(100.0, 100.0)),
-        push_rate_limiter: Arc::new(RateLimiter::new(100.0, 100.0)),
     }
 }
 
@@ -74,27 +73,7 @@ async fn health_check() {
 }
 
 #[tokio::test]
-async fn push_tokens_endpoint_accepts_valid_request() {
-    // OneSignal not configured — handler returns 200 with ok=true (no-op).
-    let state = test_state();
-    let app = claude_view_relay::app(state);
-    let (status, body) = request(
-        app,
-        "POST",
-        "/push-tokens",
-        Some(serde_json::json!({
-            "device_id": "phone-push-001",
-            "onesignal_player_id": "player-abc-123",
-        })),
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK);
-    let parsed: serde_json::Value = serde_json::from_str(&body).unwrap();
-    assert_eq!(parsed["ok"], true);
-}
-
-#[tokio::test]
-async fn push_tokens_empty_device_id_returns_400() {
+async fn legacy_push_tokens_endpoint_removed() {
     let state = test_state();
     let app = claude_view_relay::app(state);
     let (status, _) = request(
@@ -102,10 +81,10 @@ async fn push_tokens_empty_device_id_returns_400() {
         "POST",
         "/push-tokens",
         Some(serde_json::json!({
-            "device_id": "",
+            "device_id": "mac-1111111111111111",
             "onesignal_player_id": "player-abc-123",
         })),
     )
     .await;
-    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(status, StatusCode::NOT_FOUND);
 }

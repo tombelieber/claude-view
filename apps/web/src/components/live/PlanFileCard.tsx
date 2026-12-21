@@ -1,7 +1,6 @@
 import { ChevronDown, ChevronRight, FileText } from 'lucide-react'
 import { useState } from 'react'
 import Markdown from 'react-markdown'
-import rehypeRaw from 'rehype-raw'
 import remarkGfm from 'remark-gfm'
 import { markdownComponents } from '../../lib/markdown-components'
 import { cn } from '../../lib/utils'
@@ -61,11 +60,7 @@ export function PlanFileCard({ plan, defaultExpanded = false }: PlanFileCardProp
       {expanded && (
         <div className="p-4 overflow-y-auto max-h-[60vh]">
           <div className="prose prose-sm dark:prose-invert max-w-none">
-            <Markdown
-              remarkPlugins={[remarkGfm]}
-              rehypePlugins={[rehypeRaw]}
-              components={markdownComponents}
-            >
+            <Markdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
               {plan.content}
             </Markdown>
           </div>

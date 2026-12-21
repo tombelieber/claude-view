@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
     return errorResponse('METHOD_NOT_ALLOWED', correlation_id, { got: req.method })
   }
 
-  const caller = extractCaller(req)
+  const caller = await extractCaller(req)
   if (!caller) return errorResponse('UNAUTHORIZED', correlation_id)
 
   let body: PairOfferRequest

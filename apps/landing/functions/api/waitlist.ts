@@ -1,6 +1,11 @@
 import { validateAttribution } from '../_lib/attribution'
 import { type ConversionContext, validateConversionContext } from '../_lib/conversion-context'
-import { checkHoneypot, generateReferralCode, isValidEmail } from '../_lib/waitlist-utils'
+import {
+  checkHoneypot,
+  generateReferralCode,
+  isDisposableEmail,
+  isValidEmail,
+} from '../_lib/waitlist-utils'
 
 interface Env {
   SUPABASE_URL: string
@@ -15,11 +20,25 @@ interface WaitlistRow {
 }
 
 const POSTHOG_CAPTURE_URL = 'https://us.i.posthog.com/capture/'
+const MAX_WAITLIST_BODY_BYTES = 8 * 1024 // 8 KiB
+const ALLOWED_TURNSTILE_HOSTNAMES = new Set(['claudeview.ai', 'www.claudeview.ai'])
 
 const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': 'https://claudeview.ai',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
+  Vary: 'Origin',
+}
+
+function genericAcceptedResponse(totalCount: number): Response {
+  return Response.json(
+    {
+      accepted: true,
+      message: "Thanks — you're on the waitlist! We'll be in touch soon.",
+      total_count: totalCount,
+    },
+    { headers: CORS_HEADERS },
+  )
 }
 
 /** Fire-and-forget zero-PII conversion capture (never includes email, IP, or referral code). */
@@ -123,7 +142,7 @@ async function supabaseRequest(
   return fetch(`${env.SUPABASE_URL}${path}`, { ...options, headers })
 }
 
-/** Validate Cloudflare Turnstile token server-side. */
+/** Validate Cloudflare Turnstile token and hostname server-side. */
 async function verifyTurnstile(token: string, secret: string, ip: string): Promise<boolean> {
   const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
@@ -131,8 +150,12 @@ async function verifyTurnstile(token: string, secret: string, ip: string): Promi
     body: new URLSearchParams({ secret, response: token, remoteip: ip }),
   })
   if (!res.ok) return false
-  const data = (await res.json()) as { success?: boolean }
-  return data.success === true
+  const data = (await res.json()) as { success?: boolean; hostname?: string }
+  if (data.success !== true) return false
+  if (typeof data.hostname !== 'string' || !ALLOWED_TURNSTILE_HOSTNAMES.has(data.hostname)) {
+    return false
+  }
+  return true
 }
 
 /** Get total waitlist count.
@@ -153,10 +176,32 @@ async function getCount(env: Env): Promise<number> {
 export const onRequestPost: PagesFunction<Env> = async (context) => {
   const { env, request } = context
 
+  // Enforce 8 KiB body cap before parsing JSON
+  const contentLength = Number.parseInt(request.headers.get('Content-Length') || '0', 10)
+  if (Number.isFinite(contentLength) && contentLength > MAX_WAITLIST_BODY_BYTES) {
+    return Response.json(
+      { error: 'Request body too large' },
+      { status: 413, headers: CORS_HEADERS },
+    )
+  }
+
+  let rawText: string
+  try {
+    rawText = await request.text()
+  } catch {
+    return Response.json({ error: 'Invalid JSON' }, { status: 400, headers: CORS_HEADERS })
+  }
+  if (new TextEncoder().encode(rawText).byteLength > MAX_WAITLIST_BODY_BYTES) {
+    return Response.json(
+      { error: 'Request body too large' },
+      { status: 413, headers: CORS_HEADERS },
+    )
+  }
+
   // Parse body
   let rawBody: unknown
   try {
-    rawBody = await request.json()
+    rawBody = JSON.parse(rawText)
   } catch {
     return Response.json({ error: 'Invalid JSON' }, { status: 400, headers: CORS_HEADERS })
   }
@@ -214,6 +259,12 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   }
 
   const normalizedEmail = email.toLowerCase().trim()
+  if (isDisposableEmail(normalizedEmail)) {
+    return Response.json(
+      { error: 'Please use a permanent email address' },
+      { status: 400, headers: CORS_HEADERS },
+    )
+  }
 
   // Sanitize ref — must be exactly 8 alphanumeric chars (our referral code format).
   // Rejects oversized/malformed values before they reach Supabase.
@@ -243,15 +294,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
       )
     }
     const total = await getCount(env)
-    return Response.json(
-      {
-        position: existingRows[0].position,
-        referral_code: existingRows[0].referral_code,
-        total_count: total,
-        duplicate: true,
-      },
-      { headers: CORS_HEADERS },
-    )
+    return genericAcceptedResponse(total)
   }
 
   // Insert new entry
@@ -286,15 +329,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         const retryRows = (await retryRes.json()) as WaitlistRow[]
         if (retryRows.length > 0) {
           const total = await getCount(env)
-          return Response.json(
-            {
-              position: retryRows[0].position,
-              referral_code: retryRows[0].referral_code,
-              total_count: total,
-              duplicate: true,
-            },
-            { headers: CORS_HEADERS },
-          )
+          return genericAcceptedResponse(total)
         }
       }
 
@@ -347,15 +382,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
           const reFetchRows = (await reFetchRes.json()) as WaitlistRow[]
           if (reFetchRows.length > 0) {
             const total = await getCount(env)
-            return Response.json(
-              {
-                position: reFetchRows[0].position,
-                referral_code: reFetchRows[0].referral_code,
-                total_count: total,
-                duplicate: true,
-              },
-              { headers: CORS_HEADERS },
-            )
+            return genericAcceptedResponse(total)
           }
         }
       }

@@ -21,12 +21,12 @@ import {
 } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
-import rehypeRaw from 'rehype-raw'
 import remarkGfm from 'remark-gfm'
 import { useCodeBlock } from '../contexts/CodeRenderContext'
 import { useFindQuery } from '../contexts/FindContext'
 import { useThreadHighlight } from '../contexts/ThreadHighlightContext'
 import { highlightText } from '../lib/highlight-text'
+import { isSafeHttpUrl } from '../lib/safe-url'
 import type { Message } from '../types/message'
 import { cn } from '../utils/cn'
 // Progress event cards
@@ -481,6 +481,9 @@ export function MessageTyped({
         return <li className="mb-1">{highlightChildren(children)}</li>
       },
       a({ href, children }: any) {
+        if (!isSafeHttpUrl(href)) {
+          return <span>{highlightChildren(children)}</span>
+        }
         return (
           <a
             href={href}
@@ -598,11 +601,7 @@ export function MessageTyped({
                     key={i}
                     className="prose prose-sm prose-gray dark:prose-invert max-w-none break-words text-sm"
                   >
-                    <ReactMarkdown
-                      remarkPlugins={[remarkGfm]}
-                      rehypePlugins={[rehypeRaw]}
-                      components={markdownComponents}
-                    >
+                    <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
                       {segment.content}
                     </ReactMarkdown>
                   </div>

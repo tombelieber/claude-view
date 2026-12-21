@@ -19,6 +19,71 @@ export function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }
 
+/** Top disposable / throwaway email domains rejected from waitlist signups. */
+const DISPOSABLE_EMAIL_DOMAINS = new Set([
+  '10minutemail.com',
+  '10minutemail.net',
+  'bccto.me',
+  'burnermail.io',
+  'chacuo.net',
+  'dispostable.com',
+  'dropmail.me',
+  'emailondeck.com',
+  'fakeinbox.com',
+  'getairmail.com',
+  'getnada.com',
+  'grr.la',
+  'guerrillamail.biz',
+  'guerrillamail.com',
+  'guerrillamail.de',
+  'guerrillamail.net',
+  'guerrillamail.org',
+  'guerrillamailblock.com',
+  'harakirimail.com',
+  'inboxkitten.com',
+  'mailcatch.com',
+  'maildrop.cc',
+  'mailinator.com',
+  'mailnesia.com',
+  'mailsac.com',
+  'mintemail.com',
+  'moakt.com',
+  'mohmal.com',
+  'mytemp.email',
+  'nada.email',
+  'pokemail.net',
+  'sharklasers.com',
+  'spam4.me',
+  'spambox.us',
+  'temp-mail.org',
+  'tempail.com',
+  'tempmail.com',
+  'throwaway.email',
+  'throwawaymail.com',
+  'tmpmail.net',
+  'tmpmail.org',
+  'trashmail.com',
+  'wegwerfmail.de',
+  'yopmail.com',
+])
+
+/** Returns true if an email belongs to a known disposable domain (or subdomain thereof). */
+export function isDisposableEmail(email: string): boolean {
+  const atIndex = email.lastIndexOf('@')
+  if (atIndex === -1) return false
+  const domain = email
+    .slice(atIndex + 1)
+    .trim()
+    .toLowerCase()
+  if (!domain) return false
+  if (DISPOSABLE_EMAIL_DOMAINS.has(domain)) return true
+  const parts = domain.split('.')
+  for (let i = 1; i < parts.length - 1; i++) {
+    if (DISPOSABLE_EMAIL_DOMAINS.has(parts.slice(i).join('.'))) return true
+  }
+  return false
+}
+
 /** Returns true if the honeypot field was filled (= bot). */
 export function checkHoneypot(value: string | undefined | null): boolean {
   return typeof value === 'string' && value.length > 0

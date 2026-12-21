@@ -65,6 +65,20 @@ impl HttpSupabaseClient {
     }
 }
 
+/// Validate device_id matches `^(mac|ios|android|web)-[0-9a-f]{16}$`.
+pub fn is_valid_device_id(device_id: &str) -> bool {
+    let Some((prefix, suffix)) = device_id.split_once('-') else {
+        return false;
+    };
+    if !matches!(prefix, "mac" | "ios" | "android" | "web") {
+        return false;
+    }
+    suffix.len() == 16
+        && suffix
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
 #[async_trait]
 impl SupabaseClient for HttpSupabaseClient {
     async fn get_device(
@@ -72,13 +86,18 @@ impl SupabaseClient for HttpSupabaseClient {
         user_id: &str,
         device_id: &str,
     ) -> Result<Option<DeviceRow>, SupabaseError> {
-        let endpoint = format!(
-            "{}/rest/v1/devices?select=device_id,user_id,platform,revoked_at&device_id=eq.{}",
-            self.url, device_id
-        );
+        if !is_valid_device_id(device_id) {
+            return Ok(None);
+        }
+        let endpoint = format!("{}/rest/v1/devices", self.url.trim_end_matches('/'));
+        let filter = format!("eq.{device_id}");
         let resp = self
             .http
             .get(&endpoint)
+            .query(&[
+                ("select", "device_id,user_id,platform,revoked_at"),
+                ("device_id", filter.as_str()),
+            ])
             .header("apikey", &self.secret_key)
             .header("authorization", format!("Bearer {}", self.secret_key))
             .send()
@@ -130,5 +149,26 @@ impl SupabaseClient for MockSupabaseClient {
             Some(d) if d.revoked_at.is_some() => Ok(None),
             Some(d) => Ok(Some(d)),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_valid_device_id;
+
+    #[test]
+    fn device_id_validation_accepts_canonical_format_only() {
+        assert!(is_valid_device_id("mac-0123456789abcdef"));
+        assert!(is_valid_device_id("ios-aaaaaaaaaaaaaaaa"));
+        assert!(is_valid_device_id("android-ffffffffffffffff"));
+        assert!(is_valid_device_id("web-1234567890abcdef"));
+
+        assert!(!is_valid_device_id(""));
+        assert!(!is_valid_device_id("linux-0123456789abcdef"));
+        assert!(!is_valid_device_id("mac-0123456789ABCDEf"));
+        assert!(!is_valid_device_id("mac-0123456789abcde"));
+        assert!(!is_valid_device_id("mac-0123456789abcdef0"));
+        assert!(!is_valid_device_id("mac-0123456789abcdef&or=(id.neq.0)"));
+        assert!(!is_valid_device_id("mac-0123456789abcdef?select=*"));
     }
 }

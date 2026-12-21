@@ -13,7 +13,7 @@ use std::time::Instant;
 
 use dashmap::DashMap;
 use reqwest::Client;
-use tokio::sync::mpsc;
+use tokio::sync::{mpsc, Notify};
 
 use crate::auth::SupabaseAuth;
 use crate::device_cache::DeviceCache;
@@ -24,9 +24,11 @@ pub struct DeviceConnection {
     pub user_id: String,
     pub device_id: String,
     pub platform: String,
-    /// Send queue for frames going OUT to this device's WS. The WS forwarder
-    /// task awaits on this channel and writes to the socket.
-    pub tx: mpsc::UnboundedSender<String>,
+    /// Bounded send queue for frames going OUT to this device's WS. The WS
+    /// forwarder task awaits on this channel and writes to the socket.
+    pub tx: mpsc::Sender<String>,
+    /// Signaled when another device of the same user revokes/terminates this socket.
+    pub revoke_notify: Arc<Notify>,
     pub connected_at: Instant,
 }
 
@@ -69,9 +71,8 @@ pub struct RelayState {
     pub posthog_api_key: Option<String>,
     pub posthog_http: Option<Client>,
 
-    /// Rate limiters (dropped the /pair limiter; kept push + WS).
+    /// Rate limiter for incoming WS messages.
     pub ws_rate_limiter: Arc<RateLimiter>,
-    pub push_rate_limiter: Arc<RateLimiter>,
 }
 
 impl RelayState {
@@ -93,9 +94,11 @@ impl RelayState {
             .map(|entry| entry.value().clone())
     }
 
-    /// Remove a connection by its composite key. Called on WS close.
-    pub fn remove_connection(&self, user_id: &str, device_id: &str) {
-        let key = DeviceConnection::key(user_id, device_id);
-        self.connections.remove(&key);
+    /// Remove a connection only if it is the exact same `Arc` instance.
+    /// Prevents a closing stale socket from deleting a newer reconnect.
+    pub fn remove_connection_if_same(&self, target: &Arc<DeviceConnection>) {
+        let key = target.self_key();
+        self.connections
+            .remove_if(&key, |_, existing| Arc::ptr_eq(existing, target));
     }
 }

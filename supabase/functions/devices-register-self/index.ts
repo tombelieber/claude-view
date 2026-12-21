@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
     return errorResponse('METHOD_NOT_ALLOWED', correlation_id, { got: req.method })
   }
 
-  const caller = extractCaller(req)
+  const caller = await extractCaller(req)
   if (!caller) return errorResponse('UNAUTHORIZED', correlation_id)
 
   let body: RegisterSelfRequest
@@ -141,6 +141,9 @@ Deno.serve(async (req) => {
       return errorResponse('INVALID_DEVICE_ID', correlation_id, {
         reason: 'device_id_taken_by_other_user',
       })
+    }
+    if (msg.includes('DEVICE_REVOKED')) {
+      return errorResponse('ALREADY_REVOKED', correlation_id)
     }
     if (msg.includes('DEVICE_LIMIT_REACHED')) {
       return errorResponse('DEVICE_LIMIT_REACHED', correlation_id, { limit: MAX_DEVICES_PER_USER })

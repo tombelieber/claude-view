@@ -17,6 +17,15 @@
 # browser-facing Cache-Control) and is what makes the edge return HIT.
 # Aggressive edge TTLs are safe: Pages purges the whole edge cache on deploy.
 
+# Security headers only — do NOT add Cache-Control / Cloudflare-CDN-Cache-Control
+# here, because Cloudflare Pages combines matching rules (see note above).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; connect-src 'self' https://us.i.posthog.com https://api.github.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
 # Fingerprinted build output — filename changes on every content change.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

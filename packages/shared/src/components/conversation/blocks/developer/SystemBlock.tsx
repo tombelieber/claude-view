@@ -1,5 +1,6 @@
 import { ExternalLink, FileText, StopCircle, Tag } from 'lucide-react'
 import { useConversationActions } from '../../../../contexts/conversation-actions-context'
+import { isSafeHttpUrl } from '../../../../lib/safe-url'
 import type { SystemBlock as SystemBlockType } from '../../../../types/blocks'
 import type {
   AgentName,
@@ -375,7 +376,7 @@ function PrLinkDetail({ data }: { data: Record<string, unknown> }) {
       label={prRepo ? `${prRepo}#${prNumber}` : `PR #${prNumber}`}
       rawData={data}
     >
-      {prUrl && (
+      {prUrl && isSafeHttpUrl(prUrl) && (
         <a
           href={prUrl}
           target="_blank"
@@ -621,10 +622,7 @@ export function DevSystemBlock({ block }: SystemBlockProps) {
           {block.rawJson.durationMs != null && (
             <DurationBadge ms={Number(block.rawJson.durationMs)} />
           )}
-          {/* planContent, prUrl, prNumber, customTitle are rendered via
-              first-class switch cases above (plan_content, pr_link,
-              custom_title variants). The raw-envelope dump below keeps them
-              in SYSTEM_RENDERED_KEYS so they don't duplicate there either. */}
+          {/* planContent, prUrl, prNumber, customTitle render via switch cases above. */}
           <RetryDetail rawJson={block.rawJson} />
           <ApiErrorDetail rawJson={block.rawJson} />
           <HookMetadataDetail rawJson={block.rawJson} />

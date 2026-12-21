@@ -27,25 +27,23 @@ export interface AuthenticatedCaller {
 }
 
 /**
- * Extract the authenticated caller from a request. Returns null if the
- * Authorization header is missing or malformed. The JWT itself is already
- * verified by Supabase's verify_jwt=true gate before this function runs,
- * so we only need to decode the payload.
+ * Verify the caller's Supabase JWT server-side via `auth.getUser(jwt)`.
+ * Never relies on bare base64 payload decoding, so even if an Edge Function is
+ * deployed with `--no-verify-jwt`, or the user was deleted/banned after token
+ * issuance, unauthenticated or revoked tokens are rejected.
  */
-export function extractCaller(req: Request): AuthenticatedCaller | null {
+export async function extractCaller(req: Request): Promise<AuthenticatedCaller | null> {
   const auth = req.headers.get('authorization')
   if (!auth || !auth.startsWith('Bearer ')) return null
-  const jwt = auth.slice(7)
-  // Base64url decode the payload (middle segment).
-  const [, payloadB64] = jwt.split('.')
-  if (!payloadB64) return null
+  const jwt = auth.slice(7).trim()
+  if (!jwt || jwt.split('.').length !== 3) return null
   try {
-    const payloadJson = atob(payloadB64.replaceAll('-', '+').replaceAll('_', '/'))
-    const claims = JSON.parse(payloadJson) as { sub?: string; email?: string }
-    if (!claims.sub) return null
+    const sb = serviceRoleClient()
+    const { data, error } = await sb.auth.getUser(jwt)
+    if (error || !data.user?.id) return null
     return {
-      user_id: claims.sub,
-      email: claims.email ?? null,
+      user_id: data.user.id,
+      email: data.user.email ?? null,
       jwt,
     }
   } catch {

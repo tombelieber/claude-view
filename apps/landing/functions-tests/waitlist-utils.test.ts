@@ -3,6 +3,7 @@ import {
   buildShareText,
   checkHoneypot,
   generateReferralCode,
+  isDisposableEmail,
   isValidEmail,
 } from '../functions/_lib/waitlist-utils'
 
@@ -64,5 +65,19 @@ describe('buildShareText', () => {
   it('is URL-encodable for tweet intent', () => {
     const text = buildShareText('Ab3xK9mQ', 'https://claudeview.ai')
     expect(() => encodeURIComponent(text)).not.toThrow()
+  })
+})
+
+describe('isDisposableEmail', () => {
+  it('blocks known disposable domains and subdomains', () => {
+    expect(isDisposableEmail('foo@mailinator.com')).toBe(true)
+    expect(isDisposableEmail('foo@sub.yopmail.com')).toBe(true)
+    expect(isDisposableEmail('foo@10MinuteMail.com')).toBe(true)
+  })
+
+  it('allows normal domains', () => {
+    expect(isDisposableEmail('dev@example.com')).toBe(false)
+    expect(isDisposableEmail('dev@claudeview.ai')).toBe(false)
+    expect(isDisposableEmail('dev@notmailinator.com')).toBe(false)
   })
 })

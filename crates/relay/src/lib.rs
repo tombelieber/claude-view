@@ -9,7 +9,7 @@ pub mod ws;
 
 use axum::{
     http::{header, HeaderValue, Method, StatusCode},
-    routing::{get, post},
+    routing::get,
     Router,
 };
 use state::RelayState;
@@ -33,7 +33,6 @@ pub fn app(state: RelayState) -> Router {
 
     // HTTP routes get a 30s timeout via HandleErrorLayer (NOT applied to WS — connections are long-lived)
     let http_routes = Router::new()
-        .route("/push-tokens", post(push::register_push_token))
         .route("/health", get(|| async { "ok" }))
         .layer(
             ServiceBuilder::new()

@@ -52,7 +52,8 @@ describe('waitlist API conversion context & telemetry', () => {
     const posthogPayloads: Record<string, unknown>[] = []
 
     vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
-      if (url.includes('turnstile')) return Response.json({ success: true })
+      if (url.includes('turnstile'))
+        return Response.json({ success: true, hostname: 'claudeview.ai' })
       if (url.includes('select=position')) return Response.json([])
       if (url.includes('posthog.com/capture')) {
         posthogPayloads.push(JSON.parse(String(init?.body)))
@@ -124,7 +125,8 @@ describe('waitlist API conversion context & telemetry', () => {
     const inserts: Record<string, unknown>[] = []
 
     vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
-      if (url.includes('turnstile')) return Response.json({ success: true })
+      if (url.includes('turnstile'))
+        return Response.json({ success: true, hostname: 'claudeview.ai' })
       if (url.includes('select=position')) return Response.json([])
       if (init?.method === 'POST' && url.endsWith('/waitlist')) {
         const body = JSON.parse(String(init.body)) as Record<string, unknown>
@@ -165,11 +167,12 @@ describe('waitlist API conversion context & telemetry', () => {
     expect(inserts[1]).not.toHaveProperty('surface')
   })
 
-  it('tracks duplicate submissions without overwriting rows and flags duplicate=true', async () => {
+  it('tracks duplicate submissions internally without leaking position or referral_code', async () => {
     const posthogPayloads: Record<string, unknown>[] = []
 
     vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
-      if (url.includes('turnstile')) return Response.json({ success: true })
+      if (url.includes('turnstile'))
+        return Response.json({ success: true, hostname: 'claudeview.ai' })
       if (url.includes('select=position')) {
         return Response.json([{ position: 12, referral_code: 'Exist123' }])
       }
@@ -202,9 +205,12 @@ describe('waitlist API conversion context & telemetry', () => {
 
     await Promise.all(pending)
     expect(response.status).toBe(200)
-    const json = (await response.json()) as { duplicate?: boolean; position: number }
-    expect(json.duplicate).toBe(true)
-    expect(json.position).toBe(12)
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('https://claudeview.ai')
+    const json = (await response.json()) as Record<string, unknown>
+    expect(json.accepted).toBe(true)
+    expect(json).not.toHaveProperty('duplicate')
+    expect(json).not.toHaveProperty('position')
+    expect(json).not.toHaveProperty('referral_code')
     expect(posthogPayloads).toHaveLength(1)
     expect(posthogPayloads[0]).toMatchObject({
       event: 'waitlist_submitted',
@@ -214,5 +220,44 @@ describe('waitlist API conversion context & telemetry', () => {
         surface: 'pricing_page',
       },
     })
+  })
+
+  it('rejects oversized bodies (>8 KiB), bad Turnstile hostnames, and disposable emails', async () => {
+    const baseEnv = {
+      SUPABASE_URL: 'https://db.test',
+      SUPABASE_SECRET_KEY: 'secret',
+      TURNSTILE_SECRET_KEY: 'test',
+    }
+    const oversized = (await onRequestPost({
+      env: baseEnv,
+      request: new Request('https://claudeview.ai/api/waitlist', {
+        method: 'POST',
+        body: JSON.stringify({ email: 'a@example.com', pad: 'x'.repeat(9000) }),
+      }),
+      waitUntil: () => {},
+    } as never)) as Response
+    expect(oversized.status).toBe(413)
+
+    vi.stubGlobal('fetch', async () => Response.json({ success: true, hostname: 'evil.example' }))
+    const badHost = (await onRequestPost({
+      env: baseEnv,
+      request: new Request('https://claudeview.ai/api/waitlist', {
+        method: 'POST',
+        body: JSON.stringify({ email: 'a@example.com', turnstile_token: 'tok' }),
+      }),
+      waitUntil: () => {},
+    } as never)) as Response
+    expect(badHost.status).toBe(403)
+
+    vi.stubGlobal('fetch', async () => Response.json({ success: true, hostname: 'claudeview.ai' }))
+    const disposable = (await onRequestPost({
+      env: baseEnv,
+      request: new Request('https://claudeview.ai/api/waitlist', {
+        method: 'POST',
+        body: JSON.stringify({ email: `${'spam'}@${'mailinator.com'}`, turnstile_token: 'tok' }),
+      }),
+      waitUntil: () => {},
+    } as never)) as Response
+    expect(disposable.status).toBe(400)
   })
 })

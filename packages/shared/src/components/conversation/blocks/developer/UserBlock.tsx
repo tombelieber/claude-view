@@ -1,4 +1,5 @@
 import { Check, Loader2, X } from 'lucide-react'
+import { isSafeHttpUrl, isSafeImageMime } from '../../../../lib/safe-url'
 import type { UserBlock as UserBlockType } from '../../../../types/blocks'
 import { MessageTimestamp } from '../shared/MessageTimestamp'
 import { promptSourceDisplay } from '../shared/prompt-source'
@@ -59,15 +60,32 @@ export function DevUserBlock({ block }: UserBlockProps) {
         <MessageTimestamp timestamp={block.timestamp} />
         {block.images && block.images.length > 0 && (
           <div className="flex flex-wrap gap-2 mt-2">
-            {block.images.map((img, i) => (
-              <img
-                // biome-ignore lint/suspicious/noArrayIndexKey: images have no stable id
-                key={i}
-                src={img.url ?? `data:${img.mediaType};base64,${img.data}`}
-                alt={`Pasted ${i + 1}`}
-                className="max-w-xs max-h-48 rounded border border-gray-200 dark:border-gray-700"
-              />
-            ))}
+            {block.images.map((img, i) => {
+              const safeSrc =
+                img.url && isSafeHttpUrl(img.url)
+                  ? img.url
+                  : img.data && isSafeImageMime(img.mediaType)
+                    ? `data:${img.mediaType.trim()};base64,${img.data}`
+                    : null
+              return safeSrc ? (
+                <img
+                  // biome-ignore lint/suspicious/noArrayIndexKey: images have no stable id
+                  key={i}
+                  src={safeSrc}
+                  alt={`Pasted ${i + 1}`}
+                  referrerPolicy="no-referrer"
+                  className="max-w-xs max-h-48 rounded border border-gray-200 dark:border-gray-700"
+                />
+              ) : (
+                <div
+                  // biome-ignore lint/suspicious/noArrayIndexKey: images have no stable id
+                  key={i}
+                  className="px-3 py-2 text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700"
+                >
+                  Image ({img.mediaType})
+                </div>
+              )
+            })}
           </div>
         )}
         {block.rawJson != null && (
