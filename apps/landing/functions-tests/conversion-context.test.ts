@@ -266,7 +266,8 @@ describe('waitlist API conversion context & telemetry', () => {
     let lookupCalls = 0
 
     vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
-      if (url.includes('turnstile')) return Response.json({ success: true, hostname: 'claudeview.ai' })
+      if (url.includes('turnstile'))
+        return Response.json({ success: true, hostname: 'claudeview.ai' })
       if (url.includes('select=position')) {
         lookupCalls++
         if (lookupCalls === 1) return Response.json([])
