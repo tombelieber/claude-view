@@ -66,4 +66,16 @@ describe('landing conversion telemetry privacy contract', () => {
     })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
+
+  it('accepts hero_waitlist, pricing_waitlist, and docs_waitlist placements', () => {
+    for (const placement of ['hero_waitlist', 'pricing_waitlist', 'docs_waitlist'] as const) {
+      const payload = buildConversionPayload(
+        'phc_test',
+        'conversion_cta_viewed',
+        { surface: 'pricing_page', placement, tier_interest: 'pro' },
+        'claude_view:web_anon:test-placement',
+      )
+      expect(payload.properties.placement).toBe(placement)
+    }
+  })
 })

@@ -328,6 +328,16 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         )
         const retryRows = (await retryRes.json()) as WaitlistRow[]
         if (retryRows.length > 0) {
+          if (env.POSTHOG_API_KEY) {
+            context.waitUntil(
+              trackWaitlistConversion(env, {
+                context: conversionContext,
+                attribution_source: attribution.attribution_source,
+                attribution_method: attribution.attribution_method,
+                outcome: 'duplicate',
+              }),
+            )
+          }
           const total = await getCount(env)
           return genericAcceptedResponse(total)
         }
@@ -381,6 +391,16 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
           )
           const reFetchRows = (await reFetchRes.json()) as WaitlistRow[]
           if (reFetchRows.length > 0) {
+            if (env.POSTHOG_API_KEY) {
+              context.waitUntil(
+                trackWaitlistConversion(env, {
+                  context: conversionContext,
+                  attribution_source: attribution.attribution_source,
+                  attribution_method: attribution.attribution_method,
+                  outcome: 'duplicate',
+                }),
+              )
+            }
             const total = await getCount(env)
             return genericAcceptedResponse(total)
           }

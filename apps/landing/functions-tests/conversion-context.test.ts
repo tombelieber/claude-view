@@ -260,4 +260,63 @@ describe('waitlist API conversion context & telemetry', () => {
     } as never)) as Response
     expect(disposable.status).toBe(400)
   })
+
+  it('emits waitlist_submitted duplicate telemetry on concurrent 23505 insert race', async () => {
+    const posthogPayloads: Record<string, unknown>[] = []
+    let lookupCalls = 0
+
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (url.includes('turnstile')) return Response.json({ success: true, hostname: 'claudeview.ai' })
+      if (url.includes('select=position')) {
+        lookupCalls++
+        if (lookupCalls === 1) return Response.json([])
+        return Response.json([{ position: 77, referral_code: 'Race1234' }])
+      }
+      if (init?.method === 'POST' && url.endsWith('/waitlist')) {
+        return Response.json({ code: '23505', message: 'duplicate key value' }, { status: 409 })
+      }
+      if (url.includes('posthog.com/capture')) {
+        posthogPayloads.push(JSON.parse(String(init?.body)))
+        return Response.json({ status: 1 })
+      }
+      return new Response('[]', { headers: { 'Content-Range': '0-0/344' } })
+    })
+
+    const pending: Promise<unknown>[] = []
+    const response = (await onRequestPost({
+      env: {
+        SUPABASE_URL: 'https://db.test',
+        SUPABASE_SECRET_KEY: 'secret',
+        TURNSTILE_SECRET_KEY: 'test',
+        POSTHOG_API_KEY: 'phc_test_key',
+      },
+      request: new Request('https://claudeview.ai/api/waitlist', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: 'race@example.com',
+          turnstile_token: 'tok',
+          tier_interest: 'pro',
+          surface: 'pricing_page',
+        }),
+      }),
+      waitUntil: (promise: Promise<unknown>) => pending.push(promise),
+    } as never)) as Response
+
+    await Promise.all(pending)
+    expect(response.status).toBe(200)
+    const json = (await response.json()) as Record<string, unknown>
+    expect(json.accepted).toBe(true)
+    expect(json).not.toHaveProperty('duplicate')
+    expect(json).not.toHaveProperty('position')
+    expect(json).not.toHaveProperty('referral_code')
+    expect(posthogPayloads).toHaveLength(1)
+    expect(posthogPayloads[0]).toMatchObject({
+      event: 'waitlist_submitted',
+      properties: {
+        outcome: 'duplicate',
+        tier_interest: 'pro',
+        surface: 'pricing_page',
+      },
+    })
+  })
 })

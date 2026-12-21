@@ -186,7 +186,10 @@ const TIER_OPTIONS: ReadonlyArray<{ id: TierInterest; label: string; hint: strin
     parseConversionQueryParams,
     type TierInterest,
   } from '../../functions/_lib/conversion-context'
-  import { trackConversionEvent } from '../lib/conversion-telemetry'
+  import {
+    trackConversionEvent,
+    type ConversionPlacement,
+  } from '../lib/conversion-telemetry'
 
   const TIER_CTA_LABELS: Record<TierInterest, string> = {
     general: 'Join waitlist',
@@ -229,6 +232,8 @@ const TIER_OPTIONS: ReadonlyArray<{ id: TierInterest; label: string; hint: strin
       let activeSurface: ConversionSurface = queryContext.surface ?? defaultSurface
       let selectedTier: TierInterest =
         queryContext.tier_interest ?? ((container.dataset.defaultTier || 'general') as TierInterest)
+      const placementForSurface = (s: ConversionSurface): ConversionPlacement =>
+        s === 'pricing_page' ? 'pricing_waitlist' : s === 'docs_mobile' ? 'docs_waitlist' : 'hero_waitlist'
 
       const form = container.querySelector<HTMLFormElement>('.waitlist-default')
       const emailInput = form?.querySelector<HTMLInputElement>('input[name="email"]')
@@ -293,6 +298,25 @@ const TIER_OPTIONS: ReadonlyArray<{ id: TierInterest; label: string; hint: strin
 
       // Apply initial query-param or default tier selection silently
       applySelectedTier(selectedTier, false)
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue
+              trackConversionEvent(posthogKey, 'conversion_cta_viewed', {
+                surface: activeSurface,
+                placement: placementForSurface(activeSurface),
+                tier_interest: selectedTier,
+              })
+              observer.disconnect()
+              break
+            }
+          },
+          { threshold: 0.25 },
+        )
+        observer.observe(container)
+      }
 
       // Allow PricingCards on the same page to select a tier cleanly
       const handleExternalTierSelect = (event: Event) => {
