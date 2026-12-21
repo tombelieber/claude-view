@@ -40,7 +40,9 @@ pre-push:
         unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE
         bun run verify:affected -- --base origin/main
     cargo-deny:
-      run: cargo deny check
+      run: |
+        unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE GIT_PREFIX
+        cargo deny check
     cq-nextest-routing:
       run: bash test/cq-nextest-routing.sh
     post-merge-regen-types:
