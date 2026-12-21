@@ -65,6 +65,7 @@ describe('landing conversion telemetry privacy contract', () => {
       tier_interest: 'pro',
     })
     expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/ingest')
   })
 
   it('accepts hero_waitlist, pricing_waitlist, and docs_waitlist placements', () => {

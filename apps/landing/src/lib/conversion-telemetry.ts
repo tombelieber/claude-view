@@ -17,7 +17,7 @@ import {
   type TierInterest,
 } from '../../functions/_lib/conversion-context'
 
-export const POSTHOG_CAPTURE_URL = 'https://us.i.posthog.com/capture/'
+export const POSTHOG_CAPTURE_URL = '/ingest'
 export const TELEMETRY_OPT_OUT_KEY = 'claude_view_telemetry_opt_out'
 
 export type ConversionEventName =
