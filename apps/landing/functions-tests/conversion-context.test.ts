@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  isValidAnonDistinctId,
+  normalizeCanonicalLandingPath,
   parseConversionQueryParams,
   validateConversionContext,
 } from '../functions/_lib/conversion-context'
@@ -43,6 +45,25 @@ describe('conversion context validation', () => {
       tier_interest: 'team',
     })
     expect(parseConversionQueryParams('?from=evil&tier=enterprise_custom')).toEqual({})
+  })
+
+  it('validates ephemeral web_anon distinct_ids and normalizes canonical landing paths', () => {
+    expect(isValidAnonDistinctId('claude_view:web_anon:12345678-1234-4123-8123-1234567890ab')).toBe(
+      true,
+    )
+    expect(isValidAnonDistinctId('builder@example.com')).toBe(false)
+    expect(isValidAnonDistinctId('claude_view:landing_waitlist')).toBe(false)
+
+    expect(normalizeCanonicalLandingPath('/pricing?token=secret#waitlist', 'unknown')).toBe(
+      '/pricing/',
+    )
+    expect(normalizeCanonicalLandingPath('/docs/guides/mobile-setup', 'unknown')).toBe(
+      '/docs/guides/mobile-setup/',
+    )
+    expect(normalizeCanonicalLandingPath('/arbitrary/secret/path', 'pricing_page')).toBe(
+      '/pricing/',
+    )
+    expect(normalizeCanonicalLandingPath(null, 'landing_hero')).toBe('/')
   })
 })
 
@@ -114,10 +135,84 @@ describe('waitlist API conversion context & telemetry', () => {
         surface: 'share_viewer',
         tier_interest: 'pro',
         outcome: 'success',
+        $host: 'claudeview.ai',
+        $pathname: '/',
+        $current_url: 'https://claudeview.ai/',
         $process_person_profile: false,
         $geoip_disable: true,
         $ip: null,
       },
+    })
+  })
+
+  it('uses visitor anonymous distinct_id on waitlist_submitted when valid and falls back on PII or DNT', async () => {
+    const posthogPayloads: Record<string, unknown>[] = []
+
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (url.includes('turnstile'))
+        return Response.json({ success: true, hostname: 'claudeview.ai' })
+      if (url.includes('select=position')) return Response.json([])
+      if (url.includes('posthog.com/capture')) {
+        posthogPayloads.push(JSON.parse(String(init?.body)))
+        return Response.json({ status: 1 })
+      }
+      if (init?.method === 'POST' && url.endsWith('/waitlist')) {
+        return Response.json([{ position: 345, referral_code: 'Anon1234' }])
+      }
+      return new Response('[]', { headers: { 'Content-Range': '0-0/345' } })
+    })
+
+    const runSignup = async (distinctId: unknown, headers: Record<string, string> = {}) => {
+      const pending: Promise<unknown>[] = []
+      await onRequestPost({
+        env: {
+          SUPABASE_URL: 'https://db.test',
+          SUPABASE_SECRET_KEY: 'secret',
+          TURNSTILE_SECRET_KEY: 'test',
+          POSTHOG_API_KEY: 'phc_test_key',
+        },
+        request: new Request('https://claudeview.ai/api/waitlist', {
+          method: 'POST',
+          headers: {
+            Origin: 'https://claudeview.ai',
+            Referer: 'https://claudeview.ai/pricing/?from=share_viewer&tier=pro#waitlist',
+            ...headers,
+          },
+          body: JSON.stringify({
+            email: 'anon-visitor@example.com',
+            turnstile_token: 'tok',
+            tier_interest: 'pro',
+            surface: 'pricing_page',
+            distinct_id: distinctId,
+          }),
+        }),
+        waitUntil: (promise: Promise<unknown>) => pending.push(promise),
+      } as never)
+      await Promise.all(pending)
+    }
+
+    const validAnonId = 'claude_view:web_anon:12345678-1234-4123-8123-1234567890ab'
+    await runSignup(validAnonId)
+    await runSignup('spoofed@example.com')
+    await runSignup(validAnonId, { DNT: '1' })
+
+    expect(posthogPayloads).toHaveLength(3)
+    expect(posthogPayloads[0]).toMatchObject({
+      event: 'waitlist_submitted',
+      distinct_id: validAnonId,
+      properties: {
+        $host: 'claudeview.ai',
+        $pathname: '/pricing/',
+        $current_url: 'https://claudeview.ai/pricing/',
+      },
+    })
+    expect(posthogPayloads[1]).toMatchObject({
+      event: 'waitlist_submitted',
+      distinct_id: 'claude_view:landing_waitlist',
+    })
+    expect(posthogPayloads[2]).toMatchObject({
+      event: 'waitlist_submitted',
+      distinct_id: 'claude_view:landing_waitlist',
     })
   })
 

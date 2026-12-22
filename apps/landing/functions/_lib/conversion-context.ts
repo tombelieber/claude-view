@@ -16,6 +16,40 @@ export const CONVERSION_SURFACES = [
 ] as const
 export type ConversionSurface = (typeof CONVERSION_SURFACES)[number]
 
+export const ANON_DISTINCT_ID_RE = /^claude_view:web_anon:[A-Za-z0-9-]{8,64}$/
+
+export const CANONICAL_LANDING_PATHS = [
+  '/',
+  '/pricing/',
+  '/docs/',
+  '/docs/guides/mobile-setup/',
+] as const
+export type CanonicalLandingPath = (typeof CANONICAL_LANDING_PATHS)[number]
+
+export function isValidAnonDistinctId(value: unknown): value is string {
+  return typeof value === 'string' && ANON_DISTINCT_ID_RE.test(value)
+}
+
+/** Map a pathname or conversion surface onto a closed-enum canonical landing path (zero query/hash/PII). */
+export function normalizeCanonicalLandingPath(
+  rawPath: string | null | undefined,
+  fallbackSurface: ConversionSurface = 'unknown',
+): CanonicalLandingPath {
+  if (typeof rawPath === 'string') {
+    const clean = rawPath.split(/[?#]/, 1)[0]?.trim().toLowerCase() ?? ''
+    if (clean === '/') return '/'
+    if (clean === '/pricing' || clean === '/pricing/') return '/pricing/'
+    if (clean === '/docs/guides/mobile-setup' || clean === '/docs/guides/mobile-setup/') {
+      return '/docs/guides/mobile-setup/'
+    }
+    if (clean === '/docs' || clean.startsWith('/docs/')) return '/docs/'
+  }
+
+  if (fallbackSurface === 'pricing_page') return '/pricing/'
+  if (fallbackSurface === 'docs_mobile') return '/docs/guides/mobile-setup/'
+  return '/'
+}
+
 export interface ConversionContext {
   tier_interest: TierInterest
   surface: ConversionSurface

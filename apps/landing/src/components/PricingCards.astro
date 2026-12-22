@@ -104,23 +104,29 @@ const { surface = 'landing_pricing' } = Astro.props;
       const surface = (grid.dataset.pricingSurface || 'landing_pricing') as ConversionSurface
       const posthogKey = grid.dataset.posthogKey || ''
 
+      const emitPricingViewed = () => {
+        trackConversionEvent(posthogKey, 'conversion_cta_viewed', {
+          surface,
+          placement: 'pricing_section',
+          tier_interest: 'general',
+        })
+      }
+
       if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
               if (!entry.isIntersecting) continue
-              trackConversionEvent(posthogKey, 'conversion_cta_viewed', {
-                surface,
-                placement: 'pricing_section',
-                tier_interest: 'general',
-              })
+              emitPricingViewed()
               observer.disconnect()
               break
             }
           },
-          { threshold: 0.25 },
+          { threshold: 0.1 },
         )
         observer.observe(grid)
+      } else {
+        emitPricingViewed()
       }
 
       const ctas = grid.querySelectorAll<HTMLAnchorElement>('[data-pricing-cta]')

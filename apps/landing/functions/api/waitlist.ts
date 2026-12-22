@@ -1,5 +1,10 @@
 import { validateAttribution } from '../_lib/attribution'
-import { type ConversionContext, validateConversionContext } from '../_lib/conversion-context'
+import {
+  type ConversionContext,
+  isValidAnonDistinctId,
+  normalizeCanonicalLandingPath,
+  validateConversionContext,
+} from '../_lib/conversion-context'
 import {
   checkHoneypot,
   generateReferralCode,
@@ -20,8 +25,10 @@ interface WaitlistRow {
 }
 
 const POSTHOG_CAPTURE_URL = 'https://us.i.posthog.com/capture/'
+const FALLBACK_WAITLIST_DISTINCT_ID = 'claude_view:landing_waitlist'
 const MAX_WAITLIST_BODY_BYTES = 8 * 1024 // 8 KiB
 const ALLOWED_TURNSTILE_HOSTNAMES = new Set(['claudeview.ai', 'www.claudeview.ai'])
+const PREVIEW_ORIGIN_RE = /^https:\/\/[a-z0-9-]+\.claude-view-landing\.pages\.dev$/i
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': 'https://claudeview.ai',
@@ -41,10 +48,64 @@ function genericAcceptedResponse(totalCount: number): Response {
   )
 }
 
+interface WaitlistPageContext {
+  host: string
+  pathname: string
+  currentUrl: string
+}
+
+function resolveWaitlistPageContext(
+  request: Request,
+  context: ConversionContext,
+): WaitlistPageContext {
+  const candidates = [request.headers.get('Origin'), request.headers.get('Referer'), request.url]
+  let resolvedOrigin = 'https://claudeview.ai'
+  let resolvedHost = 'claudeview.ai'
+  let refererPath: string | null = null
+
+  for (const raw of candidates) {
+    if (!raw) continue
+    try {
+      const parsed = new URL(raw)
+      if (
+        ALLOWED_TURNSTILE_HOSTNAMES.has(parsed.hostname) ||
+        PREVIEW_ORIGIN_RE.test(parsed.origin)
+      ) {
+        resolvedOrigin = parsed.origin
+        resolvedHost = parsed.hostname
+        break
+      }
+    } catch {
+      // Ignore malformed header values
+    }
+  }
+
+  const referer = request.headers.get('Referer')
+  if (referer) {
+    try {
+      const parsedRef = new URL(referer)
+      if (parsedRef.origin === resolvedOrigin) {
+        refererPath = parsedRef.pathname
+      }
+    } catch {
+      refererPath = null
+    }
+  }
+
+  const pathname = normalizeCanonicalLandingPath(refererPath, context.surface)
+  return {
+    host: resolvedHost,
+    pathname,
+    currentUrl: `${resolvedOrigin}${pathname}`,
+  }
+}
+
 /** Fire-and-forget zero-PII conversion capture (never includes email, IP, or referral code). */
 async function trackWaitlistConversion(
   env: Env,
   params: {
+    distinctId: string
+    page: WaitlistPageContext
     context: ConversionContext
     attribution_source: string
     attribution_method: string
@@ -59,7 +120,7 @@ async function trackWaitlistConversion(
       body: JSON.stringify({
         api_key: env.POSTHOG_API_KEY,
         event: 'waitlist_submitted',
-        distinct_id: 'claude_view:landing_waitlist',
+        distinct_id: params.distinctId,
         properties: {
           product: 'claude_view',
           schema_version: 1,
@@ -72,6 +133,9 @@ async function trackWaitlistConversion(
           attribution_source: params.attribution_source,
           attribution_method: params.attribution_method,
           outcome: params.outcome,
+          $host: params.page.host,
+          $pathname: params.page.pathname,
+          $current_url: params.page.currentUrl,
           $process_person_profile: false,
           $geoip_disable: true,
           $ip: null,
@@ -216,6 +280,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     attribution?: unknown
     tier_interest?: unknown
     surface?: unknown
+    distinct_id?: unknown
   }
 
   const { email, ref, turnstile_token, company } = body
@@ -225,6 +290,13 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     surface: body.surface,
   })
   const conversionFields = hasConversionContext ? conversionContext : null
+  const isPrivacyOptOut =
+    request.headers.get('DNT') === '1' || request.headers.get('Sec-GPC') === '1'
+  const telemetryDistinctId =
+    !isPrivacyOptOut && isValidAnonDistinctId(body.distinct_id)
+      ? body.distinct_id
+      : FALLBACK_WAITLIST_DISTINCT_ID
+  const pageContext = resolveWaitlistPageContext(request, conversionContext)
 
   // Honeypot — if filled, silently return fake success (don't tip off bots).
   // Uses real total_count to avoid fingerprinting (hardcoded 999 was detectable).
@@ -286,6 +358,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     if (env.POSTHOG_API_KEY) {
       context.waitUntil(
         trackWaitlistConversion(env, {
+          distinctId: telemetryDistinctId,
+          page: pageContext,
           context: conversionContext,
           attribution_source: attribution.attribution_source,
           attribution_method: attribution.attribution_method,
@@ -331,6 +405,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
           if (env.POSTHOG_API_KEY) {
             context.waitUntil(
               trackWaitlistConversion(env, {
+                distinctId: telemetryDistinctId,
+                page: pageContext,
                 context: conversionContext,
                 attribution_source: attribution.attribution_source,
                 attribution_method: attribution.attribution_method,
@@ -364,6 +440,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
           if (env.POSTHOG_API_KEY) {
             context.waitUntil(
               trackWaitlistConversion(env, {
+                distinctId: telemetryDistinctId,
+                page: pageContext,
                 context: conversionContext,
                 attribution_source: attribution.attribution_source,
                 attribution_method: attribution.attribution_method,
@@ -394,6 +472,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
             if (env.POSTHOG_API_KEY) {
               context.waitUntil(
                 trackWaitlistConversion(env, {
+                  distinctId: telemetryDistinctId,
+                  page: pageContext,
                   context: conversionContext,
                   attribution_source: attribution.attribution_source,
                   attribution_method: attribution.attribution_method,
@@ -429,6 +509,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
   if (env.POSTHOG_API_KEY) {
     context.waitUntil(
       trackWaitlistConversion(env, {
+        distinctId: telemetryDistinctId,
+        page: pageContext,
         context: conversionContext,
         attribution_source: attribution.attribution_source,
         attribution_method: attribution.attribution_method,

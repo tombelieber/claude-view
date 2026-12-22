@@ -139,6 +139,19 @@ export function trackShareEvent(event: ShareTelemetryEvent, props: ShareEventPro
   posthog.capture(event, buildShareEventProperties(props))
 }
 
+export function resolveShareCtaViewPlacement(state: {
+  loading: boolean
+  missingToken: boolean
+  error: string | null
+  missingKey: boolean
+  hasSession: boolean
+}): SharePlacement | null {
+  if (state.loading) return null
+  if (state.missingToken) return 'share_empty_state'
+  if (!state.error && !state.missingKey && state.hasSession) return 'share_header'
+  return null
+}
+
 export function buildShareWaitlistUrl(tier: ShareTierInterest = 'pro'): string {
   const safeTier: ShareTierInterest =
     tier === 'pro' || tier === 'team' || tier === 'general' ? tier : 'pro'

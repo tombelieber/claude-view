@@ -187,6 +187,8 @@ const TIER_OPTIONS: ReadonlyArray<{ id: TierInterest; label: string; hint: strin
     type TierInterest,
   } from '../../functions/_lib/conversion-context'
   import {
+    getPageDistinctId,
+    isTelemetryAllowed,
     trackConversionEvent,
     type ConversionPlacement,
   } from '../lib/conversion-telemetry'
@@ -299,23 +301,29 @@ const TIER_OPTIONS: ReadonlyArray<{ id: TierInterest; label: string; hint: strin
       // Apply initial query-param or default tier selection silently
       applySelectedTier(selectedTier, false)
 
+      const emitCtaViewed = () => {
+        trackConversionEvent(posthogKey, 'conversion_cta_viewed', {
+          surface: activeSurface,
+          placement: placementForSurface(activeSurface),
+          tier_interest: selectedTier,
+        })
+      }
+
       if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
               if (!entry.isIntersecting) continue
-              trackConversionEvent(posthogKey, 'conversion_cta_viewed', {
-                surface: activeSurface,
-                placement: placementForSurface(activeSurface),
-                tier_interest: selectedTier,
-              })
+              emitCtaViewed()
               observer.disconnect()
               break
             }
           },
-          { threshold: 0.25 },
+          { threshold: 0.1 },
         )
         observer.observe(container)
+      } else {
+        emitCtaViewed()
       }
 
       // Allow PricingCards on the same page to select a tier cleanly
@@ -489,6 +497,7 @@ const TIER_OPTIONS: ReadonlyArray<{ id: TierInterest; label: string; hint: strin
               attribution,
               tier_interest: selectedTier,
               surface: activeSurface,
+              distinct_id: isTelemetryAllowed() ? getPageDistinctId() : undefined,
             }),
           })
 

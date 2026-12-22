@@ -58,6 +58,9 @@ describe('landing /ingest telemetry proxy', () => {
           placement: 'pricing_waitlist',
           email: 'user@example.com',
           raw_url: 'https://claudeview.ai/pricing?token=secret',
+          $host: 'evil.example',
+          $current_url: 'https://evil.example/leak?token=secret',
+          $pathname: '/secret/path?foo=bar',
           attribution_source: 'github',
           attribution_method: 'utm',
           $ip: '198.51.100.1',
@@ -91,10 +94,42 @@ describe('landing /ingest telemetry proxy', () => {
         placement: 'pricing_waitlist',
         attribution_source: 'github',
         attribution_method: 'utm',
+        $host: 'claudeview.ai',
+        $pathname: '/pricing/',
+        $current_url: 'https://claudeview.ai/pricing/',
         $process_person_profile: false,
         $geoip_disable: true,
         $ip: null,
       },
+    })
+  })
+
+  it('derives canonical $pathname and $current_url from same-origin Referer without query strings', async () => {
+    const fetchMock = vi.fn(async () => new Response('{"status":1}'))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { context, pending } = makeContext(
+      JSON.stringify({
+        event: 'conversion_cta_viewed',
+        distinct_id: 'claude_view:web_anon:12345678-1234-4123-8123-1234567890ab',
+        properties: { surface: 'share_viewer' },
+      }),
+      {
+        headers: {
+          Referer: 'https://claudeview.ai/pricing/?from=share_viewer&tier=pro#waitlist',
+        },
+      },
+    )
+
+    const response = await onRequestPost(context)
+    await Promise.all(pending)
+    expect(response.status).toBe(204)
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(JSON.parse(String(init.body)).properties).toMatchObject({
+      $host: 'claudeview.ai',
+      $pathname: '/pricing/',
+      $current_url: 'https://claudeview.ai/pricing/',
     })
   })
 

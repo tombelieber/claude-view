@@ -14,6 +14,7 @@ import {
   type ConversionSurface,
   isConversionSurface,
   isTierInterest,
+  normalizeCanonicalLandingPath,
   type TierInterest,
 } from '../../functions/_lib/conversion-context'
 
@@ -65,7 +66,7 @@ export interface PrivacySignals {
 
 let cachedPageDistinctId: string | null = null
 
-function getPageDistinctId(): string {
+export function getPageDistinctId(): string {
   if (!cachedPageDistinctId) {
     const id =
       typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
@@ -75,6 +76,10 @@ function getPageDistinctId(): string {
   }
   return cachedPageDistinctId
 }
+
+const ALLOWED_LANDING_HOSTS = new Set(['claudeview.ai', 'www.claudeview.ai'])
+const PREVIEW_LANDING_HOST_RE = /^[a-z0-9-]+\.claude-view-landing\.pages\.dev$/i
+const LOCAL_LANDING_HOST_RE = /^(?:localhost|127\.0\.0\.1)$/i
 
 interface BrowserRuntime {
   navigator?: {
@@ -86,8 +91,40 @@ interface BrowserRuntime {
   window?: {
     doNotTrack?: string | null
   }
+  location?: {
+    origin?: string
+    hostname?: string
+    pathname?: string
+  }
   localStorage?: {
     getItem: (key: string) => string | null
+  }
+}
+
+function resolvePageContext(surface: ConversionSurface): {
+  host: string
+  pathname: string
+  currentUrl: string
+} {
+  const runtime = globalThis as unknown as BrowserRuntime
+  const loc = runtime.location
+  const rawHost = loc?.hostname?.toLowerCase() ?? ''
+  const isAllowedHost =
+    ALLOWED_LANDING_HOSTS.has(rawHost) ||
+    PREVIEW_LANDING_HOST_RE.test(rawHost) ||
+    LOCAL_LANDING_HOST_RE.test(rawHost)
+
+  const host = isAllowedHost ? rawHost : 'claudeview.ai'
+  const origin =
+    isAllowedHost && typeof loc?.origin === 'string' && loc.origin.startsWith('http')
+      ? loc.origin
+      : `https://${host}`
+  const pathname = normalizeCanonicalLandingPath(loc?.pathname, surface)
+
+  return {
+    host,
+    pathname,
+    currentUrl: `${origin}${pathname}`,
   }
 }
 
@@ -131,6 +168,7 @@ export function buildConversionPayload(
   const safeTier: TierInterest = isTierInterest(props.tier_interest)
     ? props.tier_interest
     : 'general'
+  const pageContext = resolvePageContext(safeSurface)
 
   const cleanProps: Record<string, unknown> = {
     product: 'claude_view',
@@ -141,6 +179,9 @@ export function buildConversionPayload(
     environment: 'production',
     surface: safeSurface,
     tier_interest: safeTier,
+    $host: pageContext.host,
+    $pathname: pageContext.pathname,
+    $current_url: pageContext.currentUrl,
     $process_person_profile: false,
     $geoip_disable: true,
     $ip: null,
@@ -154,20 +195,24 @@ export function buildConversionPayload(
   if (props.attribution_method) cleanProps.attribution_method = props.attribution_method
 
   return {
-    api_key: apiKey,
+    ...(apiKey ? { api_key: apiKey } : {}),
     event,
     distinct_id: distinctId,
     properties: cleanProps,
   }
 }
 
-/** Emit a closed-enum conversion event if configured and allowed by user privacy settings. */
+/**
+ * Emit a closed-enum conversion event via the first-party /ingest proxy if allowed by user
+ * privacy settings. Server-side /ingest injects POSTHOG_API_KEY and safely no-ops (204) when
+ * unconfigured, so client emission must not depend on a build-time PUBLIC_POSTHOG_KEY.
+ */
 export function trackConversionEvent(
   apiKey: string,
   event: ConversionEventName,
   props: ConversionEventProps,
 ): void {
-  if (!apiKey || !isTelemetryAllowed()) return
+  if (!isTelemetryAllowed()) return
 
   const payload = JSON.stringify(buildConversionPayload(apiKey, event, props))
 

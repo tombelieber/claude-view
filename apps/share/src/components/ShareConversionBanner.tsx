@@ -14,25 +14,35 @@ export function ShareConversionBanner({
   onToast,
 }: ShareConversionBannerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const hasTrackedRef = useRef(false)
   const [copied, setCopied] = useState(false)
   const placement: SharePlacement = variant === 'sidebar' ? 'share_sidebar' : 'share_footer'
 
   useEffect(() => {
     const el = containerRef.current
-    if (!el || typeof IntersectionObserver === 'undefined') return
+    if (!el || hasTrackedRef.current) return
+    const emitViewed = () => {
+      if (hasTrackedRef.current) return
+      hasTrackedRef.current = true
+      trackShareEvent('conversion_cta_viewed', {
+        placement,
+        tier_interest: 'pro',
+      })
+    }
+    if (typeof IntersectionObserver === 'undefined') {
+      emitViewed()
+      return
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue
-          trackShareEvent('conversion_cta_viewed', {
-            placement,
-            tier_interest: 'pro',
-          })
+          emitViewed()
           observer.disconnect()
           break
         }
       },
-      { threshold: 0.3 },
+      { threshold: 0.1 },
     )
     observer.observe(el)
     return () => observer.disconnect()

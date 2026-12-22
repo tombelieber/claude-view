@@ -13,6 +13,7 @@ import {
   buildShareWaitlistUrl,
   initShareTelemetry,
   isShareTelemetryAllowed,
+  resolveShareCtaViewPlacement,
   trackShareEvent,
 } from './conversion-telemetry'
 
@@ -102,5 +103,44 @@ describe('share viewer conversion telemetry', () => {
     vi.stubGlobal('navigator', { doNotTrack: '1' })
     trackShareEvent('pro_preview_interacted', { action: 'tier_selected', tier_interest: 'team' })
     expect(posthogMock.capture).toHaveBeenCalledTimes(1)
+  })
+
+  it('resolves conversion_cta_viewed placement for empty state and active viewer', () => {
+    expect(
+      resolveShareCtaViewPlacement({
+        loading: true,
+        missingToken: false,
+        error: null,
+        missingKey: false,
+        hasSession: false,
+      }),
+    ).toBeNull()
+    expect(
+      resolveShareCtaViewPlacement({
+        loading: false,
+        missingToken: true,
+        error: null,
+        missingKey: false,
+        hasSession: false,
+      }),
+    ).toBe('share_empty_state')
+    expect(
+      resolveShareCtaViewPlacement({
+        loading: false,
+        missingToken: false,
+        error: null,
+        missingKey: false,
+        hasSession: true,
+      }),
+    ).toBe('share_header')
+    expect(
+      resolveShareCtaViewPlacement({
+        loading: false,
+        missingToken: false,
+        error: 'Share not found',
+        missingKey: false,
+        hasSession: false,
+      }),
+    ).toBeNull()
   })
 })

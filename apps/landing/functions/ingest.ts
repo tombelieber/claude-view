@@ -1,5 +1,10 @@
 import { CHANNELS } from './_lib/attribution'
-import { isConversionSurface, isTierInterest } from './_lib/conversion-context'
+import {
+  isConversionSurface,
+  isTierInterest,
+  isValidAnonDistinctId,
+  normalizeCanonicalLandingPath,
+} from './_lib/conversion-context'
 
 interface Env {
   POSTHOG_API_KEY?: string
@@ -41,7 +46,6 @@ const ALLOWED_ACTIONS = new Set(['tier_selected', 'modal_opened', 'modal_closed'
 const ALLOWED_OUTCOMES = new Set(['success', 'duplicate', 'validation_error', 'api_error'])
 const ALLOWED_CHANNELS = new Set<string>(CHANNELS)
 const ALLOWED_ATTRIBUTION_METHODS = new Set(['utm', 'referrer', 'unknown'])
-const DISTINCT_ID_RE = /^claude_view:web_anon:[A-Za-z0-9-]{8,64}$/
 const ALLOWED_PROD_ORIGINS = new Set(['https://claudeview.ai', 'https://www.claudeview.ai'])
 const PREVIEW_ORIGIN_RE = /^https:\/\/[a-z0-9-]+\.claude-view-landing\.pages\.dev$/i
 const LOCAL_HOST_RE = /^(?:localhost|127\.0\.0\.1)$/i
@@ -176,7 +180,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 
   const event = typeof parsed.event === 'string' ? parsed.event : ''
   const distinctId = typeof parsed.distinct_id === 'string' ? parsed.distinct_id : ''
-  if (!ALLOWED_EVENTS.has(event) || !DISTINCT_ID_RE.test(distinctId)) {
+  if (!ALLOWED_EVENTS.has(event) || !isValidAnonDistinctId(distinctId)) {
     return new Response(null, { status: 400, headers: baseHeaders() })
   }
 
@@ -184,6 +188,23 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     return new Response(null, { status: 400, headers: baseHeaders() })
   }
   const rawProps = parsed.properties ?? {}
+  const safeSurface = isConversionSurface(rawProps.surface) ? rawProps.surface : 'unknown'
+  const originUrl = new URL(allowedOrigin)
+
+  let refererPath: string | null = null
+  const refererHeader = request.headers.get('Referer')
+  if (refererHeader) {
+    try {
+      const refUrl = new URL(refererHeader)
+      if (refUrl.origin === allowedOrigin) {
+        refererPath = refUrl.pathname
+      }
+    } catch {
+      refererPath = null
+    }
+  }
+  const clientPathname = typeof rawProps.$pathname === 'string' ? rawProps.$pathname : null
+  const safePathname = normalizeCanonicalLandingPath(refererPath ?? clientPathname, safeSurface)
 
   const cleanProps: Record<string, unknown> = {
     product: 'claude_view',
@@ -192,8 +213,11 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     deployment: 'landing_pages',
     ingestion_path: 'landing_ingest_proxy',
     environment: 'production',
-    surface: isConversionSurface(rawProps.surface) ? rawProps.surface : 'unknown',
+    surface: safeSurface,
     tier_interest: isTierInterest(rawProps.tier_interest) ? rawProps.tier_interest : 'general',
+    $host: originUrl.hostname,
+    $pathname: safePathname,
+    $current_url: `${allowedOrigin}${safePathname}`,
     $process_person_profile: false,
     $geoip_disable: true,
     $ip: null,

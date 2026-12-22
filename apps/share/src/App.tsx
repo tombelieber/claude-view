@@ -2,13 +2,14 @@ import { SessionInfoPanel } from '@claude-view/shared'
 import type { SharePayload } from '@claude-view/shared/types/message'
 import * as Sentry from '@sentry/react'
 import { Check, Copy, Lock, PanelRight, Sparkles } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ProCloudPreviewModal } from './components/ProCloudPreviewModal'
 import { ShareConversionBanner } from './components/ShareConversionBanner'
 import { decryptShareBlob } from './crypto'
 import {
   buildShareLandingUrl,
   initShareTelemetry,
+  resolveShareCtaViewPlacement,
   type SharePlacement,
   trackShareEvent,
 } from './lib/conversion-telemetry'
@@ -60,9 +61,26 @@ export default function App() {
   const [copied, setCopied] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
+  const viewedPlacementsRef = useRef<Set<SharePlacement>>(new Set())
 
   const missingToken = !token
   const missingKey = Boolean(token && !keyBase64url)
+
+  useEffect(() => {
+    const placement = resolveShareCtaViewPlacement({
+      loading,
+      missingToken,
+      error,
+      missingKey,
+      hasSession: Boolean(session),
+    })
+    if (!placement || viewedPlacementsRef.current.has(placement)) return
+    viewedPlacementsRef.current.add(placement)
+    trackShareEvent('conversion_cta_viewed', {
+      placement,
+      tier_interest: 'pro',
+    })
+  }, [loading, missingToken, error, missingKey, session])
 
   const openProPreview = (placement: SharePlacement) => {
     trackShareEvent('conversion_cta_clicked', {
