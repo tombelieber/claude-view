@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_URL, PLATFORM, TWITTER_HANDLE, IS_PREVIEW } from '../data/site';
+import { SITE_URL, PLATFORM, TWITTER_HANDLE, IS_PREVIEW, TOM_SITE_URL } from '../data/site';
 import '../styles/global.css';
 
 interface Props {
@@ -121,6 +121,21 @@ const breadcrumbJsonLd = JSON.stringify({
       .reveal-on-scroll { opacity: 1 !important; transform: none !important; }
     </style>
   </noscript>
+  <div class="relative z-[60] border-b border-[var(--accent-border)] bg-[var(--accent-soft)]/90 backdrop-blur-md">
+    <div class="mx-auto max-w-[1080px] px-4 py-2 text-center text-xs sm:text-[13px] text-[var(--color-text-secondary)]">
+      <span class="font-semibold text-[var(--accent-text)]">Maintenance mode</span>
+      <span class="mx-1.5 opacity-50">&middot;</span>
+      <span>100% free MIT open source.</span>
+      <a
+        href={TOM_SITE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="ml-1.5 font-semibold text-[var(--accent-text)] underline decoration-[var(--accent-border)] underline-offset-2 hover:text-[var(--accent-hover)] transition-colors"
+      >
+        See what Tom Tang is building next at tomtang3.ai &rarr;
+      </a>
+    </div>
+  </div>
   <Nav />
   <main id="main-content" class="relative z-[1]">
     <slot />

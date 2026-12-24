@@ -55,6 +55,9 @@
   &#11088; <em>Star this repo if you ever lost track of 10 Claude sessions burning tokens in background tabs.</em>
 </p>
 
+> [!NOTE]
+> **Maintenance / Sunset Mode (Dec 2026):** `claude-view` stays 100% free & MIT open source (`v0.46.x`), and no new features or hosted Cloud tiers are planned. Built by [Tom Tang](https://tomtang3.ai) &mdash; see active tools like [ferret](https://github.com/tombelieber/ferret) and [tomstack](https://github.com/tombelieber/tomstack), or follow updates on [tomtang3.ai](https://tomtang3.ai).
+
 ```bash
 curl -fsSL https://get.claudeview.ai/install.sh | sh
 # or run instantly:

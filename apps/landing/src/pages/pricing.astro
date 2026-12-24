@@ -1,13 +1,12 @@
 ---
 import MarketingLayout from '../layouts/MarketingLayout.astro';
 import PricingCards from '../components/PricingCards.astro';
-import WaitlistForm from '../components/WaitlistForm.astro';
-import { LOCAL_VS_CLOUD_ROWS, PLATFORM } from '../data/site';
+import { FERRET_URL, PLATFORM, TOM_SITE_URL, TOMSTACK_URL } from '../data/site';
 ---
 
 <MarketingLayout
   title="Pricing"
-  description="100% free local CLI under MIT forever, plus optional Pro & Team Cloud add-ons for hosted mobile relay, persistent shares, and team dashboards."
+  description="100% free local CLI under the MIT license forever — zero accounts, zero paywalls, and no hosted Cloud tiers planned."
 >
   <!-- FAQPage structured data for GEO -->
   <script is:inline type="application/ld+json" set:html={JSON.stringify({
@@ -19,15 +18,15 @@ import { LOCAL_VS_CLOUD_ROWS, PLATFORM } from '../data/site';
         "name": "Is claude-view free?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. The local claude-view CLI and dashboard are MIT open source and $0 forever. Run curl -fsSL https://get.claudeview.ai/install.sh | sh or npx claude-view with no signup, no API key, and no paywalls."
+          "text": "Yes. claude-view is MIT open source and $0 forever. Run curl -fsSL https://get.claudeview.ai/install.sh | sh or npx claude-view with no signup, no API key, and no paywalls."
         }
       },
       {
         "@type": "Question",
-        "name": "Will local features ever be moved behind a paywall?",
+        "name": "Are there paid or hosted Cloud tiers?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. Live Mission Control, cost and cache-hit tracking, full-text Rust grep search, AI Fluency Score, Kanban swimlanes, encrypted single-link session sharing, and the Claude Code plugin stay free under MIT forever. Optional Pro and Team Cloud add-ons cover hosted infrastructure like managed mobile relay, persistent share libraries, and org dashboards."
+          "text": "No. claude-view is in maintenance mode as a 100% free MIT local tool, and no paid Pro Cloud or Team Cloud tiers are planned."
         }
       },
       {
@@ -37,109 +36,61 @@ import { LOCAL_VS_CLOUD_ROWS, PLATFORM } from '../data/site';
           "@type": "Answer",
           "text": `Use the shell installer (curl -fsSL https://get.claudeview.ai/install.sh | sh) for native macOS & Linux binaries, or run npx claude-view (requires Node.js ${PLATFORM.nodeMin}+).`
         }
-      },
-      {
-        "@type": "Question",
-        "name": "What is included in Pro Cloud and Team Cloud?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Pro Cloud and Team Cloud are currently in early access via waitlist. Pro Cloud adds a zero-setup hosted E2E mobile relay, persistent share links with custom expiry, and cross-machine encrypted sync. Team Cloud adds shared org session libraries, team cost and AI fluency dashboards, spend budgets, and RBAC."
-        }
       }
     ]
   })} />
 
   <section class="py-16 sm:py-24 px-4 sm:px-6">
-    <div class="max-w-5xl mx-auto text-center">
+    <div class="max-w-3xl mx-auto text-center">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] text-xs font-medium text-[var(--accent-text)] mb-6">
-        MIT Local CLI &middot; Optional Cloud Add-ons
+        MIT Open Source &middot; Maintenance Mode
       </div>
       <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-[var(--color-text)] mb-4">
-        Free local CLI forever.<br class="hidden sm:inline" /> Optional Cloud when you scale.
+        Free. Open source. Local-first.
       </h1>
       <p class="text-base sm:text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto mb-12 sm:mb-14">
-        Every local feature ships free under the MIT license with zero accounts or paywalls. Pro and Team Cloud are optional hosted add-ons in early access.
+        Every feature in claude-view ships free under the MIT license with zero accounts or paywalls. No hosted Cloud tiers are planned.
       </p>
 
       <PricingCards surface="pricing_page" />
 
-      <!-- Free-forever pledge callout -->
-      <div class="mt-10 rounded-2xl border border-[var(--color-border)] bg-white/55 backdrop-blur-xl px-5 py-4 text-left sm:flex sm:items-center sm:justify-between gap-4">
-        <div class="min-w-0">
-          <p class="text-sm font-semibold text-[var(--color-text)]">
-            Local-first promise: zero nagware, zero local feature lockouts.
-          </p>
-          <p class="text-xs sm:text-sm text-[var(--color-text-secondary)] mt-0.5">
-            Run offline forever on your own machine or self-host the relay under MIT. Pay only if you want us to host relay, persistent shares, or team dashboards.
-          </p>
+      <!-- Creator & Active Projects Funnel Card -->
+      <div class="mt-10 rounded-2xl border border-[var(--accent-border)] bg-white/70 backdrop-blur-xl p-6 sm:p-8 text-left shadow-[0_4px_24px_rgba(217,119,87,0.06)]">
+        <p class="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-text)] mb-2">
+          Built by Tom Tang
+        </p>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-text)] mb-2">
+          See what I&rsquo;m building next
+        </h2>
+        <p class="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-5">
+          claude-view stays online and free in maintenance mode. Follow active open-source tools, dev workflows, and new launches at tomtang3.ai.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a
+            href={TOM_SITE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[var(--accent)] text-white text-xs sm:text-sm font-semibold hover:bg-[var(--accent-hover)] transition-colors"
+          >
+            Visit tomtang3.ai &rarr;
+          </a>
+          <a
+            href={FERRET_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-[var(--color-border)] bg-white text-xs sm:text-sm font-semibold text-[var(--color-text)] hover:border-[var(--accent-border)] hover:text-[var(--accent-text)] transition-colors"
+          >
+            ferret (macOS flight recorder)
+          </a>
+          <a
+            href={TOMSTACK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-[var(--color-border)] bg-white text-xs sm:text-sm font-semibold text-[var(--color-text)] hover:border-[var(--accent-border)] hover:text-[var(--accent-text)] transition-colors"
+          >
+            tomstack (agent skills)
+          </a>
         </div>
-        <a
-          href="/docs/installation/"
-          class="mt-3 sm:mt-0 inline-flex items-center justify-center shrink-0 px-4 py-2 rounded-lg border border-[var(--color-border)] bg-white text-xs font-semibold text-[var(--color-text)] hover:border-[var(--accent-border)] hover:text-[var(--accent-text)] transition-colors"
-        >
-          Install local CLI &rarr;
-        </a>
-      </div>
-    </div>
-
-    <!-- Local vs Cloud comparison matrix -->
-    <div class="max-w-5xl mx-auto mt-16 sm:mt-20">
-      <div class="text-center mb-8">
-        <p class="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-text)] mb-2">
-          Compare
-        </p>
-        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text)]">
-          Local OSS vs. Cloud Add-ons
-        </h2>
-      </div>
-
-      <div class="overflow-x-auto rounded-2xl border border-[var(--color-border)] bg-white/60 backdrop-blur-xl">
-        <table class="w-full text-left border-collapse text-sm min-w-[600px]">
-          <thead>
-            <tr class="border-b border-[var(--color-border)] bg-black/[0.02]">
-              <th class="py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">
-                Capability
-              </th>
-              <th class="py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-[var(--accent-text)]">
-                Open Source ($0)
-              </th>
-              <th class="py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-[var(--color-text)]">
-                Pro Cloud
-              </th>
-              <th class="py-3.5 px-4 font-semibold text-xs uppercase tracking-wider text-[var(--color-text)]">
-                Team Cloud
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {LOCAL_VS_CLOUD_ROWS.map((row) => (
-              <tr class="border-b border-black/[0.04] last:border-b-0">
-                <td class="py-3.5 px-4 font-medium text-[var(--color-text)]">{row.capability}</td>
-                <td class="py-3.5 px-4 text-[var(--color-text-secondary)] bg-[var(--accent-soft)]/50">
-                  {row.oss}
-                </td>
-                <td class="py-3.5 px-4 text-[var(--color-text-secondary)]">{row.pro}</td>
-                <td class="py-3.5 px-4 text-[var(--color-text-secondary)]">{row.team}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Dedicated Early Access Waitlist -->
-    <div class="max-w-3xl mx-auto mt-16 sm:mt-20">
-      <div class="rounded-2xl border border-[var(--accent-border)] bg-white/70 backdrop-blur-xl p-6 sm:p-10 text-center shadow-[0_4px_24px_rgba(217,119,87,0.06)]">
-        <p class="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--accent-text)] mb-2">
-          Cloud Early Access
-        </p>
-        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text)] mb-2">
-          Reserve Pro or Team Cloud early access
-        </h2>
-        <p class="text-sm text-[var(--color-text-secondary)] max-w-lg mx-auto mb-7">
-          No credit card required. Pick the tier you're interested in and we'll invite early cohorts as hosted relay and team share libraries roll out.
-        </p>
-        <WaitlistForm surface="pricing_page" defaultTier="pro" />
       </div>
     </div>
   </section>

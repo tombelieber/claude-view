@@ -12,6 +12,9 @@
 export const SITE_URL = 'https://claudeview.ai'
 export const GITHUB_REPO = 'tombelieber/claude-view'
 export const GITHUB_URL = `https://github.com/${GITHUB_REPO}`
+export const TOM_SITE_URL = 'https://tomtang3.ai'
+export const FERRET_URL = 'https://github.com/tombelieber/ferret'
+export const TOMSTACK_URL = 'https://github.com/tombelieber/tomstack'
 
 /** Must match the version in root package.json and Cargo.toml workspace. */
 export const VERSION = '0.46.5'
@@ -101,7 +104,7 @@ export const PRICING = {
   },
 } as const satisfies Record<string, PricingTier>
 
-export const PRICING_TIERS: PricingTier[] = [PRICING.openSource, PRICING.pro, PRICING.team]
+export const PRICING_TIERS: PricingTier[] = [PRICING.openSource]
 
 export interface CloudComparisonRow {
   capability: string

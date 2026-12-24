@@ -1,6 +1,6 @@
 ---
 // Site footer
-import { GITHUB_URL } from '../data/site';
+import { GITHUB_URL, TOM_SITE_URL, FERRET_URL, TOMSTACK_URL } from '../data/site';
 ---
 <footer class="relative z-[1] border-t border-[var(--color-border)] bg-transparent">
   <div class="mx-auto max-w-7xl px-6 py-12">
@@ -25,6 +25,9 @@ import { GITHUB_URL } from '../data/site';
         <h3 class="font-heading text-sm font-semibold text-[var(--color-text)] mb-4">Community</h3>
         <ul class="space-y-2">
           <li><a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" class="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors cursor-pointer">GitHub</a></li>
+          <li><a href={TOM_SITE_URL} target="_blank" rel="noopener noreferrer" class="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors cursor-pointer">tomtang3.ai</a></li>
+          <li><a href={FERRET_URL} target="_blank" rel="noopener noreferrer" class="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors cursor-pointer">ferret</a></li>
+          <li><a href={TOMSTACK_URL} target="_blank" rel="noopener noreferrer" class="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors cursor-pointer">tomstack</a></li>
         </ul>
       </div>
       <div>
@@ -36,7 +39,14 @@ import { GITHUB_URL } from '../data/site';
       </div>
     </div>
     <div class="mt-12 pt-8 border-t border-[var(--color-border)] text-center">
-      <p class="text-sm text-[var(--color-text-tertiary)]">Open source. Built with Rust + Astro.</p>
+      <p class="text-sm text-[var(--color-text-tertiary)]">
+        Open source under MIT &middot; Maintenance mode. Built by{' '}
+        <a href={TOM_SITE_URL} target="_blank" rel="noopener noreferrer" class="text-[var(--color-text-secondary)] underline underline-offset-2 hover:text-[var(--color-text)] transition-colors">Tom Tang</a>
+        {' '}&mdash; see{' '}
+        <a href={FERRET_URL} target="_blank" rel="noopener noreferrer" class="text-[var(--color-text-secondary)] underline underline-offset-2 hover:text-[var(--color-text)] transition-colors">ferret</a>
+        {' & '}
+        <a href={TOMSTACK_URL} target="_blank" rel="noopener noreferrer" class="text-[var(--color-text-secondary)] underline underline-offset-2 hover:text-[var(--color-text)] transition-colors">tomstack</a>.
+      </p>
     </div>
   </div>
 </footer>

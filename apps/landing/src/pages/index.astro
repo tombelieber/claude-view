@@ -6,9 +6,8 @@ import MetricsBar from '../components/MetricsBar.astro';
 import ComparisonTable from '../components/ComparisonTable.astro';
 import PricingCards from '../components/PricingCards.astro';
 import GitHubStars from '../components/GitHubStars.astro';
-import WaitlistForm from '../components/WaitlistForm.astro';
 import FAQ from '../components/FAQ.astro';
-import { GITHUB_REPO, GITHUB_URL, MCP_TOOL_COUNT, PLUGIN_SKILL_COUNT, PLUGIN_PACKAGE, PLATFORM, DEEP_LINK_SCHEME } from '../data/site';
+import { GITHUB_REPO, GITHUB_URL, MCP_TOOL_COUNT, PLUGIN_SKILL_COUNT, PLUGIN_PACKAGE, PLATFORM, DEEP_LINK_SCHEME, TOM_SITE_URL } from '../data/site';
 ---
 <MarketingLayout title="Mission Control for AI Coding Agents">
 <script is:inline define:vars={{ deepLinkScheme: DEEP_LINK_SCHEME }}>
@@ -29,16 +28,12 @@ import { GITHUB_REPO, GITHUB_URL, MCP_TOOL_COUNT, PLUGIN_SKILL_COUNT, PLUGIN_PAC
   <section class="hero">
     <div class="eyebrow">
       <span class="dot-live"></span>
-      Now in public beta
+      Open source &middot; Maintenance mode
     </div>
     <h1>See every agent.<br />Every token. Every decision.</h1>
-    <p class="subtitle">The observability layer for Claude Code. Monitor agents, track spend, approve actions — from your browser or phone.</p>
+    <p class="subtitle">The local observability layer for Claude Code. Monitor agents, search sessions, and track spend — 100% free under MIT.</p>
 
-    <div class="mt-10 mb-8">
-      <WaitlistForm surface="landing_hero" defaultTier="general" />
-    </div>
-
-    <div class="cta-group">
+    <div class="cta-group mt-9">
       <a href="/docs/" class="btn-primary">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         Get Started Free
@@ -88,7 +83,7 @@ import { GITHUB_REPO, GITHUB_URL, MCP_TOOL_COUNT, PLUGIN_SKILL_COUNT, PLUGIN_PAC
         <div class="section-label">Control</div>
         <h2 class="section-heading">Your agents, your rules.</h2>
         <p class="value-description">Write a plan. Approve steps. Agents build. You sleep. Don't let your $200/mo AI plan sit idle — leverage agents as your 24/7 workforce.</p>
-        <a href="#waitlist" class="value-cta">Join the waitlist
+        <a href="/docs/" class="value-cta">Get started locally
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
       </div>
@@ -121,7 +116,7 @@ import { GITHUB_REPO, GITHUB_URL, MCP_TOOL_COUNT, PLUGIN_SKILL_COUNT, PLUGIN_PAC
         <div class="section-label">Freedom</div>
         <h2 class="section-heading">Ship features from your phone.</h2>
         <p class="value-description">The couch. The train. The beach. Push notification &rarr; review &rarr; approve &rarr; shipped. Your agents keep building while you're away.</p>
-        <a href="#waitlist" class="value-cta">Get early access
+        <a href={TOM_SITE_URL} target="_blank" rel="noopener noreferrer" class="value-cta">See what Tom Tang is building next
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
       </div>
@@ -249,11 +244,11 @@ import { GITHUB_REPO, GITHUB_URL, MCP_TOOL_COUNT, PLUGIN_SKILL_COUNT, PLUGIN_PAC
   <!-- Pricing Preview -->
   <section class="pricing-section" id="pricing">
     <div class="section-label" style="text-align:center">Pricing</div>
-    <h2 class="section-heading" style="text-align:center">Free local CLI forever. Optional Cloud add-ons.</h2>
-    <p class="pricing-subtitle">100% MIT open source locally with zero paywalls. Join the waitlist for hosted Pro &amp; Team Cloud.</p>
+    <h2 class="section-heading" style="text-align:center">Free. Open source. Local-first.</h2>
+    <p class="pricing-subtitle">100% MIT open source locally with zero paywalls. In maintenance mode — no hosted Cloud tiers planned.</p>
     <PricingCards surface="landing_pricing" />
     <a href="/pricing/" class="pricing-link">
-      Compare Local OSS vs. Cloud &amp; FAQ &rarr;
+      MIT details &amp; more projects by Tom Tang &rarr;
     </a>
   </section>
 

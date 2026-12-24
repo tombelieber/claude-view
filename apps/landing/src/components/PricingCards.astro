@@ -11,7 +11,12 @@ const { surface = 'landing_pricing' } = Astro.props;
 ---
 
 <div
-  class="pricing-cards-grid grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto text-left"
+  class:list={[
+    'pricing-cards-grid grid gap-5 mx-auto text-left',
+    PRICING_TIERS.length === 1
+      ? 'grid-cols-1 max-w-xl'
+      : 'grid-cols-1 md:grid-cols-3 max-w-5xl',
+  ]}
   data-pricing-surface={surface}
   data-posthog-key={PUBLIC_POSTHOG_KEY}
 >
